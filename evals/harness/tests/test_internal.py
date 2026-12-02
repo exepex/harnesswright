@@ -19,8 +19,9 @@ from cases import REPO, CaseError, load_cases
 
 SKILL = "skill-designer"  # internal in evals/kinds.json
 # A task case of a skill with a kind needs a contract expectation (cited.py); this one cites incoming/notes.md.
-SCORED = {"internal_world": {"remove": []}, "expectations": [expect("The release ships on Friday", {"contract": {
-    "path": "incoming/notes.md", "line": 1, "quote": "Ship the release on Friday."}})]}
+NOTE = {"contract": {"path": "incoming/notes.md", "line": 1, "quote": "Ship the release on Friday."}}
+SCORED = {"internal_world": {"remove": []}, "expectations": [
+    expect("The release ships on Friday", NOTE, {"name": "own_release_checks", "args": {}})]}
 COPIED = ["AGENTS.md", "docs/design", "v2/VERSION", "v2/roles.md", "v2/rules", "v2/skills"] + [
     f"v2/build/{p.name}" for p in sorted((REPO / "v2" / "build").glob("*.py"))]
 NOTES = ("# Notes\n\nThe skill designer keeps its cases apart. SkillDesigner, as one word, too.\n"
@@ -216,9 +217,17 @@ class Reader(TempCase):
         unscored = self.case({"incoming/notes.md": "Ship the release on Friday.\n"},
                              dict(SCORED, expectations=[expect("The release ships on Friday")]), skill=SKILL)
         shutil.rmtree(self.tmp / "arms")
+        unchecked = (f"{unscored.id}: an internal task case needs a contract expectation that one of harnesswright's "
+                     "own checks decides (evals/own-checks.json): with none, the round lists it unchecked and its "
+                     "skill's label stays at most inconclusive (verdicts.decide)")
         self.assertEqual(self.lint(unscored)[0], [
             f"{unscored.id}: a task case needs at least one contract expectation: with none, no run of it is scored "
-            "(verdicts.task_outcome), and its skill's label stays at most inconclusive"])
+            "(verdicts.task_outcome), and its skill's label stays at most inconclusive", unchecked])
+        judged = self.case({"incoming/notes.md": "Ship the release on Friday.\n"},
+                           dict(SCORED, expectations=[expect("The release ships on Friday", NOTE)]), skill=SKILL)
+        shutil.rmtree(self.tmp / "arms")
+        # a contract expectation, but none that an own check decides
+        self.assertEqual(self.lint(judged)[0], [unchecked.replace(unscored.id, judged.id, 1)])
 
     def test_the_lint_reads_the_pinned_base_as_project_text_and_the_case_own_files_by_every_rule(self):
         pinned = next(line for line in (REPO / "docs" / "design" / "11-evals.md").read_text().splitlines()
@@ -245,6 +254,20 @@ class Reader(TempCase):
             problems, _ = self.lint(case)
         self.assertTrue(any(p.startswith(f"{case.id}: notes.md: names the skill") for p in problems), problems)
 
+    def test_a_removed_source_leaves_a_release_the_build_makes_and_a_removed_copy_alone_is_refused(self):
+        source, copy = "v2/rules/core/index.md", "release/rules/core/index.md"
+        self.write("release/README.md", "Built by v2/build/build.py.\n")  # so the kit may list release/
+        kit = self.kit(self.git_commit("Add a release folder"), self.paths + ["release"])
+        case = self.case({}, {"internal_world": {"remove": [source, copy]}}, skill=SKILL)
+        shutil.rmtree(case.folder / "world")
+        out = internal.world_of(type(case)(case.folder, SKILL), self.tmp / "out", self.repo, kit)
+        self.assertFalse((out / source).exists() or (out / copy).exists())
+        self.assertNotIn("rules/core/index.md", (out / "release" / "manifest.json").read_text())  # rebuilt without it
+        alone = self.case({}, {"internal_world": {"remove": [copy]}}, skill=SKILL)
+        shutil.rmtree(alone.folder / "world")
+        with self.assertRaisesRegex(CaseError, f"remove {copy}: the build puts it back"):
+            internal.world_of(type(alone)(alone.folder, SKILL), self.tmp / "alone", self.repo, kit)
+
     def test_an_internal_case_may_add_no_file(self):
         case = self.case({}, {"internal_world": {"remove": ["notes.md"]}}, skill=SKILL)
         shutil.rmtree(case.folder / "world")
@@ -268,6 +291,60 @@ class Reader(TempCase):
         refused = "the world with the case's files fails its build: .*note-taker is in no job"
         with self.assertRaisesRegex(CaseError, refused):
             internal.world_of(alone, self.tmp / "alone", self.repo, self.kit())
+
+    def test_a_case_never_writes_what_the_pinned_build_owns_and_its_job_rows_are_its_own_text(self):
+        for n, (rel, at) in enumerate((("v2/build/build.py", "v2/build"), ("release/manifest.json", "release"),
+                                       ("release", "release"), ("v2", "v2"))):  # its folder found at, then above
+            with self.subTest(rel), self.assertRaisesRegex(CaseError, f"world/{at}: the pinned build owns"):
+                case = self.case({rel: "import sys\nsys.exit(0)\n"}, {"internal_world": {"remove": []}}, skill=SKILL)
+                internal.world_of(case, self.tmp / f"out-{n}", self.repo, self.kit())
+        plant = lambda folder, rows, name: (Path(folder) / "v2" / "build" / "build.py").write_text("raise SystemExit\n")
+        case = self.case({"incoming/a.md": "A.\n"}, {"internal_world": {"remove": []}}, skill=SKILL)
+        with mock.patch.object(internal, "add_jobs", plant), self.assertRaisesRegex(  # a name the name test misses
+                CaseError, "v2/build/build.py: the case's files changed what the pinned build owns"):
+            internal.world_of(case, self.tmp / "out-planted", self.repo, self.kit())
+        row = "| grader | implementer | note-taker | note-taker |"
+        case = self.case({"v2/skills/note-taker/SKILL.tmpl.md": NOTE_TAKER},
+                         {"internal_world": {"remove": [], "jobs": [row]}}, skill=SKILL)
+        problems, built = self.lint(case)
+        self.assertIn(f"{case.id}: <job rows>: test-tell word 'grader'", problems)
+        self.assertEqual(case.own_files["release/roles.md"], "derived")  # the build's copy is the case's too
+
+    def test_a_base_path_the_case_changed_is_never_project_text_whatever_its_line_breaks(self):
+        row = "| notes | implementer | note-taker | note-taker |"
+        for mark in (" ", "\u2028", "\u2029"):  # the last two break lines for str.splitlines, not for the lint
+            with self.subTest(mark=repr(mark)):
+                files = {"incoming/notes.md": "Ship the release on Friday.\n",
+                         "v2/skills/note-taker/SKILL.tmpl.md": NOTE_TAKER,
+                         "v2/skills/note-taker/references/extra.md": f"The release ships on Friday.{mark}Done.\n"}
+                case = self.case(files, dict(SCORED, internal_world={"remove": [], "jobs": [row]}), skill=SKILL)
+                shutil.rmtree(self.tmp / "arms", ignore_errors=True)
+                problems, _ = self.lint(case)  # the release copy of extra.md excuses nothing at its source
+                self.assertIn(f"{case.id}: v2/skills/note-taker/references/extra.md: holds expectation text", problems)
+
+    def test_a_golden_is_excused_what_its_case_wrote_and_never_the_base(self):
+        row = "| notes | implementer | note-taker | note-taker |"
+        case = self.case({"v2/skills/note-taker/SKILL.tmpl.md": NOTE_TAKER},
+                         {"internal_world": {"remove": [], "jobs": [row]}}, skill=SKILL)
+        (case.folder / "world" / "incoming").mkdir()
+        link = case.folder / "world" / "incoming" / "design.md"
+        link.symlink_to("../docs/design/11-evals.md")  # its text is the target string, never the file
+        case = type(case)(case.folder, SKILL)
+        long = lambda text: [line for line in text.splitlines() if len(lint.words(line)) >= lint.RUN]
+        with mock.patch.object(internal, "REPO", self.repo), mock.patch.object(internal, "KIT_FILE", self.kit()):
+            built = internal.resolve(case).world
+            copy = built / "release" / "note-taker" / "SKILL.md"
+            own = lint.all_runs([NOTE_TAKER, (case.folder / "case.json").read_text()], {lint.RUN})
+            made = sorted(lint.all_runs([f"release/note-taker/SKILL.md\n{copy.read_text()}"], {lint.RUN})
+                          - case.base_runs - own)[0]  # a run only the build made of the case's file: excused
+            base = {"in a file the case left alone": long((built / "docs" / "design" / "10-skills.md").read_text())[0],
+                    "in a file the case changed": long((built / "v2" / "roles.md").read_text())[0],
+                    "behind a link the case wrote": long((built / "docs" / "design" / "11-evals.md").read_text())[0]}
+            for where, line in base.items():
+                with self.subTest(where):
+                    golden = json.dumps({"log": [{"text": made}, {"text": line}]})
+                    said = lint.golden_said(case.folder, golden, SKILL)
+                    self.assertEqual(set(said), lint.all_runs([line], {lint.RUN}))  # the base's runs, never the case's
 
     def test_a_remove_comes_after_the_rebuild(self):
         case = self.internal_case(["v2/VERSION"])  # the build needs it, so it is removed only after the build
