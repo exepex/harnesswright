@@ -370,7 +370,9 @@ def plants():
     import grader_faults
     import grading_faults
     import host_faults
-    return {**PLANTS, **host_faults.PLANTS, **backstop_faults.PLANTS, **grading_faults.PLANTS, **grader_faults.PLANTS}
+    import panel_faults
+    return {**PLANTS, **host_faults.PLANTS, **backstop_faults.PLANTS, **grading_faults.PLANTS,
+            **panel_faults.PLANTS, **grader_faults.PLANTS}
 
 
 SPOTS = ("file", "existing", "prompt")
