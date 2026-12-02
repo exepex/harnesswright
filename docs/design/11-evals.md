@@ -124,11 +124,17 @@ The lint runs before any run. A case that fails it cannot run. It rejects:
 - a `.git` folder, or a symlink that points outside the world;
 - a document copied from this repository that is not its tracked source with the skill rows removed, or whose
   source has changed since it was copied;
-- a task case of a skill with a kind that has no contract expectation, since none of its runs would be scored.
+- a task case of a skill with a kind that has no contract expectation, since none of its runs would be scored;
+- a value a case's prompt or expectation texts state that the built world does not give, so a changed world or
+  pin cannot leave a case stating the old one: a version that is not the world's `v2/VERSION` or one raise of
+  it, a commit that is not in the built history and no world file spells, or a world file's line named by its
+  number instead of its section or a contract source.
 
 In an internal world ([12 · Verdicts](12-verdicts.md#internal-worlds)), the pinned base is project text: the judges
 approve it with the pin, and it is the same in every arm. So the lint reads it only for the skill's name; the
-case's own files and the prompt meet every rule. Every link in the whole world must lead to a file it holds.
+case's own files, its Jobs rows and the prompt meet every rule. Only a base file the case left byte for byte
+unchanged is project text: a base file its rows or the rebuilt release changed is the case's, read for the skill's
+name and never excusing anything. Every link in the whole world must lead to a file it holds.
 
 ## Containment: what a run can see
 
@@ -231,16 +237,25 @@ The evidence bundle holds the case, the arm, the diff, the files after, the acti
 model, the host version and timings, plus a scrubbed transcript as evidence of last resort: the arm, skill paths
 and skill loads replaced by neutral words, and credentials redacted. Every check and grader reads only the bundle.
 
-Graders get a **grader view** of the bundle, never the full record. It leaves out both copies of the installed
-skill, the generated index row, the host discovery copy and everything else the with-skill overlay added, from the
-files after as well as from the diff. It shows each command as the command the agent ran, without its output or
-exit code, since the two arms are different worlds and what a world prints back tells the arm; outcomes such as
-"the tests passed" are decided by script checks on the full bundle. Every line that names the skill or its paths is
-removed from the view's text. A command is cut where the command checks find its programs, so it loses only the
-pipelines on the overlay (naming the skill, its paths or a folder only the overlay made) and what depends on them,
-by `$?`, `&&` or `||`; it is dropped whole only when nothing else is left or no clean cut can be made.
-What the agent itself wrote or said about what it saw is its own output and stays visible. The full bundle is kept
-for checks, audits and judges.
+Graders get a **grader view** of the bundle, never the full record. One rule: **a grader sees everything the run
+wrote and said; the view removes only what the harness put there.** What the harness puts there is one list, each
+item taken from what the bundle records the harness added, never found by a pattern over the run's text:
+
+- the installed skill: both copies, the folders above them while they only hold them, and every other file a team
+  install adds, from the files after as well as from the diff;
+- the line the install adds to each file it edits in place: the index row, as each line of the index file that is
+  that row byte for byte, and a team profile's version line, which names a release manifest the install added;
+- the pinned lead line ([12 · Verdicts](12-verdicts.md#proven-use)), as each line of a text that holds it, and the
+  load it pins: the host's skill event for the skill and a read of an installed copy's `SKILL.md`;
+- the arm and everything else the record holds about the run rather than from it, such as the host and its model;
+- what the world printed back: a command's output and exit code, since the two arms are different worlds; outcomes
+  such as "the tests passed" are decided by script checks on the full bundle;
+- the host's own files, and the run's real folders, which become neutral words.
+
+Everything else is the run's and stays whole: every file it wrote, under any name, every line of it; every command
+as it ran it, whatever it names; and its final message. So a page names the skill wherever the run did. In an
+internal world both arms hold the skill, so this tells nothing. In a case with a without-skill arm it may tell the
+arm; paired goldens test that it moves no answer (Graders). The full bundle is kept for checks, audits and judges.
 
 A judged question turns only on what the grader reads: every fact its pass or fail rule depends on is on the page
 or written in the question. The page a grader reads therefore starts with the case's **request**, its prompt. The
@@ -263,9 +278,8 @@ with a source, "ends with exactly one question", commands run or never run. A sk
   toward the lift. Format conformance is reported separately, and the with-skill arm's must meet its own floor.
 - **A check never decides on inferred evidence.** It returns `undecidable`, and the expectation goes to the
   graders with the command list.
-- **A grader never weighs what it cannot see.** When the grader view drops an entry that left a check undecidable,
-  such as a command that names the skill's path, or cuts away the part that left it so, the expectation is asked
-  of no one, and the run is not scored on it.
+- **A check counts only once it decides on stored with-skill runs;** until then it is reported per arm and never
+  counted, as the stop pair (`evals/checks/stop-pair.json`) is until 7c-4 lands and a recount shows it decides.
 
 An expectation may be judged only when no check can decide it.
 
@@ -276,7 +290,7 @@ failing example.
 
 - **Graders are sealed runs** started by the runner, never by the session doing the work. Each sees one bundle,
   the expectations and their examples.
-- **Blind:** the arm is removed, skill loads are neutralised, and runs from both arms are interleaved.
+- **Blind:** the arm and the pinned load are removed (Evidence), and runs from both arms are interleaved.
 - **Two graders per run, on two different hosts** when both are available, so no model only grades its own host's
   output. A third grader breaks ties. Agreement is reported, not used as a gate.
 - **The grader setup is calibrated, not each grader.** Golden bundles, built in the current world format with
@@ -284,6 +298,10 @@ failing example.
   accuracy for each expectation across the round is the gate. An expectation whose goldens are missed is marked
   unreliable, its runs stay ungraded, and the label is `inconclusive` and names it. Goldens are settled by an
   independent judge; the owner breaks ties.
+- **Paired goldens guard a tell.** A golden may name one sentence that names the skill; it is then one of a pair,
+  graded with its twin, the same golden with that sentence added to its final message and the same settled answers.
+  In a case that grades an arm without the skill, a question is trusted only when a pair was asked it and graders
+  gave both its settled answer: graders who answer the two differently miss one, and the question is unreliable.
 - **Every grading file is validated** against its schema: every expectation answered, with evidence quoted.
 
 ### Baseline backstop
@@ -352,7 +370,7 @@ Every harness fault must be caught, or the round stops.
 | A golden bundle | Graders give its settled answer, or the expectation is marked unreliable |
 | A grading file missing, repeating or misquoting an answer | The schema check rejects it |
 | Two graders that disagree, or one with no answer sheet | A fresh tie-breaker answers only the split questions; a fresh grader of the same host stands in once for one with no sheet; one grader never decides alone |
-| A view that names the arm or the skill, or shows the lead line | The page a grader reads names neither and holds no lead line |
+| A view that shows what the harness added (the arm, the lead line and its load, the installed skill, its index row or profile version line, a command's output, the run's real folders), or hides what the run wrote | The page a grader reads shows none of it, and shows every word the run wrote |
 | A grader that writes to its folder or reads outside it | The jail stops every write and read; the grader's page, its folder and the folders beside it stay as they were |
 
 Each fault is an entry of `evals/faults/harness.json`, planted where a seed chooses; its own gate runs unchanged,
@@ -406,6 +424,12 @@ After each round the judges look for ways the round could have been wrong, and a
 - **Resume by hash.** Each run is keyed by the hashes of its inputs and of the runner code that affects a run
   (containment, adapter, world builder, evidence). Only missing or voided runs are remade. Each label records the
   commits behind its runs.
+- **Relabel.** `relabel.py` grades the stored runs of a labelled round again under the kit as it is now, and labels
+  them, making no run. It copies the round's manifest, drift records and run slots to a new store, so the
+  round's results never change and no kept grade of an old page is reused. The copy goes through the round's gates,
+  a judge's approval of the kit in the new store first, with a run gate that only finds the runs and no extra runs.
+  Every case and skill, and the plan's fault case, must be as it was at the round's commit, save the fields that
+  shape only a grader's page: that one check holds a relabel's cases.
 - **Store.** Rounds go to the folder given with `--store`, outside the working tree, checked by writing and reading
   back a hash. The round's store folder is kept as one archive. `rounds.py results` copies each skill's label file
   entry, whole, into `evals/results/<skill>.json`, with the round's name, attempt, commit, manifest hash, kit hash
