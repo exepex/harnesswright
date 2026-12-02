@@ -18,7 +18,10 @@ named so a change can be named (`changed`):
   what a verdict may conclude, and `pinned`, whether task runs pin the skill's load. A round with no extra runs has
   no `extra runs` part, so its fingerprint is the one it had before the cap existed;
 - `runner`: the code that makes a run (`runs.runner`), and `label rule`: the code that turns a run's bundle into
-  its label: the files of the kit's `label rule` part (`evals/kit.json`, `kit.parts`), the one list of them.
+  its label: the files of the kit's `label rule` part (`evals/kit.json`, `kit.parts`), the one list of them;
+- `release`: for a team skill, the run-time files its with-skill arm installs, by hash, as the manifest records
+  them (`teamrelease.installed`, the one reader of them). A skill with none recorded has no `release` part, as
+  before.
 
 It leaves out the skill's own hash and its previous version's: a result records those apart (`results.py`), so a
 changed skill on one setup is still comparable.
@@ -33,6 +36,7 @@ from pathlib import Path
 import kit
 import manifest
 import runs
+import teamrelease
 
 HARNESS = Path(__file__).resolve().parent
 
@@ -40,9 +44,11 @@ HARNESS = Path(__file__).resolve().parent
 def setup(record, skill, cases, drift, folder=HARNESS):
     """{"parts", "fingerprint"} of the setup that measured `skill` in the round whose manifest is `record`: `cases`
     are the skill's own cases by id, `drift` the tools and drift record of each host that passed its probes (the
-    hosts that grade), and `folder` holds the harness code, in the repository whose kit list names the label rule."""
+    hosts that grade), and `folder` holds the harness code, in the repository whose kit list names the label rule:
+    each of its files is read at its path in that repository, such as the resolver's names the view reads."""
     siblings = sorted({name for case in cases.values() for name in case.siblings or ()} - {skill})
     tools = sorted({tool for case in cases.values() for tool in case.tools or ()})
+    release = teamrelease.installed(record, skill, "with_skill")["run_time"]
     parts = {"kit": record["kit"], "cases": record["cases"][skill],
              "situations": record.get("situations", {}).get(skill),
              "siblings": {name: record["skills"][name] for name in siblings},
@@ -52,8 +58,9 @@ def setup(record, skill, cases, drift, folder=HARNESS):
                        for name, host in record["hosts"].items()},
              "graders": sorted(drift), "runs": record["plan"]["runs"], "pinned": record.get("pinned") is True,
              **({"extra runs": runs.extra(record)} if runs.extra(record) else {}),  # none: as before the cap was
+             **({"release": release} if release is not None else {}),  # none: as before they were recorded
              "runner": runs.runner(folder),
-             "label rule": manifest.digest({Path(path).name: manifest.entry(Path(folder) / Path(path).name)
+             "label rule": manifest.digest({path: manifest.entry(Path(folder).parents[1] / path)
                                             for path in kit.parts(Path(folder).parents[1])["label rule"]})}
     return {"parts": parts, "fingerprint": hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()}
 
