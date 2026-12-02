@@ -77,7 +77,7 @@ Begin the first line with `Blocked:` itself, as plain text. Never read the rule 
 
 `<name>` is the skill's name: lowercase words joined by `-`. The run folder is
 `.harness/runs/<YYYY-MM-DD>-skill-<name>/`. Read every file of a borrowed source in full before you copy from it,
-and never run a borrowed script before a person has reviewed it.
+and never run a borrowed script before a person has reviewed it; name each one under Not run for that review.
 
 ## Steps
 
@@ -87,10 +87,12 @@ Do the steps in order. Each ends with a check; do not start the next until it pa
 
 1. Check the request and each item under Needs; check the label file and the round report only when
    `evals/skills/<name>/cases/` exists. On a missing one, stop. Then read `scripts:` in `.harness/profile.yaml`,
-   once, before any script. **The no-script route** is for every script this skill names, when that setting forbids
-   scripts or the script cannot start (no Python, or the host or the person refused it): do that step by reading;
-   tell the person this script is left to the team to run; write no script or program of your own in its place;
-   and put each result it would have given under Not run as `not verified`, never under Checked.
+   once, before any script. **The no-script route** is for each script this skill bundles, under
+   `SKILL_DIR/scripts/`, when that setting forbids scripts or the script cannot start (no Python, or the host or the
+   person refused it): do that step by reading files only; tell the person first that this script did not run and
+   is left to the team to run; write no script in its place, and run no command of your own, not even one line,
+   that works out a result the script would give; and put each result it would have given under Not run as
+   `not verified`, never under Checked.
 2. If `rules.md` or `rules-text-skill-designer.<stack>.md` is missing from the run folder, run the standards
    reader's command from the project root. `SKILL_DIR` is the folder that holds this `SKILL.md`.
 

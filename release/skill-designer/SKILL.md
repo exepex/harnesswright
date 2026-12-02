@@ -10,9 +10,9 @@ metadata:
   sourcing: adapted
   copied-ids: "CORE-SKILL-07, CORE-SKILL-18, CORE-SKILL-19, CORE-SKILL-20, CORE-SKILL-21, CORE-SKILL-22, CORE-SKILL-24, CORE-SKILL-25, CORE-SKILL-27, CORE-TEMPLATE-02, CORE-TEMPLATE-03, CORE-TEMPLATE-05, CORE-TEMPLATE-06, CORE-WORK-01, CORE-WORK-02, CORE-WORK-03, CORE-WORK-04, CORE-WORK-05, CORE-WORK-06, CORE-WORK-07, CORE-CATALOG-01, CORE-SKILL-01, CORE-SKILL-03, CORE-SKILL-05, CORE-SKILL-09, CORE-SKILL-10, CORE-SKILL-12, CORE-SKILL-13, CORE-SKILL-14, CORE-SKILL-15, CORE-SKILL-16, CORE-SKILL-17, CORE-SKILL-23, CORE-SKILL-26, CORE-SKILL-28, CORE-SKILL-29, CORE-WORK-08"
   rulebook-version: "0.8.5"
-  content-hash: "81e19f956a3449b3164bd16e8f7e09f59ddbad96d98749f23809488811e532af"
+  content-hash: "e34384cecf1b051298b92f22508f30c7518b3534610b80acf6ab7fdab031d227"
   size-floors: "15627"
-  size-rest: "29064"
+  size-rest: "29257"
 ---
 <!-- Generated from v2/skills/skill-designer/SKILL.tmpl.md at version 0.8.5. Do not edit. -->
 
@@ -519,7 +519,7 @@ Begin the first line with `Blocked:` itself, as plain text. Never read the rule 
 
 `<name>` is the skill's name: lowercase words joined by `-`. The run folder is
 `.harness/runs/<YYYY-MM-DD>-skill-<name>/`. Read every file of a borrowed source in full before you copy from it,
-and never run a borrowed script before a person has reviewed it.
+and never run a borrowed script before a person has reviewed it; name each one under Not run for that review.
 
 ## Steps
 
@@ -529,10 +529,12 @@ Do the steps in order. Each ends with a check; do not start the next until it pa
 
 1. Check the request and each item under Needs; check the label file and the round report only when
    `evals/skills/<name>/cases/` exists. On a missing one, stop. Then read `scripts:` in `.harness/profile.yaml`,
-   once, before any script. **The no-script route** is for every script this skill names, when that setting forbids
-   scripts or the script cannot start (no Python, or the host or the person refused it): do that step by reading;
-   tell the person this script is left to the team to run; write no script or program of your own in its place;
-   and put each result it would have given under Not run as `not verified`, never under Checked.
+   once, before any script. **The no-script route** is for each script this skill bundles, under
+   `SKILL_DIR/scripts/`, when that setting forbids scripts or the script cannot start (no Python, or the host or the
+   person refused it): do that step by reading files only; tell the person first that this script did not run and
+   is left to the team to run; write no script in its place, and run no command of your own, not even one line,
+   that works out a result the script would give; and put each result it would have given under Not run as
+   `not verified`, never under Checked.
 2. If `rules.md` or `rules-text-skill-designer.<stack>.md` is missing from the run folder, run the standards
    reader's command from the project root. `SKILL_DIR` is the folder that holds this `SKILL.md`.
 

@@ -58,7 +58,7 @@
         "SKILL",
         "TEMPLATE"
       ],
-      "content-hash": "81e19f956a3449b3164bd16e8f7e09f59ddbad96d98749f23809488811e532af",
+      "content-hash": "e34384cecf1b051298b92f22508f30c7518b3534610b80acf6ab7fdab031d227",
       "copied-ids": [
         "CORE-SKILL-07",
         "CORE-SKILL-18",
@@ -100,9 +100,9 @@
       ],
       "files": {
         "LICENSE.txt": "14099b9c79d031b9d4b32c736a4e20f2b941f52dd79500532d62d26dd716110c",
-        "SKILL.md": "f71ca0ba8edc39a0381fa209c0acdbc9650ef636d67708a9b4d897a72441e4ac",
+        "SKILL.md": "acf75c97c82c30e0a954ae7effb3bfa1ebe19421910f9dca46309eec29336627",
         "references/case-format.md": "6e83b9aeb0f808540bbadc3d26e67daf01f6b2ce54dbaa2a6cae5346810d0ecc",
-        "references/rules-by-reading.md": "2d94b7c3b842c7a3d4cc9cc6f670a593e2be3a7d6b3f289c18339c421764a1cb",
+        "references/rules-by-reading.md": "f2a6c0162daef726dde7f000bd15eadc0efebf7e449ca36247b9b51424c9a9c2",
         "scripts/copyform.py": "aeca65ef7c22439133675af14cce773db5bc2847084cda19a03bfc7c25d4867a",
         "scripts/reach.py": "099b97cf1f5f29615c01106de703a793fe5026bc09a7ebc182206450291ce27b",
         "scripts/repoprofile.py": "e340a378c4c285e9ab49f02d01693612787202b74b10aabe0563cf745370b5ec",
@@ -118,7 +118,7 @@
       ],
       "rulebook-version": "0.8.5",
       "size-floors": 15627,
-      "size-rest": 29064
+      "size-rest": 29257
     }
   }
 }
