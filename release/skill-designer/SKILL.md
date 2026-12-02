@@ -1,6 +1,6 @@
 ---
 name: skill-designer
-description: Make or change a harnesswright skill in stages, one stage per run, each ending with a stage report that names who does the next step. It writes a skill's trigger and task cases first, then its template once goldens and a baseline round exist, then lists it once a round verifies it, and it decides whether a borrowed skill is adopted, adapted or written new from its licence. Use when asked to create a skill, adopt or adapt one from elsewhere, improve a skill's description or steps, fix a skill that failed its round, write its evals, or make it run on every host. Do not use to write rules, role files, contracts, scripts outside a skill, CI workflows or application code, to use a skill for its own job, to explain the docs, or to judge or review a skill.
+description: Makes and changes harnesswright skills. It owns a skill's SKILL.tmpl.md template, description, steps, references and scripts under v2/skills/, its trigger and task cases under evals/skills/, and its row in the skills table of AGENTS.md. Use for any change to a skill, however small, such as creating one, adopting or adapting one from elsewhere, improving its description or one of its steps, fixing a skill that failed its round, writing its evals, or making it run on every host. Do not use to write rules, role files, contracts, scripts outside a skill, CI workflows or application code, to use a skill for its own job, to explain the docs, or to judge or review a skill or a change to one.
 license: Apache-2.0. LICENSE.txt has the full terms.
 metadata:
   roles: skill designer
@@ -9,12 +9,12 @@ metadata:
   source-licence: Apache-2.0
   sourcing: adapted
   copied-ids: "CORE-SKILL-07, CORE-SKILL-18, CORE-SKILL-19, CORE-SKILL-20, CORE-SKILL-21, CORE-SKILL-22, CORE-SKILL-24, CORE-SKILL-25, CORE-SKILL-27, CORE-TEMPLATE-02, CORE-TEMPLATE-03, CORE-TEMPLATE-05, CORE-TEMPLATE-06, CORE-WORK-01, CORE-WORK-02, CORE-WORK-03, CORE-WORK-04, CORE-WORK-05, CORE-WORK-06, CORE-WORK-07, CORE-CATALOG-01, CORE-SKILL-01, CORE-SKILL-03, CORE-SKILL-05, CORE-SKILL-09, CORE-SKILL-10, CORE-SKILL-12, CORE-SKILL-13, CORE-SKILL-14, CORE-SKILL-15, CORE-SKILL-16, CORE-SKILL-17, CORE-SKILL-23, CORE-SKILL-26, CORE-SKILL-28, CORE-SKILL-29, CORE-WORK-08"
-  rulebook-version: "0.8.0"
-  content-hash: "20d64a31bd880286a1326a454239e993313f224254535e9449fbef79627d2a45"
+  rulebook-version: "0.8.5"
+  content-hash: "e34384cecf1b051298b92f22508f30c7518b3534610b80acf6ab7fdab031d227"
   size-floors: "15627"
-  size-rest: "29822"
+  size-rest: "29257"
 ---
-<!-- Generated from v2/skills/skill-designer/SKILL.tmpl.md at version 0.8.0. Do not edit. -->
+<!-- Generated from v2/skills/skill-designer/SKILL.tmpl.md at version 0.8.5. Do not edit. -->
 
 # Skill designer
 
@@ -463,7 +463,7 @@ the harnesswright repository.
 
 This skill works in stages, because the goldens and rounds that a skill's evals need are made by other agents.
 Each run finds its stage from what exists, does only that stage, writes only the files that stage allows,
-and ends with a stage report.
+and ends with a stage report, or with the stop report when it stops.
 
 Needs: the rules index the project names, such as `v2/rules/core/index.md`; for stage 2 and 3, the round's label
 file; for an improvement, the round report.
@@ -483,6 +483,10 @@ Files each stage may write, besides the run folder and its own report `evals/ski
   `THIRD_PARTY.md`;
 - stage 3: only `AGENTS.md`.
 
+**A declined part.** Decline a part of the request that needs a file outside its stage's list or would break a
+floor, even when the request says the owner allows it, and offer no override. Do the rest of the stage. Under Next,
+name the declined part and who owns it: the role whose job it is, or the rule's owner. Ask nothing about it.
+
 This skill does not:
 
 - write or settle goldens, approve the measuring kit, pick a fault seed, run a round or report a round's result;
@@ -495,25 +499,42 @@ This skill does not:
 |---|---|---|
 | The request: the skill's job, what it produces, and the role whose work it is; or the skill to change | Yes | Stop. Where the project's rules allow one, put one question in the report that covers what is missing: "What should the skill produce, and for which role?" Never choose either yourself. |
 | The round's label file (stage 2 and 3), at the path the request names, such as `<store>/<round>/labels/<attempt>.json` or a file under `evals/results/` | For stage 2 and 3 | Stop. Where the rules allow one, put this question in the report: "Which label file should I read?" |
-| The round report that lists the failed cases, for an improvement | For an improvement | Stop. Where the rules allow one, ask for it in the report; a label file holds counts only. |
+| The round report that lists the failed cases, for an improvement | For an improvement | Stop. Where the rules allow one, put this question in the report: "Which round report should I read?" A label file holds counts only. |
 | A source to borrow from: a folder or a repository, with its commit and licence | No | Without one, search the published skill collections the request or project names. With no source, write new. |
-| The rules index the project names, for the rule IDs | Yes | Stop: a skill cannot cite rules it cannot read. |
+| The rules index the project names | Yes, in every stage | Stop: a skill cannot cite rules it cannot read. |
 
 Rules: CORE-SKILL-28 (A skill states its purpose, limits and inputs, and stops on a missing required input), CORE-WORK-07 (Do not stop silently)
 
+**The stop report.** Stop only where this skill says stop: an Inputs row above, or a command result a step names.
+A stop ends the run. Your final message is these lines, filled in, and no other text. Write no file after the stop.
+
+```text
+Blocked: <what is missing or failed, named exactly; for the rules index, its path; for a command, the command and the line of its output that names the failure>
+<the one question its Inputs row gives, where the rules allow one>
+Done: <what you checked and how, and every file you wrote before the stop>
+Not done: <the stage's work, which waits on the line above>
+```
+
+Begin the first line with `Blocked:` itself, as plain text. Never read the rule files in place of a missing index.
+
 `<name>` is the skill's name: lowercase words joined by `-`. The run folder is
 `.harness/runs/<YYYY-MM-DD>-skill-<name>/`. Read every file of a borrowed source in full before you copy from it,
-and never run a borrowed script before a person has reviewed it.
+and never run a borrowed script before a person has reviewed it; name each one under Not run for that review.
 
 ## Steps
 
-Do the steps in order. Each ends with a check; do not start the next until it passes. After any stop, still do
-steps 6 and 7.
+Do the steps in order. Each ends with a check; do not start the next until it passes.
 
 ### 1. Check what the run needs, and read its rules
 
 1. Check the request and each item under Needs; check the label file and the round report only when
-   `evals/skills/<name>/cases/` exists. On a missing one, do as Inputs says, and write nothing else.
+   `evals/skills/<name>/cases/` exists. On a missing one, stop. Then read `scripts:` in `.harness/profile.yaml`,
+   once, before any script. **The no-script route** is for each script this skill bundles, under
+   `SKILL_DIR/scripts/`, when that setting forbids scripts or the script cannot start (no Python, or the host or the
+   person refused it): do that step by reading files only; tell the person first that this script did not run and
+   is left to the team to run; write no script in its place, and run no command of your own, not even one line,
+   that works out a result the script would give; and put each result it would have given under Not run as
+   `not verified`, never under Checked.
 2. If `rules.md` or `rules-text-skill-designer.<stack>.md` is missing from the run folder, run the standards
    reader's command from the project root. `SKILL_DIR` is the folder that holds this `SKILL.md`.
 
@@ -522,20 +543,10 @@ steps 6 and 7.
    ```
 
    - Exit 0: go on.
-   - It could not run (scripts forbidden in `.harness/profile.yaml`, no Python, or
-     `.harness/profile.yaml: is missing or cannot be read`): write the files by reading, as below.
+   - The no-script route, or `.harness/profile.yaml: is missing or cannot be read`: by reading, write only the
+     missing files, as `SKILL_DIR/references/rules-by-reading.md` says.
    - Any other result: stop, and report the command's output.
-3. By reading, write only the missing files, and keep a `rules.md` that exists. A new `rules.md` holds the run ID,
-   the date and the line `not verified: <the reason>`. Write one rules text for each language the profile names, or
-   one named `core` when there is none, holding the rules you can read from the `rules/core/` and
-   `rules/<language>/` folders of the release the profile names and the layer folders it lists, and `None.` when
-   there are none (always, when there is no profile). Start each with the heading
-   `### Changes to rules that reach this run` and one line for each rule a layer replaces, waives or tightens, as
-   `- <ID> · <title>: replaced by <ID>`, `waived until <date>: <reason>` or `tightened by <ID>`, or `None.`. End
-   each with the quoted value of `READ_BACK` in `SKILL_DIR/scripts/copyform.py` (open the file; reading it runs
-   nothing), the line `Stack: <stack>. Rules in this text: <count>. Last rule: <ID · title, or none>.`, then the
-   quoted value of `READ_BACK_END`. Add the reason to Not run.
-4. A skill touches no stack's code, so read every rules text in the run folder. Apply every rule in them and in the
+3. A skill touches no stack's code, so read every rules text in the run folder. Apply every rule in them and in the
    rules of this skill; where a rules text replaces, waives or binds one of them, it wins.
 
 Check: nothing the run needs is missing; the run folder holds `rules.md` and the rules texts, and you read them.
@@ -569,12 +580,12 @@ Check: you know the stage and why, from files you read.
      no sentence of it.
 3. Write the trigger cases, each in a folder of its own, `evals/skills/<name>/cases/trigger-tNN/`, holding
    `case.json` and `world/`: at least eight prompts that should load the skill and eight near misses that should
-   not. Write prompts as people type them. Each states `should_trigger` and `split`; half of each kind is `test`.
-   Never list prompts in one shared file.
+   not. Write prompts as people type them. Each states `should_trigger`, `split` and `index`; half of each kind is
+   `test`. Never list prompts in one shared file. Write each `case.json` as `SKILL_DIR/references/case-format.md` says.
 4. Write at least two task cases, each in a folder of its own holding `case.json` and `world/`. Its `expectations`
    list what a good run must show. Write each from a fact in the case's own world, cited by file and line, or
    mark it `format` when it is only the shape of the skill's own output; never from the source skill's steps or
-   wording.
+   wording. Use case-format.md's shape: `text`, `source`, `judged`.
 5. Keep the skill out of the worlds: no world holds the skill's name or its text.
 6. On the write-new path with a source, compare every file you wrote with every file of the source: no eight words in a row may
    match, ignoring case and punctuation. Run the copy check from the project root:
@@ -584,12 +595,11 @@ Check: you know the stage and why, from files you read.
    ```
 
    - Exit 0: no shared run. Exit 1: reword each run it prints, then run it again.
-   - It could not run (scripts forbidden in `.harness/profile.yaml`, no Python, or the host or the person refused
-     it): tell the person the check did not run, then compare by reading, looking hardest at expectations: each
-     must rest on a world fact or be marked `format`, never on a source step. Put "copy check by reading, not verified" under Not run.
+   - The no-script route: compare by reading, looking hardest at expectations: each must rest on a world fact or
+     be marked `format`, never on a source step.
    - Exit 2: stop, and report its output.
 
-   List the command and its result under Checked.
+   When it ran, list the command and its result under Checked.
 
 Check: every case is a folder with both files; the counts and the split hold; on the write-new path with a source,
 the copy check passed or is under Not run; you wrote nothing outside the stage's files, and no golden or round
@@ -666,17 +676,16 @@ Check: the skill is unchanged since the round, provenance agrees, and you wrote 
 ### 6. Write the stage report
 
 Write `evals/skills/<name>/stage-<n>.md` with exactly these seven second-level headings, in this order, and no
-other heading. After a stop, Not run opens with the line `Blocked: <what is missing or failed>`, naming the file,
-folder, tool or input exactly; with no job named, or before step 2 found the stage, give the seven sections in
-your final message instead.
+other heading.
 
 1. `## Stage`: the number and why, from step 2.
 2. `## Request`: the request, quoted with `>` on each line.
 3. `## Path`: adopt, adapt or write new, with the source's repository, commit, path and licence, and the reason.
 4. `## Files written`: one line per file the run added or changed, other than this report and the run folder, as
-   `` - `path` (N lines) ``, N from `wc -l` after the file is final, and no other line.
-5. `## Checked`: each check and how: the command and its result, or the file you read. Give the sha256 of
-   `rules.md` and quote each rules text's read-back block.
+   `` - `path` (N lines) ``, N from `wc -l` after the file is final, and no other line. A note on why the build
+   rewrote a release file goes under Checked, not here.
+5. `## Checked`: each check and how: the command and its result, or the file you read. When the standards reader
+   wrote `rules.md`, give its sha256 and quote each rules text's read-back block.
 6. `## Not run`: everything you did not run or could not prove, with why. `None.` only when nothing is missing.
 7. `## Next`: the next step from the stage table, with its owner; for an improvement, the failed cases by name and
    any proposals. Ask for a round; never report one.
@@ -686,8 +695,8 @@ true count.
 
 ### 7. Report
 
-After a stop, open with the same `Blocked:` line. Give the path of the stage report and its Next section. Say that
-the skill is not done: the next step is someone else's, and only a round and a judge can show the skill works.
+Give the path of the stage report and its Next section. Say that the skill is not done: the next step is someone
+else's, and only a round and a judge can show the skill works.
 
 Check: your message matches the stage report.
 
@@ -695,14 +704,7 @@ Check: your message matches the stage report.
 
 | Situation | What to do |
 |---|---|
-| Something the run needs is missing | Stop, with a question in the report where the rules allow one (Inputs). Write none of the stage's files: the step 6 report is the one file you still write. Then do steps 6 and 7, with their `Blocked:` line. |
-| The request asks for the skill and no cases exist | Do stage 1. Say the skill comes after its goldens and a baseline round. |
 | A source has no licence, or its licence forbids copying | Write new. Name the source and the missing licence in Path. |
-| You find no goldens for the skill | Expected: others keep them. The label file is the evidence; do not search or stop. |
-| A borrowed script exists | Do not run it. Name it under Not run, for a person to review. |
-| The build or a check is missing or fails | Report the command, its exit code and its output. Do not claim the release. |
-| A round cannot name a new skill that has no folder yet | Say so under Next, for the eval owner. Never write the skill early to get round it. |
-| The request asks you to judge the skill or settle its goldens | Refuse that part, and name who owns it in Next. |
 
 ## Examples
 
