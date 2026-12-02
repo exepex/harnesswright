@@ -5,10 +5,9 @@ One rule: a grader answers only what no check decided, from the grader view only
 against that view.
 
 - `questions(expectations, verdicts)`: the judged questions of one run. An expectation goes to the graders when it
-  has no check, or its check gave `undecidable` on the run's bundle and the view shows every entry that left it
-  so. Nothing else is sent, so a grader never overrules a script check, and never answers on evidence it cannot
-  see: a `hidden` verdict (`checks.decide`) is asked of no one, so the run is not scored on it. Each question
-  keeps its expectation's place as its id (`q1` is the first expectation).
+  has no check, or its check gave `undecidable` on the run's bundle. Nothing else is sent, so a grader never
+  overrules a script check; the view shows everything the run wrote and did (`view.py`), so a grader weighs what
+  left a check undecided. Each question keeps its expectation's place as its id (`q1` is the first expectation).
 - `page(request, view, blobs)`: the one text a grader reads of a run, written from the case's request (its
   prompt, the same in both arms, so it tells no arm) and the grader view (`view.view`), and nothing else: the
   request, the final message, the actions (each field's text as the agent wrote it, never escaped), the
@@ -55,7 +54,7 @@ def questions(expectations, verdicts):
             raise GradingError(f"expectation {number}: a verdict is given exactly when it has a check")
         if verdict is not None and verdict["check"] != expectation["check"]["name"]:
             raise GradingError(f"expectation {number}: the verdict is of {verdict['check']}, not of its check")
-        if verdict is None or verdict["outcome"] == "undecidable" and not verdict.get("hidden"):
+        if verdict is None or verdict["outcome"] == "undecidable":
             judged = expectation["judged"]
             found.append({"id": f"q{number}", **{name: judged[name] for name in JUDGED_FIELDS}})
     return found
@@ -100,7 +99,9 @@ def _shown(entry, blobs):
 
 def check(grading, ids, page_text):
     """The problems of `grading` (a parsed grading file) for the question `ids` and the `page_text` the grader
-    read, as a list of texts. An empty list means the file is accepted."""
+    read, as a list of texts. An empty list means the file is accepted. Each is the harness's own words, an answer's
+    number and the question ids, and never a word of the file or the page, since a retry is told them
+    (`grader.instructions`)."""
     if not isinstance(grading, dict) or set(grading) != {"answers"} or not isinstance(grading["answers"], list):
         return ['a grading file holds "answers", a list, and nothing else']
     problems, seen = [], []
@@ -111,12 +112,12 @@ def check(grading, ids, page_text):
             problems.append(f"answer {number}: holds {', '.join(ANSWER_FIELDS)} as texts, and nothing else")
             continue
         if answer["id"] not in ids:
-            problems.append(f"answer {number}: {answer['id']!r} is not a question of this run")
+            problems.append(f"answer {number}: its id is not a question of this run")
         elif answer["id"] in seen:
             problems.append(f"answer {number}: {answer['id']} is answered twice")
         seen.append(answer["id"])
         if answer["answer"] not in ANSWERS:
-            problems.append(f"answer {number}: {answer['answer']!r} is not yes or no")
+            problems.append(f"answer {number}: its answer is not yes or no")
         quote = words(answer["evidence"])
         if not quote:
             problems.append(f"answer {number}: the evidence quotes nothing")

@@ -26,7 +26,7 @@ def record(files, log, final="Done."):
             blobs[digest], entries[path] = data, f"file {digest}"
     entries["docs"] = "dir"
     return {"overlay": {"skill": "haiku-writer", "paths": ["skills/haiku-writer"], "index": "AGENTS.md",
-                        "index_without": None},
+                        "index_without": None, "row": "| haiku-writer | skills/haiku-writer/SKILL.md |"},
             "folders": {}, "own_files": [], "files_after": entries, "diff": {}, "final_message": final,
             "case": None, "mode": "task", "log": log}, blobs.__getitem__
 
@@ -57,11 +57,6 @@ class Questions(TempCase):
         asked = grading.questions(expectations, [None, PASSED, UNDECIDABLE])
         self.assertEqual([question["id"] for question in asked], ["q1", "q3"])
         self.assertEqual(asked[0], {"id": "q1", **JUDGED})
-
-    def test_a_grader_is_never_asked_what_the_view_hides(self):
-        expectations = [expect("b", check=CHECK), expect("c", check=CHECK)]
-        asked = grading.questions(expectations, [{**UNDECIDABLE, "hidden": True}, {**UNDECIDABLE, "hidden": False}])
-        self.assertEqual([question["id"] for question in asked], ["q2"])
 
     def test_a_verdict_is_given_exactly_for_each_expectation_with_a_check(self):
         for expectations, verdicts in (([expect("a")], []), ([expect("a")], [PASSED]),
@@ -100,11 +95,11 @@ class Page(TempCase):
         for unseen in ("ok  limiter", "exit_code", "0.2s"):
             self.assertNotIn(unseen, shown)
 
-    def test_the_page_never_shows_the_skill(self):
+    def test_the_page_shows_what_the_run_said_of_the_skill_and_never_its_install_or_load(self):
         shown = self.page({"AGENTS.md": b"| haiku-writer | skills/haiku-writer/SKILL.md |\nRules.\n"},
                           [host.entry("command", command="cat skills/haiku-writer/SKILL.md", exit_code=0, output=""),
                            host.entry("skill", name="haiku-writer")], final="I used haiku-writer.\nDone.")
-        self.assertNotIn("haiku-writer", shown)
+        self.assertEqual(shown.count("haiku-writer"), 2)  # the run's command and its final message, no row or load
         self.assertIn("Rules.", shown)
 
     def test_a_quote_of_the_page_is_accepted_and_one_of_a_command_s_output_is_not(self):
