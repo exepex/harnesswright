@@ -180,7 +180,9 @@ class Reader(TempCase):
 
     def test_the_left_out_list_must_be_the_approved_one(self):
         approved = json.loads(self.kit().read_text())["left_out"]
-        self.assertIn(["AGENTS.md", 94, approved[0][2], None], approved)
+        lines = (self.repo / "AGENTS.md").read_text().splitlines()
+        row = next(n for n, line in enumerate(lines, 1) if line.startswith("| skill-designer |"))
+        self.assertIn(["AGENTS.md", row, lines[row - 1], None], approved)
         self.assertIn(["notes.md", 4, "See `release/skill-designer/SKILL.md` for the skill.", None], approved)
         self.assertIn(["v2/skills/skill-designer", None, None, None], approved)
         with self.assertRaisesRegex(CaseError, "not the kit's approved `left_out` list: 2 found, 0 approved"):
