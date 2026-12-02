@@ -5,11 +5,15 @@ exactly what the case says, and only then reads the without-skill arm. Every rul
 place that run can see. A place has a kind:
 
 - `world`: a world entry, its path and its text or link target, copies included;
-- `declared`: the prompt, a commit message, or the index row template the case writes;
+- `declared`: the prompt, a commit message, the index row template or an internal case's job rows;
 - `installed`: a file of an installed sibling skill;
 - `rows`: the index rows of the installed siblings, as the run reads them: the case's row template filled with
   each sibling's name, path and description;
-- `base`: a file of an internal world's pinned base, which the case did not add (internal.py).
+- `base`: a file of an internal world's pinned base, which the case did not add or change (internal.py);
+- `derived`: a base path the case changed, through its job rows or the release the pinned build rebuilt from its
+  files: the case's, never approved project text, so it excuses nothing. Only base files the case left byte for byte
+  unchanged are project text. The skill-name rule reads it, as every rule reads the case's files and job rows
+  (`declared`) it comes from.
 
 `RULES` says which rules read which kind. `world` and `declared` places are what the case author wrote, so every
 rule reads them. `installed` places are real project content, checked for the skill only. `rows` mix the two, so
@@ -17,6 +21,7 @@ every rule but the tells reads them: a tell inside a sibling's description is th
 are approved project text: the judges approve them with the pin and its `left_out` list, and they are the same in
 every arm, so they tell no arm apart and are no case author's to fix. Only the skill-name rule reads them; the
 case-level rules read the case's own files and the prompt, and `internal.check_links` the whole world.
+A value a case's texts state about its world, a version or a commit, is one the built world gives (`stated.py`).
 
 No place may name an arm (`cases.ARMS`, `cases.PREVIOUS`) in its path or text: a grader sees it and would learn its arm.
 
@@ -38,8 +43,10 @@ import tempfile
 import tokenize
 from pathlib import Path
 
+import internal
 import teamnotes
 import manifest
+import stated
 import world
 from cited import SHORTEST, citations, expectation_texts, stated_quotes
 from cases import ARMS, PREVIOUS, PROMPT_KEY, REPO, Case, CaseError, commit_key, is_plain, kinds, sha256_bytes
@@ -65,12 +72,13 @@ CASE_DATA = ("case.json",)
 # The rules each kind of place is read by.
 EVERY = ("names", "arms", "skill", "tells", "eval", "expectations")
 RULES = {"world": EVERY, "declared": EVERY, "installed": ("names", "arms", "skill"),
-         "rows": ("names", "arms", "skill", "eval", "expectations"), "base": ("names",)}
+         "rows": ("names", "arms", "skill", "eval", "expectations"), "base": ("names",), "derived": ("names",)}
 # Standard licence texts, recorded once. Their terms are project text: a skill and a world may both carry the same
 # licence. Only text found in them is excused, never a file by its name.
 LICENCES = ("evals", "fixtures", "licences")
 INDEX_ROW = "<index row>"
 SIBLING_ROWS = "<sibling rows>"
+JOB_ROWS = "<job rows>"  # an internal case's `jobs` rows, which the world shows as written (internal.add_jobs)
 
 
 class Place:
@@ -96,25 +104,42 @@ def told(place, stem):
     return set(re.findall(rf"(?:^| )({re.escape(stem)}[^ ]*)", place.words))
 
 
+def owned(case):
+    """{path: kind} of what `case` wrote into its world, the one map of it that the lint and the goldens read: for
+    an internal case its `own_files`, its `world/` paths and what its job rows and the rebuilt release changed
+    (internal.py); for any other case every path of its `world/`, all `world`."""
+    if case.internal_world is None:
+        return dict.fromkeys(case.world_files, "world")
+    internal.resolve(case)  # builds its world once per process, as an arm does
+    return case.own_files
+
+
+def read_entry(root, path, entry, installed=False):
+    """The text of world entry `path` under `root`, as every reader of the lint takes it, the one reader of it: a
+    file's text (None when an uninstalled file is not plain text), a link's target string, never what it leads to,
+    and nothing for a folder."""
+    if manifest.kind(entry) == "file":
+        data = Path(root).joinpath(path).read_bytes()
+        return data.decode("utf-8", "replace") if installed else plain(data)
+    return entry[len("link "):] if manifest.kind(entry) == "link" else ""
+
+
 def visible(case, arm):
     """Every place the without-skill run of `case` can see, from its built and proved arm `arm`."""
     files, _ = arm.read()
     targets = [target for install in arm.installs for target in install.targets]
     index = case.index["file"] if case.index else None
-    own = None if case.internal_world is None else case.world_files  # the case's own files; the rest is the base
+    own, rest = owned(case), "world" if case.internal_world is None else "base"  # a team world is all the case's
     places = [Place(PROMPT_KEY, case.prompt, "declared")]
     places += [Place(commit_key(n), c["message"], "declared") for n, c in enumerate(case.commits, 1)]
     if case.index:
         places.append(Place(INDEX_ROW, f"{case.index['after']}\n{case.index['row']}", "declared"))
+    if (case.internal_world or {}).get("jobs"):
+        places.append(Place(JOB_ROWS, "\n".join(case.internal_world["jobs"]), "declared"))
     for path, entry in sorted(files.items()):
         installed = any(path == t or path.startswith(t + "/") for t in targets)
-        body = ""
-        if manifest.kind(entry) == "file":
-            data = (case.world if path == index else arm.path).joinpath(path).read_bytes()
-            body = data.decode("utf-8", "replace") if installed else plain(data)
-        elif manifest.kind(entry) == "link":
-            body = entry[len("link "):]
-        kind = "installed" if installed else "world" if own is None or path in own else "base"
+        body = read_entry(case.world if path == index else arm.path, path, entry, installed)
+        kind = "installed" if installed else own.get(path, rest)
         places.append(Place(path, None if body is None else f"{path}\n{body}", kind))
         places[-1].link = manifest.kind(entry) == "link"
     rows = [install.row for install in arm.installs if install.row is not None]
@@ -153,17 +178,24 @@ def said(path, text):
     return "\n".join(t.string for t in tokens if t.type in TEXT_TOKENS)
 
 
-def golden_said(case_folder, text):
+def golden_said(case_folder, text, skill):
     """What a golden (`evals/goldens/<skill>/<case>/<name>.json`) adds to its case, as runs: each run of its text
-    values that its case's world and case data do not hold, since what it reads and quotes of them is the case's own
-    text. A golden that is not JSON says all of its text."""
+    values that its case data and what its case wrote (`owned`, each path with its text, `read_entry`) do not hold,
+    since what it reads and quotes of them is the case's own text. A path of the case's `world/` is the case's whole.
+    A derived path, a base file its job rows or rebuilt release changed, is the case's only in the runs the base
+    world holds nowhere (`internal`, `base_runs`): base text a golden repeats is never excused, in a file the case
+    changed or not. A golden that is not JSON says all of its text."""
     try:
         values = _strings(json.loads(text))
     except ValueError:
         return [text]
-    data = Path(case_folder) / "case.json"
-    case = texts(Path(case_folder) / "world") + ([data.read_text()] if data.is_file() else [])
-    return sorted(all_runs(values, {RUN}) - all_runs(case, {RUN}))
+    case = Case(Path(case_folder), skill)
+    own, files = owned(case), manifest.manifest(case.world)
+    said = {kind: [f"{path}\n{read_entry(case.world, path, files[path]) or ''}" for path in sorted(own)
+                   if own[path] == kind and path in files] for kind in ("world", "derived")}
+    wrote = all_runs(said["world"] + [(Path(case_folder) / "case.json").read_text()], {RUN})
+    made = all_runs(said["derived"], {RUN}) - getattr(case, "base_runs", set())
+    return sorted(all_runs(values, {RUN}) - wrote - made)
 
 
 def _strings(value):
@@ -183,7 +215,7 @@ def eval_texts(repo=REPO):
         if parts[0] == "skills" and path.name in CASE_DATA:
             cases.append((path, text))
         elif parts[0] == "goldens" and len(parts) == 4:
-            measuring += golden_said(Path(repo) / "evals" / "skills" / parts[1] / "cases" / parts[2], text)
+            measuring += golden_said(Path(repo) / "evals" / "skills" / parts[1] / "cases" / parts[2], text, parts[1])
         else:
             measuring.append(said(path, text))
     return measuring, sorted(cases)
@@ -252,7 +284,7 @@ def lint(case, arm, skill_dir, upstream=(), kit=(), repo=REPO, cases=()):
     # An expectation shorter than a run is matched whole; one shorter than three words cannot be told apart from
     # ordinary project words, so a judge reads for it instead.
     quotes, cited = citations(case, places)
-    problems += cited
+    problems += cited + stated.check(case, arm)  # a value a case states is the built world's (stated.py)
     # Every text of an expectation is expectation text: what it says, and its question, rules and examples.
     expectations = [[" ".join(words(t)) for t in expectation_texts(e) if len(words(t)) >= SHORTEST]
                     for e in case.expectations]
