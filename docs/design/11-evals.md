@@ -443,7 +443,9 @@ After each round the judges look for ways the round could have been wrong, and a
   format expectation no check or trusted answer decided counts as failed, and a round that asked none is
   `inconclusive`. A judged format question is calibrated by goldens like any other, so a missed one keeps the
   label `inconclusive`. Trigger accuracy is that of the `test` split, scored in the with-skill arm, and it is its
-  own label line, never part of the task verdict ([12 · Verdicts](12-verdicts.md#proven-use)). In a trigger run,
+  own label line, never part of the task verdict ([12 · Verdicts](12-verdicts.md#proven-use)). That line also lists
+  each `train` trigger case that missed by the same rule, with its loads, so a miss below the test line shows; a
+  train miss never changes the trigger label. In a trigger run,
   and only there, a skill load the adapter inferred from a read of the skill's `SKILL.md` counts, as in the discovery probe, since some hosts
   report no skill load of their own; the label names how many trigger runs rested on an inferred load only. A
   planned run that is not scored (void, empty, not loaded or undecided) makes the label `inconclusive`, with the

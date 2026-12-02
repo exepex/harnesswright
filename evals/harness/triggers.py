@@ -13,6 +13,8 @@ met (doc 12, Proven use).
 - Trigger accuracy is that of the `test` split, the `train` split being for tuning a description. The trigger label
   is met when the skill has a test trigger case, each with at least `min_runs` scored runs, every planned trigger
   run was scored, and the accuracy reaches `trigger_accuracy` (10 · Skills); otherwise each gap is named.
+- The label also lists each `train` trigger case that missed by the same rule (`misses`), with its loads, so a miss
+  below the test line shows. A train miss never changes the trigger label: not its accuracy, gaps or `met`.
 
 Standard library only.
 """
@@ -31,12 +33,27 @@ def passing(cases, scored):
     """(ids, passed) of the test trigger cases among `cases` (by id): their ids, and whether each case with a scored
     with-skill run passed, from `scored`, the outcomes of the scored runs by (case id, arm)."""
     triggers = [i for i, case in cases.items() if case.kind == "trigger" and case.split == "test"]
-    passed = []
-    for i in triggers:
-        right = scored.get((i, "with_skill"), [])  # each run: did it do what the case says
-        if right:  # the skill loaded in at least half the runs of a should-trigger case, in fewer of a should-not
-            passed.append(2 * sum(right) >= len(right) if cases[i].should_trigger else 2 * sum(right) > len(right))
+    passed = [_passes(cases[i], scored[(i, "with_skill")]) for i in triggers if scored.get((i, "with_skill"))]
     return triggers, passed
+
+
+def misses(cases, scored):
+    """Each `train` trigger case among `cases` (by id) whose scored with-skill runs, from `scored`, miss by the rule
+    of `passing`, named with how many runs loaded the skill. A list only: no label reads it."""
+    found = []
+    for i, case in sorted(cases.items()):
+        right = scored.get((i, "with_skill"), [])
+        if case.kind == "trigger" and case.split == "train" and right and not _passes(case, right):
+            loads = sum(right) if case.should_trigger else len(right) - sum(right)
+            found.append(f"{i}: loaded in {loads} of {len(right)} run(s), should{'' if case.should_trigger else ' not'}"
+                         " trigger")
+    return found
+
+
+def _passes(case, right):
+    """Whether a trigger case passes on `right`, each scored run's outcome (did it do what the case says): the skill
+    loaded in at least half the runs of a should-trigger case, in fewer than half of a should-not."""
+    return 2 * sum(right) >= len(right) if case.should_trigger else 2 * sum(right) > len(right)
 
 
 def label(cases, scored, unsettled, inferred, thresholds):
@@ -53,4 +70,4 @@ def label(cases, scored, unsettled, inferred, thresholds):
     if accuracy is not None and accuracy < floor - EPSILON:
         gaps.append(f"trigger accuracy {accuracy:.0%} below {floor:.0%}")
     return {"accuracy": accuracy, "threshold": floor, "cases": len(ids), "runs": runs, "inferred_loads": inferred,
-            "met": not gaps, "gaps": gaps}
+            "met": not gaps, "gaps": gaps, "train_misses": misses(cases, scored)}
