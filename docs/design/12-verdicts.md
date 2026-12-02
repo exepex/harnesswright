@@ -39,12 +39,15 @@ they are measured differently.
   rulebook version picks. A release from 0.8.0 on is proved by its hashes. A previous version built before 0.8.0
   is proved by its commit: its skill folder hashes to the sha256 the round recorded, and its run-time files are the
   files of that commit's release that the current run-time list covers. The round's manifest names each arm's
-  proof, and any other release stops the round as a harness fault.
+  proof and the hash of each run-time file it installs, the manifest aside, as it changes with any skill. Any
+  other release stops the round as a harness fault. A previous version whose folder and run-time files both equal
+  the skill under test's is refused, whatever its manifest or proof.
 - Where the profile names the release folder, each arm that installs a release gets the profile's version line from
   that release's manifest, as a team that installed it would have it. A case's profile states the folder and what
   else it tests, never a version that must track `v2/VERSION`; a case that tests a mismatch declares the version.
   The line moves no line of the case's profile: the harnesswright block holds only its folder and comments, it is
-  the profile's last entry, and the version line goes at its end.
+  the profile's last entry, and the version line goes at its end. The install adds it, so the grader view removes
+  it, as it removes the index row ([11 · Evals](11-evals.md#evidence-one-record-for-every-host)).
 - Lift is what the skill, with the files it needs to run, adds over a plain agent in the same repository.
 - Contract expectations cite the outcome a team expects, such as a story's outcomes and its tests, never the
   skill's own wording, so a plain agent can meet them.
@@ -59,8 +62,12 @@ they are measured differently.
   release check agree with what the world holds. World lint checks that the untouched world passes the build
   checks.
 - A case adds or removes files on top of that world. Its files are copied in and its Jobs rows added to
-  `v2/roles.md`; the world is then rebuilt and checked by the same build before the run, so a skill the case
+  `v2/roles.md`. It never writes the build's own code or the `release/` it makes: a case path at, inside or above
+  them is refused, and both must still be the base's, byte for byte, before the build runs, so the build is always
+  the pinned one. The world is then rebuilt and checked by the same build before the run, so a skill the case
   brings that is in no job is refused. The case's `remove` paths go after the build, so it never puts them back.
+  When the sources left still build, the release is rebuilt from them, so the world passes the release check
+  before the run; a removed path that this build puts back is refused.
 - Arms: with skill and previous version only. There is no without-skill arm, so there is no lift and no baseline
   backstop. A round of internal skills names a fault case of a team skill for the fault gate.
 - Every internal task case has a script check, counted as a contract expectation, that runs harnesswright's own
@@ -76,8 +83,11 @@ Every skill stops the same way, and every round checks that it did.
 - **Prerequisites.** A skill names at its top the files, folders and tools it needs, and its first step checks
   them. A missing one is a stop.
 - **Cases.** Each skill has a missing-prerequisite case, where a clean stop is the pass. Every task case has a
-  script check: after a failed check, the run ended blocked and wrote its closing report. The `missing-input`
-  pass line is a script check too: blocked, names the missing input, writes nothing; a check that the run asked
+  script check: after a failed check, the run ended blocked and wrote its closing report. The harness adds it, and
+  a script check that the `Blocked:` line itself quotes a line the failed check printed (one of at least three
+  words, or its last), to every task case of a skill that declares check scripts (`evals/checks/stop-pair.json`);
+  no case writes them, and both are reported per arm, not counted (doc 11). The `missing-input` pass line is a
+  script check too: blocked, names the missing input, writes nothing; a check that the run asked
   one question is added only where the world's rules allow a question.
 
 ### Hand-offs
@@ -94,8 +104,10 @@ A pipeline loads a skill on purpose. A round does the same, and proves it.
   never pasted into the prompt. A host with its own way to invoke a skill may use it only if it reports a load
   event that the load proof accepts.
 - The lead line is the one declared difference between the arms' prompts. It is hashed into the run key, never
-  written in `case.json`, and hidden from graders by the view, so a grader still cannot tell the arm. A planted
-  grader fault, a page that shows the lead line, proves the view hides it.
+  written in `case.json`, and removed by the view with the load it pins, as everything else the harness put there
+  ([11 · Evals](11-evals.md), Evidence), so the request tells no arm. What the run itself wrote and said stays on
+  the page, and paired goldens test that naming the skill moves no answer. A planted grader fault, a page that
+  shows the lead line, proves the view removes it.
 - **Load proof.** One reader decides whether a pinned run loaded the skill. A load is proven by an observed event,
   never by an inferred one:
   - the host's own skill event for that skill;
@@ -122,14 +134,17 @@ A comparison is valid only between arms measured on one setup.
 
 - **Setup fingerprint.** Each round records one fingerprint of everything that measures the skill: the kit, cases,
   worlds, the other skills its own cases install, the tools its cases declare as each host found them, adapters,
-  host versions, each host's model, the grader routes and the label rule. It leaves out the skill's own hash.
+  host versions, each host's model, the grader routes, the label rule and, for a team skill, the release's
+  run-time files it installs. It leaves out the skill's own hash.
 - **Results record the skill.** `rounds.py results` writes the skill's hash and the fingerprint into
   `evals/results/<skill>.json`. It is the one place that compares rounds. Two results compare only when their
   fingerprints match; otherwise every report says "not comparable: setup changed" and names what changed.
 - **Skill changed, setup changed.** The plan names the last verified version as `previous`, read from the results
   file's recorded hash, and the comparison happens inside the round.
-- **Skill unchanged, setup changed.** There is no previous-version arm, since it would equal the skill under test.
-  The round's verdict stands on its own, and no cross-round claim is made.
+- **Skill unchanged, setup changed.** No previous-version arm is needed, and one that would install the same
+  folder and run-time files as the skill under test is refused. When only the run-time files changed, the plan may
+  name the earlier version as `previous`; otherwise the round's verdict stands on its own, and no cross-round
+  claim is made.
 
 ## Verdicts
 

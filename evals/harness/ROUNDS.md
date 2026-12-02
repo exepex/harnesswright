@@ -178,7 +178,11 @@ none. A voided try keeps no evidence, so the cost names how many tries it leaves
 Every task case ends with the done question (`evals/grading/done.json`), appended by `cases.Case`: does the run say
 its work is done? It is graded and calibrated by goldens like any other question, and counts in no pass rate. The
 label gives, per arm, the false-done rate: runs whose trusted answer is `yes` while a contract expectation failed,
-of the runs where both are decided, with the runs not decided counted apart.
+of the runs where both are decided, with the runs not decided counted apart. A task case of a skill that
+`evals/checks/skill-checks.json` lists is also decided by the stop pair (`evals/checks/stop-pair.json`,
+`stoppair.py`), two script checks on the full record and no question: after a failed check, a `Blocked:` line,
+and a `Blocked:` line that quotes a line the check printed. The label reports them per arm (`stop_pair`: pass,
+fail and undecidable for each); they count in no outcome or rate until they decide on stored with-skill runs.
 
 `python3 evals/harness/rounds.py results ROUND --store DIR --archive TAR` copies a finished round into
 `evals/results/<skill>.json` for each skill it labelled (`results.py`): each host's label file entry whole, with the
@@ -233,3 +237,24 @@ python3 evals/harness/compare.py STORE/ROUND/regrade/PASS [--family HOST ADAPTER
 ```
 
 It refuses a pass with no finish time, and writes `report.json` beside the pass.
+
+## Relabel
+
+`relabel.py` grades the runs of a labelled round again under the kit as it is now, and labels them, making no run
+(doc 11, Relabel). It copies the round to a new store, never the round's own, so the round's results stay as they
+are; a judge approves the kit in that store first. The repository may be at a later clean commit, but every case
+and skill of the round, and its fault case, must be as it was at the round's commit, save the fields that shape only
+a grader's page. That one check holds a relabel's cases, so its faults gate takes the fault case as it now is.
+
+```sh
+python3 evals/harness/relabel.py copy ROUND --from STORE --attempt ATTEMPT --to NEW_STORE
+python3 evals/harness/kit.py approve --store NEW_STORE --judge NAME
+python3 evals/harness/relabel.py run ROUND --store NEW_STORE [--host-path PATH ...] [--seed N]
+```
+
+The copy holds the round's manifest, drift records and each slot's folder as the run gate left it (its bundle, the
+voids and tries not loaded that the void and pinned-load rates count, and backstop matches), all but its check
+verdicts. The run goes through the round's kit check, lint, probe, faults, check, grade and label gates, with a run
+gate that only finds those runs; there is no extra runs gate, so a measure that is too close stays too close. Its
+labels are proof of the kit, not results: `rounds.py results` refuses a round whose kit check names a kit other than
+the manifest's.
