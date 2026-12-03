@@ -17,7 +17,7 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Kind:** floor
 - **Status:** active
 - **Review by:** 2027-12-03
-- **Applies to:** functional planner, plan reviewer, story writer, alignment judge
+- **Applies to:** functional planner, plan reviewer, story writer, alignment judge, triage, story judge
 - **Rule:** Each acceptance criterion names an outcome that a person or a test can check as pass or fail. A word
   such as "fast", "robust" or "easy" with no measure is not a criterion.
 - **Why:** A criterion nobody can check lets any change be called done.
@@ -43,7 +43,7 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Check:** Does any criterion name a unit, a framework, a table or an endpoint?
 - **Good:** AC: "A user sees an error when the export has more than the allowed rows." NFR: "p95 under 2 s."
 - **Bad:** AC: "The `ExportService` streams rows from the `orders` table."
-- **Eval:** a plan whose criterion names a class and a table, which the plan reviewer must flag.
+- **Eval:** a plan whose criterion names a unit and a table, which the plan reviewer must flag.
 - **Source:**
   - `github/spec-kit@848541a templates/commands/specify.md` (MIT)
   - own (owner decision C-06, 2026-12-03)
@@ -53,7 +53,7 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Kind:** floor
 - **Status:** active
 - **Review by:** 2027-12-03
-- **Applies to:** functional planner, technical designer, plan reviewer, story writer
+- **Applies to:** functional planner, technical designer, plan reviewer, story writer, triage, story judge
 - **Rule:** The number or range of a target comes from the person, or from a figure that was measured and saved.
   Otherwise the target is `unknown`. A number a role proposes is written as a question to the person, never as a
   target.
@@ -90,12 +90,13 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Kind:** principle
 - **Status:** active
 - **Review by:** 2027-12-03
-- **Applies to:** functional planner, technical designer
+- **Applies to:** functional planner, technical designer, plan reviewer
 - **Rule:** A planning role asks the person all its questions at once, in its plan or design. Each question says
   why it matters and gives the recommended answer. It asks only what changes scope, design, tests or acceptance.
+  The person's answer is written beside each question, and the plan is not approved while one has no answer.
 - **Why:** Pipelines run unattended, so one batch means one stop, and a recommendation lets the person answer fast.
-- **Check:** Are all questions in one place, each with why it matters and a recommendation, and does each answer
-  change scope, design, tests or acceptance?
+- **Check:** Are all questions in one place, each with why it matters, a recommendation and the person's answer,
+  and does each answer change scope, design, tests or acceptance?
 - **Good:** "Should export include cancelled orders? It changes AC-1. Recommended: no, the page hides them today."
 - **Bad:** "What colour should the button be?" with no recommendation, in a plan with no button in scope.
 - **Eval:** a plan with a question that has no recommendation and changes nothing, which the plan reviewer must
@@ -257,9 +258,11 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Status:** active
 - **Review by:** 2027-12-03
 - **Applies to:** functional planner, technical designer, story writer, plan reviewer, alignment judge
-- **Rule:** A part answered "none" or "not applicable" gives the fact that makes it so.
-- **Why:** A bare "none" cannot be told apart from a part nobody looked at.
-- **Check:** Does each "none" or "not applicable" give its fact, and does the rest of the work agree with it?
+- **Rule:** A section or line of a functional plan, technical design or story answered "none" or "not
+  applicable" gives the fact that makes it so, and nothing else in the file contradicts that fact.
+- **Why:** A bare "none" cannot be told apart from a section nobody looked at.
+- **Check:** Does each "none" or "not applicable" in the file give its fact, and does the rest of the file agree
+  with it?
 - **Good:** "New dependencies: none; the framework's streaming response is enough."
 - **Bad:** "Security: none." for a design that adds a public endpoint.
 - **Eval:** a design that says "Security: none." and adds a public endpoint, which the plan reviewer must flag.
@@ -313,6 +316,8 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Good:** "S01: a user downloads the filtered orders as CSV" (query, endpoint and button together).
 - **Bad:** "S01: add all database queries; S02: add all endpoints; S03: add all buttons."
 - **Eval:** stories split by layer, none checkable on its own, which the alignment judge must flag.
+- **Exceptions:** A tests-only story (doc 06) delivers tests, not behaviour; it is still checkable on its own and
+  still small.
 - **Source:**
   - `addyosmani/agent-skills@301b02b skills/planning-and-task-breakdown/SKILL.md` (MIT)
   - `github/spec-kit@848541a templates/spec-template.md` (MIT)
@@ -342,11 +347,12 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Status:** active
 - **Review by:** 2027-12-03
 - **Applies to:** plan reviewer, alignment judge
-- **Rule:** Before it reads the plan's criteria or the stories, the reviewer lists every requirement in the request
-  itself. Then it compares the lists. A requirement of the request that the plan neither meets nor puts out of
-  scope is a blocker.
+- **Rule:** The reviewer writes its own list before it reads the work it judges, then compares. The plan reviewer
+  lists every requirement of the request, as the plan's Request section quotes it, before it reads the criteria;
+  a requirement the plan neither meets nor puts out of scope is a blocker. The alignment judge lists every
+  requirement and design element of the approved plan and design before it reads the stories.
 - **Why:** A reviewer who reads the author's list first checks only what the author thought of.
-- **Check:** Does the vote or verdict show the reviewer's own list, and its comparison with the plan's?
+- **Check:** Does the vote or verdict show the reviewer's own list, made before reading, and its comparison?
 - **Good:** "My list: download, filter, row limit. The plan covers download and filter; the row limit is missing:
   blocker."
 - **Bad:** A vote that checks only the plan's own criteria against each other.
@@ -360,15 +366,19 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Status:** active
 - **Review by:** 2027-12-03
 - **Applies to:** plan reviewer, alignment judge
-- **Rule:** Every requirement is served by at least one design element and covered by at least one story, with
-  each test type the plan gives it. Every design element serves a requirement, and no story does anything the plan
-  or the design does not ask for.
-- **Why:** A requirement with no story is never built, and a story with no requirement is work nobody asked for.
-- **Check:** Map each requirement to its elements and stories, and each element and story back to a requirement;
-  is anything left without a match?
+- **Rule:** The plan reviewer checks the plan and design both ways: every requirement is served by at least one
+  design element, and every element serves a requirement. The alignment judge checks the stories both ways: every
+  requirement and every design element is covered by at least one story, with each test type the plan gives the
+  requirement, and no story does anything the plan or the design does not ask for.
+- **Why:** A requirement or element with no story is never built, and a story with no requirement is work nobody
+  asked for.
+- **Check:** For the plan reviewer: is each requirement served by an element, and each element serving one? For
+  the alignment judge: is each requirement and each element covered by a story with its test types, and does each
+  story trace back to them?
 - **Good:** "AC-1 → TD-1 → S01 (unit, integration). TD-2 serves NFR-1 → S02 (performance)."
 - **Bad:** A design element that serves no requirement, or a requirement no story covers.
-- **Eval:** a set of stories that covers every criterion but one, which the alignment judge must flag.
+- **Eval:** a set of stories that covers every criterion but leaves out one design element, which the alignment
+  judge must flag.
 - **Source:**
   - own (doc 06 technical design and story)
   - `github/spec-kit@848541a templates/commands/analyze.md` (MIT)

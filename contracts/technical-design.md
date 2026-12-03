@@ -42,7 +42,9 @@ status: draft               # draft | approved | rejected
 
 ## Decisions
 
-- [<decision>](decisions/<decision>.md)
+<!-- at tier 3, each decision is a link instead: [<decision>](decisions/<decision>.md) -->
+- <decision>. Alternative: <one alternative>, not chosen because <reason>.
+- <new dependency>: <what it gives that the stack does not>  <!-- only when the design adds one -->
 
 ## Assumptions
 
@@ -50,7 +52,7 @@ status: draft               # draft | approved | rejected
 
 ## Questions
 
-- <the question>? <why it matters>. Recommended: <answer>.
+- <the question>? <why it matters>. Recommended: <answer>. Answer: <the person's answer, or not answered>
 
 ## Risks
 

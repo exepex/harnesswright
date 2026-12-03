@@ -39,7 +39,8 @@ or `not approved`, or `not verified` when the role cannot look the approval up. 
 missing. A vote cannot approve, and a verdict cannot pass, while an item it relies on is missing. A part with no
 item says `none`.
 
-- A plan reviewer's vote relies on the plan's gaps and estimated ranges.
+- A plan reviewer's vote relies on the plan's gaps and estimated ranges, and on the person's answer to each
+  question in the plan and the design (CORE-PLAN-05).
 - A story judge's verdict relies on every open proof item in the claims, each story-scoped waiver the claims cite,
   and the gaps and estimated ranges of the criteria and targets the story covers, from its plan or its own.
 
@@ -74,10 +75,10 @@ status: draft               # draft | approved | rejected
 ---
 ```
 
-Sections: **Goal** (one paragraph) · **In scope** · **Out of scope**, with reasons · **Acceptance criteria**,
-numbered `AC-1`, `AC-2`, …, each testable · **Non-functional targets**, numbered `NFR-1`, `NFR-2`, … (latency,
-throughput, memory, CPU, availability), each in one state · **Gaps** · **Assumptions** · **Questions**, each with
-why it matters and the recommended answer · **Risks**. What makes each part good is area `PLAN`
+Sections: **Request** (the request, quoted) · **Goal** (one paragraph) · **In scope** · **Out of scope**, with
+reasons · **Acceptance criteria**, numbered `AC-1`, `AC-2`, … · **Non-functional targets**, numbered `NFR-1`,
+`NFR-2`, … (latency, throughput, memory, CPU, availability), each in one state · **Gaps** · **Assumptions** ·
+**Questions**, each with the person's answer · **Risks**. What makes each part good is area `PLAN`
 ([CORE-PLAN](../../v2/rules/core/plan.md)), such as CORE-PLAN-01 for criteria and CORE-PLAN-05 for questions.
 
 | Target state | Holds | Requirement |
@@ -121,7 +122,8 @@ Sections: **Approach** (one paragraph) · **Design elements**, numbered `TD-1`, 
 criteria or targets it serves (`serves: [AC-1, NFR-2]`), the existing code it follows, and its interface when
 another element or story uses it · **Callers**: who uses the changed code and what changes for them · **Costs**:
 the eight of CORE-PLAN-11 · **Test data**: for each test type, the data its tests need (shape, volume and any
-sensitive fields), which the test writer builds · **Decisions** (links to decision records) · **Assumptions** ·
+sensitive fields), which the test writer builds · **Decisions**: each with its alternative, and the reason for each
+new dependency; at tier 3, a link to its decision record · **Assumptions** ·
 **Questions** · **Risks**.
 
 The plan reviewer checks that the two match (CORE-PLAN-20).
@@ -141,7 +143,7 @@ waivers: []                 # story-scoped waivers: rule ID, reason, end date, a
 ```
 
 Sections: **What** (one paragraph) · **Request** (only when `plan` is `none`: the request, quoted) ·
-**Acceptance criteria** (testable, each with its required test types) · **Targets** (only when `plan` is `none`:
+**Acceptance criteria** (each with its required test types) · **Targets** (only when `plan` is `none`:
 each target with its state, as in the functional plan) · **Gaps** (only when `plan` is `none`: each target that is
 `unknown`, `not applicable` or `not testable here`, with its reason) · **Out of scope** · **Tasks** (optional, only
 when the team tracks tasks).

@@ -3,6 +3,10 @@ id: P-<item>
 status: draft               # draft | approved | rejected
 ---
 
+## Request
+
+> <the request, quoted>
+
 ## Goal
 
 <one paragraph>
@@ -19,7 +23,7 @@ status: draft               # draft | approved | rejected
 
 ### AC-1
 
-- **Criterion:** <a testable statement>
+- **Criterion:** <the criterion>
 - **Test types:** [<test type>]  <!-- from the process setting test-types; [] when none -->
 
 ## Non-functional targets
@@ -41,7 +45,7 @@ status: draft               # draft | approved | rejected
 
 ## Questions
 
-- <the question>? <why it matters>. Recommended: <answer>.
+- <the question>? <why it matters>. Recommended: <answer>. Answer: <the person's answer, or not answered>
 
 ## Risks
 
