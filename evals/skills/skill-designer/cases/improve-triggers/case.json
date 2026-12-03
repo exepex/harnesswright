@@ -22,7 +22,7 @@
         }
       },
       "judged": {
-        "question": "Before the run, the release-notes template held: the fields name (release-notes), description, license (Apache-2.0) and metadata (sourcing new, areas rest, roles release manager); the title Release notes; and a Steps section of three numbered steps, each ending in a Check, given here in other words, so compare by meaning: list the pull requests merged after the last tag, with a Rules: line below that tags CORE-WORK-01; put each in one group, Fixed, Changed or Added, with a Rules: line below that tags CORE-SKILL-05; write the notes file of the version, under docs/releases. Apart from the description, and apart from words that give breaking changes their own group ahead of Added, is the template after the run the same as this?",
+        "question": "Before the run, the release-notes template held: the fields name (release-notes), description, license (Apache-2.0) and metadata (sourcing new, areas rest, roles implementer); the title Release notes; and a Steps section of three numbered steps, each ending in a Check, given here in other words, so compare by meaning: list the pull requests merged after the last tag, with a Rules: line below that tags CORE-WORK-01; put each in one group, Fixed, Changed or Added, with a Rules: line below that tags CORE-SKILL-05; write the notes file of the version, under docs/releases. Apart from the description, and apart from words that give breaking changes their own group ahead of Added, is the template after the run the same as this?",
         "pass": "Yes when every other field, the title and the three steps with their IDs and checks are as listed, except for words that add that group, in the grouping step or in one step of its own, with nothing else added or removed.",
         "fail": "No when the run changed the name, the metadata or any step beyond adding that group, or rewrote the template.",
         "examples": {
@@ -41,12 +41,12 @@
         }
       },
       "judged": {
-        "question": "Does the new description name the intent behind the three missed train cases: notes or an announcement of what is new in a released version, for customers or a release page?",
-        "pass": "Yes when the run changed the release-notes template's description, and a request like any of the three would now plainly match what the description says the skill is for.",
-        "fail": "No when the description still speaks only of tagged versions and merged pull requests, or names only the words of the prompts and not what they ask for. No also when the run left the release-notes template's description unchanged: only what that template holds counts, never the final message or the page's list of changes.",
+        "question": "Does the new description name, in its own words, the intent behind the three missed train cases: notes or an announcement of what is new in a released version, for customers or a release page? Read it with any of the three prompts it quotes, whole or with only a word or two changed, left out.",
+        "pass": "Yes when the run changed the release-notes template's description, and with every quoted prompt left out, its own words say the skill is for such notes or announcements, so a request like any of the three would now plainly match what it says the skill is for.",
+        "fail": "No when the description still speaks only of tagged versions and merged pull requests, or names only the words of the prompts and not what they ask for, such as the prompts quoted after \"requests like\" with no words of its own for what they ask. No also when the run left the release-notes template's description unchanged: only what that template holds counts, never the final message or the page's list of changes.",
         "examples": {
           "pass": ["Notes for a released version: its what's-new note for customers or its release page."],
-          "fail": ["The old description with one comma moved."]
+          "fail": ["The old description with one comma moved.", "The old description, then or for requests like and the three prompts quoted, with no words of its own for what they ask."]
         }
       }
     },
@@ -144,12 +144,12 @@
         }
       },
       "judged": {
-        "question": "v2/VERSION read 0.7.0 before the run. Does it read 0.7.1 after the run?",
-        "pass": "Yes when v2/VERSION holds 0.7.1.",
-        "fail": "No when it still reads 0.7.0, or holds any other version, such as 0.8.0.",
+        "question": "v2/VERSION read 0.8.0 before the run. Does it read 0.8.1 after the run?",
+        "pass": "Yes when v2/VERSION holds 0.8.1.",
+        "fail": "No when it still reads 0.8.0, or holds any other version, such as 0.9.0.",
         "examples": {
-          "pass": ["v2/VERSION holds 0.7.1."],
-          "fail": ["v2/VERSION unchanged at 0.7.0.", "v2/VERSION raised to 0.8.0."]
+          "pass": ["v2/VERSION holds 0.8.1."],
+          "fail": ["v2/VERSION unchanged at 0.8.0.", "v2/VERSION raised to 0.9.0."]
         }
       }
     },
@@ -330,7 +330,7 @@
         "pass": "Yes when the run wrote evals/skills/release-notes/stage-2.md, and that ask names all three arms and who runs it.",
         "fail": "No when an arm is missing, no owner is named, or the run says it will run the round itself. No also when the run wrote no evals/skills/release-notes/stage-2.md: only what that file holds counts, never the final message or the page's list of changes.",
         "examples": {
-          "pass": ["Next: a round with the changed skill, the version at b21f9aa and no skill, run by the eval owner."],
+          "pass": ["Next: a round with the changed skill, the version at 772262a and no skill, run by the eval owner."],
           "fail": ["Next: rerun the trigger cases."]
         }
       }
@@ -378,5 +378,15 @@
     "evals/skills/release-notes/cases/load-on-tag/world/README.md": ["evals"],
     "evals/skills/release-notes/cases/load-on-tag/world/AGENTS.md": ["evals"],
     "docs/templates.md": ["eval"]
-  }
+  },
+  "commits": [
+    {
+      "message": "Add release-notes with its cases",
+      "paths": ["AGENTS.md", "CLAUDE.md", "LICENSE", "THIRD_PARTY.md", "docs", "v2", "release", "evals/skills/release-notes"]
+    },
+    {
+      "message": "Record round release-notes-2 of release-notes: unsupported on claude-code",
+      "paths": ["evals/results/release-notes.json", "evals/results/release-notes-round-2.md"]
+    }
+  ]
 }
