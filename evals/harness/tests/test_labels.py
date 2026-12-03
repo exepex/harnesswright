@@ -109,7 +109,8 @@ class Gate(Pages):
             "kind: none declared in evals/kinds.json", "situations: the skill is not in evals/situations.json",
             "the reference host claude-code was not run"]))  # no trigger case: the trigger label's gap, not this one
         self.assertEqual(entry["trigger"], {"accuracy": None, "threshold": 0.9, "cases": 0, "runs": {},
-                                            "inferred_loads": 0, "met": False, "gaps": ["test trigger cases: none"]})
+                                            "inferred_loads": 0, "met": False, "gaps": ["test trigger cases: none"],
+                                            "train_misses": []})
         self.assertEqual(path.stem, found["attempt"])
         self.assertEqual(found["no_reason"], ["20000101T000000-killed"])  # the label file names it
         self.assertEqual(found["shipped"], {"haiku-writer": False})  # decided here, on the reference host's labels

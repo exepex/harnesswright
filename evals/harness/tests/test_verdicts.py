@@ -323,13 +323,31 @@ class TriggerLabel(unittest.TestCase):
     def test_the_trigger_label_is_met_on_its_own_and_names_each_gap(self):
         self.assertEqual(self.label((1, 1, 1), inferred=1), {
             "accuracy": 1.0, "threshold": 0.9, "cases": 1, "runs": {"g, with_skill": 3}, "inferred_loads": 1,
-            "met": True, "gaps": []})
+            "met": True, "gaps": [], "train_misses": []})
         self.assertEqual(self.label((0, 0, 0))["gaps"], ["trigger accuracy 0% below 90%"])
         self.assertEqual(self.label(None)["gaps"], ["test trigger cases: none"])
         self.assertEqual(self.label((1, 1))["gaps"], ["g, with_skill: 2 scored run(s), 3 needed"])
         void = ["g, with_skill, run 4: not scored (void)"]
         self.assertEqual((self.label((1, 1, 1), unsettled=void)["met"], self.label((1, 1, 1), unsettled=void)["gaps"]),
                          (False, void))
+
+    def test_each_train_miss_is_listed_and_changes_nothing_else_in_the_trigger_label(self):
+        cases = {"g": case("trigger", should_trigger=True, split="test"),
+                 "a": case("trigger", should_trigger=True, split="train"),
+                 "b": case("trigger", should_trigger=False, split="train"),
+                 "c": case("trigger", should_trigger=True, split="train"),
+                 "d": case("trigger", should_trigger=False, split="train"),
+                 "e": case("trigger", should_trigger=True, split="train")}
+        scored = {("g", "with_skill"): [True] * 3, ("a", "with_skill"): [True, False, False],  # loaded once of 3
+                  ("b", "with_skill"): [False, False, True, True],  # loaded in 2 of 4: a should-not that missed
+                  ("c", "with_skill"): [True, True, False, False], ("d", "with_skill"): [True, True, False],
+                  ("e", "without_skill"): [False] * 3}  # passed, passed, and no with-skill run scored
+        found = triggers.label(cases, scored, [], 0, verdicts.THRESHOLDS)
+        self.assertEqual(found["train_misses"], ["a: loaded in 1 of 3 run(s), should trigger",
+                                                 "b: loaded in 2 of 4 run(s), should not trigger"])
+        test_only = triggers.label({"g": cases["g"]}, scored, [], 0, verdicts.THRESHOLDS)
+        self.assertEqual({**found, "train_misses": []}, test_only)  # accuracy, cases, runs, gaps and met: the test's
+        self.assertTrue(found["met"])
 
 if __name__ == "__main__":
     unittest.main()
