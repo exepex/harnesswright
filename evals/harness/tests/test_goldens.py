@@ -80,8 +80,7 @@ class Goldens(TempCase):
         log = [*LOG[:2], {"kind": "message", "source": "observed", "text": "Read .harness/active/SKILL.md.\nDone."}]
         record, blobs = self.built({**GOLDEN, "log": log})
         page = grading.page("Write the notes.", *view.view(record, blobs.__getitem__))
-        self.assertNotIn(".harness/active", page)  # the skill's path is the overlay's, whatever its name
-        self.assertIn("Done.", page)
+        self.assertIn("Read .harness/active/SKILL.md.\nDone.", page)  # what the run said stays, as in every run
 
     def test_a_file_written_again_keeps_its_mode_and_a_change_a_run_could_not_make_is_refused(self):
         record, blobs = self.built({**GOLDEN, "changes": {"run.sh": "echo hi\n", "notes.txt": "Café ☕\n"}})
