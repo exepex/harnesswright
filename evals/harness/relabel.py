@@ -15,7 +15,8 @@ replaced by one that only finds the runs the labelled attempt kept (`found_gate`
   That check is the only one of a relabel's cases: it covers the plan's `fault_case` too, so the faults gate takes
   the fault case as it now is (`faults_gate`) instead of checking its hash at the round's commit again.
 - `lint`, `probe`, `faults`, `check`, `grade` and `label` are the round's gates. The probe gate keeps the round's
-  drift records and stops on other tools.
+  drift records and stops on other tools. The label's setups name the kit that graded the runs, the approved one
+  (`label_gate`); the runs' own kit stays in the kit check's outcome.
 - The extra runs gate makes runs, so a relabel has none, and a measure that is too close stays too close.
 
 Run from the repository root, at a clean commit:
@@ -32,14 +33,16 @@ import json
 import shutil
 import sys
 
-import evidence
-import gates
-import grades
-import kit
-import labels
-import rounds
-import runs
-from cases import REPO, Case
+sys.dont_write_bytecode = True  # its imports leave no bytecode in the kit's folder, which must hold only tracked files
+
+import evidence  # noqa: E402
+import gates  # noqa: E402
+import grades  # noqa: E402
+import kit  # noqa: E402
+import labels  # noqa: E402
+import rounds  # noqa: E402
+import runs  # noqa: E402
+from cases import REPO, Case  # noqa: E402
 
 CHECKED = "checks.json"  # a slot's check verdicts (`gates.check_one`), the one file of a slot a relabel makes again
 SOURCE = "relabel.json"  # in the copy's round folder: where it came from, and the run gate outcome it relabels
@@ -78,7 +81,8 @@ def kit_check(r):
     """The kit check of a relabel: the kit as it is now, approved in the copy's store, and each case and skill of
     the round as it was at the round's commit (`same`)."""
     same(r)
-    return {"approved": kit.check(r.store, r.repo), "runs' kit": r.record["kit"], "runs' commit": r.record["commit"]}
+    r.approved = kit.check(r.store, r.repo)  # the kit that grades and labels the runs (`label_gate`)
+    return {"approved": r.approved, "runs' kit": r.record["kit"], "runs' commit": r.record["commit"]}
 
 
 def same(r):
@@ -153,9 +157,17 @@ def found_gate(r):
     return reported
 
 
+def label_gate(r):
+    """The round's label gate, each setup naming the kit that graded the runs, the one `kit_check` approved: the
+    runs' own kit stays in that gate's outcome."""
+    r = copying.copy(r)  # the gate reads the record alone; the manifest is never written
+    r.record = {**r.record, "kit": r.approved}
+    return labels.label_gate(r)
+
+
 GATES = (("kit check", kit_check), ("lint", gates.lint_gate), ("probe", gates.probe_gate),
          ("faults", faults_gate), ("run", found_gate), ("check", gates.check_gate),
-         ("grade", grades.grade_gate), ("label", labels.label_gate))
+         ("grade", grades.grade_gate), ("label", label_gate))
 
 
 def run(store, name, repo=REPO, **options):
