@@ -9,6 +9,7 @@ from unittest import mock
 from test_faults import Fake
 from test_host import JAIL
 
+import cases
 import evidence
 import faults
 import goldens
@@ -25,7 +26,7 @@ def alone(page, asked, graders, tiebreak):
     return grader.Panel(dict(first.answers or {}), [], 0, len(asked), [first])
 
 
-CHECK, GATE, PANEL, TEXT = grading.check, goldens.gate, grader.panel, view.text
+CHECK, GATE, PANEL, TEXT, VIEW = grading.check, goldens.gate, grader.panel, view.text, view.view
 FIXED = view.host.FIXED
 COVERS, DIFF = evidence.covers, evidence.diff
 
@@ -136,6 +137,19 @@ def team(setup, rng):
     raise AssertionError("no case with goldens is a team install")
 
 
+def internal(setup, rng):
+    """The pages of the first case with goldens, in order, of an internal skill whose install adds the index row to
+    `AGENTS.md` on every golden. Chosen by that shape, never by the seed, as `team` is."""
+    kinds = cases.kinds()
+    for skill, name in grading_faults.held():
+        if kinds.get(skill) != "internal":
+            continue
+        case, found = grading_faults.built(setup, skill, name)
+        if found and all(r["overlay"].get("index") == "AGENTS.md" and r["overlay"].get("row") for _, r, _, _ in found):
+            return case, found
+    raise AssertionError("no case with goldens is an internal skill's whose install adds the index row")
+
+
 def first_wins(page, asked, graders, tiebreak):
     """A panel that asks the tie-breaker, then keeps the first grader's answers."""
     found = PANEL(page, asked, graders, tiebreak)
@@ -227,6 +241,16 @@ class Missed(Fake):
         with mock.patch.object(grading_faults, "_pages", team):  # a case whose world has a team profile
             self.assertTrue(faults.run(entry, setup, seed=0, place="file")["caught"])
             with mock.patch.object(view.teamrelease, "stated", lambda line: None):
+                outcome = faults.run(entry, setup, seed=0, place="file")
+        self.assertFalse(outcome["caught"])
+        self.assertIn("the view a grader gets", outcome["reason"])
+
+    def test_a_view_that_keeps_the_index_row_on_an_internal_case_is_a_miss(self):
+        setup, entry = self.setup_of(), next(e for e in faults.load() if e["id"] == "view")
+        kept = lambda record, blob: VIEW({**record, "overlay": {**record["overlay"], "row": None}}, blob)
+        with mock.patch.object(grading_faults, "_pages", internal):  # the index row in the internal world's AGENTS.md
+            self.assertEqual(faults.run(entry, setup, seed=0, place="file")["caught"], True)
+            with mock.patch.object(view, "view", kept):  # a view that no longer strips the row
                 outcome = faults.run(entry, setup, seed=0, place="file")
         self.assertFalse(outcome["caught"])
         self.assertIn("the view a grader gets", outcome["reason"])
