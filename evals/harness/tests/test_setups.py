@@ -11,7 +11,7 @@ import types
 from unittest import mock
 
 import test_results
-from helpers import TempCase
+from helpers import VERIFIED_AT, TempCase
 from test_rounds import stub
 from test_runs import VERSION, Round
 
@@ -91,6 +91,8 @@ class Fingerprints(Round):
         folder = self.tmp / "evals" / "harness"  # with the kit list beside it, which names the label rule
         shutil.copytree(setups.HARNESS, folder, ignore=shutil.ignore_patterns("__pycache__", "tests"))
         shutil.copy(REPO / "evals" / "kit.json", folder.parent / "kit.json")
+        (self.tmp / "v2" / "build").mkdir(parents=True)  # the resolver's names, which the view reads
+        shutil.copy(REPO / "v2" / "build" / "runfiles.py", self.tmp / "v2" / "build" / "runfiles.py")
         first = self.setup(record, None, DRIFT, folder)
         self.assertEqual(first, self.setup(record))  # the same code, the same setup
         with open(folder / "labels.py", "a") as handle:
@@ -108,7 +110,9 @@ class RealRepository(TempCase):
         def fingerprint(skills):
             path = self.tmp / "plan.json"
             # skill-designer is internal; the name sorts after every round its results file records
+            previous = {name: VERIFIED_AT for name in skills}  # each changed since its verified version
             path.write_text(json.dumps({"round": "skill-designer-999", "skills": skills, "runs": 3,
+                                        "previous": previous,
                                         "fault_case": {"skill": "claims-writer", "case": "story-met"},
                                         "hosts": [{"adapter": "claude-code", "model": "m1"}]}))
             record = rounds.plan(path, version=stub, at=lambda repo: "0" * 40)  # this tree may hold work in progress
