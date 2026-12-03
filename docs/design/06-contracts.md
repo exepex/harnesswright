@@ -76,7 +76,9 @@ status: draft               # draft | approved | rejected
 
 Sections: **Goal** (one paragraph) · **In scope** · **Out of scope**, with reasons · **Acceptance criteria**,
 numbered `AC-1`, `AC-2`, …, each testable · **Non-functional targets**, numbered `NFR-1`, `NFR-2`, … (latency,
-throughput, memory, CPU, availability), each in one state · **Gaps** · **Risks**.
+throughput, memory, CPU, availability), each in one state · **Gaps** · **Assumptions** · **Questions**, each with
+why it matters and the recommended answer · **Risks**. What makes each part good is area `PLAN`
+([CORE-PLAN](../../v2/rules/core/plan.md)), such as CORE-PLAN-01 for criteria and CORE-PLAN-05 for questions.
 
 | Target state | Holds | Requirement |
 |---|---|---|
@@ -86,7 +88,7 @@ throughput, memory, CPU, availability), each in one state · **Gaps** · **Risks
 | `not applicable` | Nothing | No |
 | `not testable here` | Nothing: the team has no performance test type | No |
 
-No number is ever invented. The functional planner asks the person for each target.
+Where a target's number or range may come from is CORE-PLAN-03.
 
 **One rule for requirements.** Every acceptance criterion and every target that is not `not applicable` or `not
 testable here` is a *requirement*. Each requirement names the test types it requires, only from the process setting
@@ -116,12 +118,13 @@ status: draft               # draft | approved | rejected
 ```
 
 Sections: **Approach** (one paragraph) · **Design elements**, numbered `TD-1`, `TD-2`, …, each naming the
-criteria or targets it serves (`serves: [AC-1, NFR-2]`) · **Test data**: for each test type, the data its tests
-need (shape, volume and any sensitive fields), which the test writer builds · **Decisions** (links to decision
-records) · **Risks**.
+criteria or targets it serves (`serves: [AC-1, NFR-2]`), the existing code it follows, and its interface when
+another element or story uses it · **Callers**: who uses the changed code and what changes for them · **Costs**:
+the eight of CORE-PLAN-11 · **Test data**: for each test type, the data its tests need (shape, volume and any
+sensitive fields), which the test writer builds · **Decisions** (links to decision records) · **Assumptions** ·
+**Questions** · **Risks**.
 
-The plan reviewer checks that the two match: every element serves at least one requirement, and every
-requirement is served by at least one element.
+The plan reviewer checks that the two match (CORE-PLAN-20).
 
 ## Story
 
@@ -157,9 +160,8 @@ Where a story comes from depends on the tier. For T2 and T3 the story writer spl
 is no plan: triage writes a single story, with `plan: none`, straight from the request, and the story judge checks
 the change against that story's own acceptance criteria.
 
-A story is small enough to review in one sitting. The alignment judge checks that every requirement and
-design element is covered by at least one story, that each story's `tests` include every test type the plan
-requires for each requirement it covers, and that no story does anything the plan or the design does not ask for.
+How small a story is and how stories are ordered are CORE-PLAN-17 and CORE-PLAN-18. The alignment judge checks
+coverage both ways (CORE-PLAN-20).
 
 ## Claims
 

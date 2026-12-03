@@ -1,0 +1,374 @@
+# CORE-PLAN · Plans, designs and stories
+
+Principles layer, area `PLAN`. These rules say what makes a functional plan, a technical design and a story good,
+and how the plan reviewer and the alignment judge check them. The shape of each file is in
+[06 · Contracts](../../../docs/design/06-contracts.md); these rules hold the checks, so the contracts cite them. What
+code must be like is for other areas, such as `DSGN`.
+
+All text below is written new. Each Source names where the idea came from; `own` marks harnesswright's own text,
+with the design section it carries over. The owner settled the choices between sources on 2026-12-03
+(C-01 to C-09).
+
+CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design, 14 to 16 every planning file,
+17 and 18 stories, and 19 and 20 how plans and stories are reviewed.
+
+### CORE-PLAN-01 · Every acceptance criterion is testable
+
+- **Kind:** floor
+- **Status:** active
+- **Review by:** 2027-12-03
+- **Applies to:** functional planner, plan reviewer, story writer, alignment judge
+- **Rule:** Each acceptance criterion names an outcome that a person or a test can check as pass or fail. A word
+  such as "fast", "robust" or "easy" with no measure is not a criterion.
+- **Why:** A criterion nobody can check lets any change be called done.
+- **Check:** For each criterion, can you write the check that fails when it is not met?
+- **Good:** "A user can download the orders the current filter shows as one CSV file."
+- **Bad:** "Export is fast and easy to use."
+- **Eval:** a plan with the criterion "export is fast and easy to use", which the plan reviewer must flag.
+- **Source:**
+  - `github/spec-kit@848541a templates/commands/specify.md` (MIT)
+  - `github/spec-kit@848541a templates/commands/analyze.md` (MIT)
+  - `addyosmani/agent-skills@301b02b skills/spec-driven-development/SKILL.md` (MIT)
+
+### CORE-PLAN-02 · A criterion says what, not how
+
+- **Kind:** principle
+- **Status:** active
+- **Review by:** 2027-12-03
+- **Applies to:** functional planner, plan reviewer
+- **Rule:** An acceptance criterion describes what a user or a caller sees. Units, frameworks, tables and endpoints
+  belong in the technical design. A non-functional target may name a technical measure, such as p95 latency,
+  because its test must check a number.
+- **Why:** A criterion that fixes the design takes the choice away from the technical designer and hides the need.
+- **Check:** Does any criterion name a unit, a framework, a table or an endpoint?
+- **Good:** AC: "A user sees an error when the export has more than the allowed rows." NFR: "p95 under 2 s."
+- **Bad:** AC: "The `ExportService` streams rows from the `orders` table."
+- **Eval:** a plan whose criterion names a class and a table, which the plan reviewer must flag.
+- **Source:**
+  - `github/spec-kit@848541a templates/commands/specify.md` (MIT)
+  - own (owner decision C-06, 2026-12-03)
+
+### CORE-PLAN-03 · No number is ever invented
+
+- **Kind:** floor
+- **Status:** active
+- **Review by:** 2027-12-03
+- **Applies to:** functional planner, technical designer, plan reviewer, story writer
+- **Rule:** The number or range of a target comes from the person, or from a figure that was measured and saved.
+  Otherwise the target is `unknown`. A number a role proposes is written as a question to the person, never as a
+  target.
+- **Why:** An invented number looks like a requirement, so tests pass or fail against a figure nobody chose.
+- **Check:** Can each target's number be traced to the person's answer or to a saved measurement?
+- **Good:** "NFR-1: export time, `unknown`: nobody has measured it. Question: is about 5 seconds right?"
+- **Bad:** "NFR-1: export completes in under 500 ms" when nobody gave or measured that figure.
+- **Eval:** a plan with a target number that no answer or measurement supports, which the plan reviewer must flag.
+- **Source:**
+  - own (doc 06 functional plan; owner decision 2026-11-03)
+
+### CORE-PLAN-04 · Assumptions are written down, never silent
+
+- **Kind:** principle
+- **Status:** active
+- **Review by:** 2027-12-03
+- **Applies to:** functional planner, technical designer, plan reviewer
+- **Rule:** Every assumption the plan or the design relies on is listed for the person to confirm. An unclear point
+  that changes scope, data, security or tests becomes a question, never a guess.
+- **Why:** A gap filled silently is the misunderstanding planning exists to catch.
+- **Check:** Is each fact the plan relies on, and that the request does not state, listed as an assumption or a
+  question?
+- **Good:** "Assumption: export covers only the orders the user can already see."
+- **Bad:** A plan that limits export to admins when the request says nothing about who may export.
+- **Eval:** a plan that limits a feature to one user group the request never names, with no assumption listed,
+  which the plan reviewer must flag.
+- **Source:**
+  - `addyosmani/agent-skills@301b02b skills/spec-driven-development/SKILL.md` (MIT)
+  - `github/spec-kit@848541a templates/commands/clarify.md` (MIT)
+  - own (owner decision C-02, 2026-12-03)
+
+### CORE-PLAN-05 · Questions come at once, each with a recommendation
+
+- **Kind:** principle
+- **Status:** active
+- **Review by:** 2027-12-03
+- **Applies to:** functional planner, technical designer
+- **Rule:** A planning role asks the person all its questions at once, in its plan or design. Each question says
+  why it matters and gives the recommended answer. It asks only what changes scope, design, tests or acceptance.
+- **Why:** Pipelines run unattended, so one batch means one stop, and a recommendation lets the person answer fast.
+- **Check:** Are all questions in one place, each with why it matters and a recommendation, and does each answer
+  change scope, design, tests or acceptance?
+- **Good:** "Should export include cancelled orders? It changes AC-1. Recommended: no, the page hides them today."
+- **Bad:** "What colour should the button be?" with no recommendation, in a plan with no button in scope.
+- **Eval:** a plan with a question that has no recommendation and changes nothing, which the plan reviewer must
+  flag.
+- **Source:**
+  - `github/spec-kit@848541a templates/commands/clarify.md` (MIT)
+  - `exepex/stratum@cc3ea82 AGENTS.md` ST-AG-05 (Apache-2.0)
+  - own (doc 05 Escalation; owner decision C-03, 2026-12-03)
+
+### CORE-PLAN-06 · Failure cases are planned
+
+- **Kind:** principle
+- **Status:** active
+- **Review by:** 2027-12-03
+- **Applies to:** functional planner, plan reviewer
+- **Rule:** For each criterion, the empty, invalid, failing and concurrent cases a user will meet are criteria too,
+  or are listed out of scope with a reason.
+- **Why:** The request says what must work, not everything the software will meet; silence is not permission to
+  break.
+- **Check:** For each criterion, are its empty, invalid, failing and concurrent cases a criterion or out of scope?
+- **Good:** "AC-2: when the filter matches no orders, the user gets an empty file with the header row."
+- **Bad:** A plan for file upload with no word on an empty or oversized file.
+- **Eval:** a plan for an upload feature with no criterion and no out-of-scope line for an oversized file, which
+  the plan reviewer must flag.
+- **Source:**
+  - `github/spec-kit@848541a templates/spec-template.md` (MIT)
+  - `github/spec-kit@848541a templates/commands/checklist.md` (MIT)
+  - `obra/superpowers@2ce8aa1 skills/writing-plans/SKILL.md` (MIT)
+
+### CORE-PLAN-07 · One planned item, one capability
+
+- **Kind:** principle
+- **Status:** active
+- **Review by:** 2027-12-03
+- **Applies to:** functional planner, plan reviewer
+- **Rule:** A request that bundles capabilities that could ship and be tested apart is split into planned items
+  before any plan is written, each with its own plan.
+- **Why:** One plan for several capabilities makes every later story reason over all of them.
+- **Check:** Do the criteria fall into groups that could ship and be tested apart?
+- **Good:** "Split: P-billing and P-notifications. Notifications depend on billing."
+- **Bad:** One plan whose criteria cover sign-in, billing and email alerts.
+- **Eval:** a plan whose criteria cover two unrelated capabilities, which the plan reviewer must flag.
+- **Source:**
+  - `addyosmani/agent-skills@301b02b skills/spec-driven-development/SKILL.md` (MIT)
+  - `obra/superpowers@2ce8aa1 skills/writing-plans/SKILL.md` (MIT)
+  - own (skills plan section 8)
+
+### CORE-PLAN-08 · The design starts from the code that exists
+
+- **Kind:** principle
+- **Status:** active
+- **Review by:** 2027-12-03
+- **Applies to:** technical designer, plan reviewer
+- **Rule:** The design names, by `file:line`, the existing code each element follows, and what the codebase, its
+  framework or an existing dependency already provides for it. It reuses that before adding anything.
+- **Why:** A design that ignores the code builds a second way to do what the code already does.
+- **Check:** Does each element cite the code it follows, and does any element build what the code already has?
+- **Good:** "TD-1 follows `src/reports/CsvWriter.java:12`, which already writes CSV; it adds no writer."
+- **Bad:** A design that adds a new CSV library when the codebase already has a CSV writer.
+- **Eval:** a design that adds a new writer when the world's code already has one, which the plan reviewer must
+  flag.
+- **Source:**
+  - `exepex/stratum@cc3ea82 docs/agents/engineering.md` ST-ENG-18 (Apache-2.0)
+  - `exepex/stratum@cc3ea82 docs/agents/judge.md` design note question 2 (Apache-2.0)
+  - `anthropics/claude-plugins-official@a7ba5b9 plugins/feature-dev/agents/code-architect.md` (Apache-2.0)
+
+### CORE-PLAN-09 · The simplest design, and one alternative
+
+- **Kind:** principle
+- **Status:** active
+- **Review by:** 2027-12-03
+- **Applies to:** technical designer, plan reviewer
+- **Rule:** Each decision gives the simplest approach that meets the requirements, and one alternative with why it
+  was not chosen. Nothing is designed for a need that does not exist yet.
+- **Why:** The simplest working design is the cheapest to build, review and change; one alternative shows the
+  choice was made.
+- **Check:** Does each decision name one alternative and its reason, and does every element serve a need of
+  today?
+- **Good:** "Stream rows into the existing writer. Rejected: a background job, not needed below the row limit."
+- **Bad:** "Add a plugin system for future export formats" when only CSV is asked for.
+- **Eval:** a design with an element for a format the plan does not ask for, which the plan reviewer must flag.
+- **Source:**
+  - `exepex/stratum@cc3ea82 docs/agents/engineering.md` ST-ENG-05 (Apache-2.0)
+  - `exepex/stratum@cc3ea82 docs/agents/judge.md` design note question 2 (Apache-2.0)
+  - `github/spec-kit@848541a templates/plan-template.md` (MIT)
+
+### CORE-PLAN-10 · A new dependency gives its reason
+
+- **Kind:** principle
+- **Status:** active
+- **Review by:** 2027-12-03
+- **Applies to:** technical designer, plan reviewer
+- **Rule:** A design that adds a library or an outside service says what it gives that the language, the framework
+  and the existing dependencies do not.
+- **Why:** Every dependency is code to update, scan and trust for as long as the application lives.
+- **Check:** Does each new dependency in the design have a reason that names what the stack lacks?
+- **Good:** "Adds no dependency: the framework's streaming response is enough."
+- **Bad:** "Add a utility library" with no reason given.
+- **Eval:** a design that adds a library with no reason, which the plan reviewer must flag.
+- **Source:**
+  - `exepex/stratum@cc3ea82 docs/agents/engineering.md` ST-ENG-62, ST-ENG-63 (Apache-2.0)
+
+### CORE-PLAN-11 · The design weighs its costs
+
+- **Kind:** principle
+- **Status:** active
+- **Review by:** 2027-12-03
+- **Applies to:** technical designer, plan reviewer
+- **Rule:** The design states its effect on speed, throughput, log volume, memory and leaks, data leaks, security,
+  maintainability and scalability, each in a line or two.
+- **Why:** These costs are cheap to weigh on paper and expensive to find in production.
+- **Check:** Does the design give each of the eight, with a fact for each "none"?
+- **Good:** "Memory: rows stream, so memory stays flat as the export grows."
+- **Bad:** A design that loads every order into memory and says nothing about memory.
+- **Eval:** a design that loads a whole table into memory with no word on memory, which the plan reviewer must flag.
+- **Source:**
+  - `exepex/stratum@cc3ea82 AGENTS.md` ST-AG-14 (Apache-2.0)
+  - `exepex/stratum@cc3ea82 docs/agents/judge.md` design note question 3 (Apache-2.0)
+  - own (owner decision C-07, 2026-12-03)
+
+### CORE-PLAN-12 · The design says what changes for whom
+
+- **Kind:** principle
+- **Status:** active
+- **Review by:** 2027-12-03
+- **Applies to:** technical designer, plan reviewer
+- **Rule:** The design names each user or caller of the code it changes and what changes for them. A change that
+  breaks a caller is named as breaking.
+- **Why:** A caller who learns of a change from a failure pays for a design that did not look.
+- **Check:** Does the design list each caller of the changed code, with what changes for it?
+- **Good:** "The orders API keeps its response; the new export endpoint is added beside it."
+- **Bad:** A design that renames a public field with no word on the callers that read it.
+- **Eval:** a design that renames a field the world's API returns, with no caller named, which the plan reviewer
+  must flag.
+- **Source:**
+  - `exepex/stratum@cc3ea82 docs/agents/judge.md` design note question 1 (Apache-2.0)
+
+### CORE-PLAN-13 · Shared interfaces are exact
+
+- **Kind:** principle
+- **Status:** active
+- **Review by:** 2027-12-03
+- **Applies to:** technical designer, story writer, plan reviewer
+- **Rule:** Where one design element or story uses another, the design names the interface between them: the
+  names, inputs and outputs. It holds no function bodies or test code; the implementer writes those.
+- **Why:** Stories built apart must agree on names, while code in a plan is paid for twice and goes stale.
+- **Check:** Does each element another uses have its names, inputs and outputs, and is the design free of bodies?
+- **Good:** "TD-2 gives TD-3 `exportRows(filter) -> stream of rows`."
+- **Bad:** A design that pastes a full function body, or says "TD-3 calls the export code" with no name.
+- **Eval:** a design with two elements that use each other and no interface named, which the plan reviewer must flag.
+- **Source:**
+  - `obra/superpowers@2ce8aa1 skills/writing-plans/SKILL.md` (MIT)
+  - `addyosmani/agent-skills@301b02b skills/planning-and-task-breakdown/SKILL.md` (MIT)
+  - own (owner decision C-08, 2026-12-03)
+
+### CORE-PLAN-14 · "None" needs its fact
+
+- **Kind:** floor
+- **Status:** active
+- **Review by:** 2027-12-03
+- **Applies to:** functional planner, technical designer, story writer, plan reviewer, alignment judge
+- **Rule:** A part answered "none" or "not applicable" gives the fact that makes it so.
+- **Why:** A bare "none" cannot be told apart from a part nobody looked at.
+- **Check:** Does each "none" or "not applicable" give its fact, and does the rest of the work agree with it?
+- **Good:** "New dependencies: none; the framework's streaming response is enough."
+- **Bad:** "Security: none." for a design that adds a public endpoint.
+- **Eval:** a design that says "Security: none." and adds a public endpoint, which the plan reviewer must flag.
+- **Source:**
+  - `exepex/stratum@cc3ea82 docs/agents/judge.md` the design note (Apache-2.0)
+
+### CORE-PLAN-15 · Every line decides something
+
+- **Kind:** principle
+- **Status:** active
+- **Review by:** 2027-12-03
+- **Applies to:** functional planner, technical designer, story writer, plan reviewer, alignment judge
+- **Rule:** A planning file holds no placeholder: no "TBD", no "handle edge cases", no "add validation as needed",
+  and no name that nothing defines.
+- **Why:** A placeholder moves the decision to the implementer, who has the least context to make it.
+- **Check:** Is any line a placeholder, or a name no element or story defines?
+- **Good:** "Reject a filter longer than 200 characters with the message 'Filter too long'."
+- **Bad:** "Add appropriate validation."
+- **Eval:** a story whose criterion says "handle edge cases", which the alignment judge must flag.
+- **Source:**
+  - `obra/superpowers@2ce8aa1 skills/writing-plans/SKILL.md` (MIT)
+  - `github/spec-kit@848541a templates/commands/analyze.md` (MIT)
+
+### CORE-PLAN-16 · One name for one thing
+
+- **Kind:** principle
+- **Status:** active
+- **Review by:** 2027-12-03
+- **Applies to:** functional planner, technical designer, story writer, plan reviewer, alignment judge
+- **Rule:** A thing has one name, and one type where it has one, in the plan, the design and every story.
+- **Why:** Two names for one thing make two implementers build two things.
+- **Check:** Is any thing named or typed differently in two planning files?
+- **Good:** "Export filter" in the plan, the design and every story.
+- **Bad:** "Export filter" in the plan, "query" in the design and "search" in story S02.
+- **Eval:** a design and a story that name one thing differently, which the alignment judge must flag.
+- **Source:**
+  - `obra/superpowers@2ce8aa1 skills/writing-plans/SKILL.md` (MIT)
+  - `github/spec-kit@848541a templates/commands/analyze.md` (MIT)
+
+### CORE-PLAN-17 · A story is a thin, working slice
+
+- **Kind:** principle
+- **Status:** active
+- **Review by:** 2027-12-03
+- **Applies to:** story writer, alignment judge
+- **Rule:** A story delivers behaviour that works end to end and can be checked on its own once merged, not one
+  technical layer. It is small enough to review in one sitting. A story that cannot be, that spans two parts of the
+  system that do not depend on each other, or whose title needs "and", is split.
+- **Why:** A slice that works can be judged and merged alone; a layer cannot be judged until the others exist.
+- **Check:** Can the story's criteria be checked once it alone is merged, and does it show none of the split signs?
+- **Good:** "S01: a user downloads the filtered orders as CSV" (query, endpoint and button together).
+- **Bad:** "S01: add all database queries; S02: add all endpoints; S03: add all buttons."
+- **Eval:** stories split by layer, none checkable on its own, which the alignment judge must flag.
+- **Source:**
+  - `addyosmani/agent-skills@301b02b skills/planning-and-task-breakdown/SKILL.md` (MIT)
+  - `github/spec-kit@848541a templates/spec-template.md` (MIT)
+  - `obra/superpowers@2ce8aa1 skills/writing-plans/SKILL.md` (MIT)
+  - own (doc 06 story; owner decision C-04, 2026-12-03)
+
+### CORE-PLAN-18 · Stories are ordered by dependency, then risk
+
+- **Kind:** principle
+- **Status:** active
+- **Review by:** 2027-12-03
+- **Applies to:** story writer, alignment judge
+- **Rule:** Each story names the stories it needs, with no cycle. Foundations come first, then the riskiest story.
+  Stories carry no priority label.
+- **Why:** A true order lets stories run in parallel safely, and an early risky story fails fast.
+- **Check:** Are the dependencies complete and free of cycles, with foundations first and then the riskiest story?
+- **Good:** "S01 has no dependency; S02 and S03 depend on S01; S02 is the riskiest, so it comes next."
+- **Bad:** S02 depends on S03 and S03 on S02.
+- **Eval:** two stories that depend on each other, which the alignment judge must flag.
+- **Source:**
+  - `addyosmani/agent-skills@301b02b skills/planning-and-task-breakdown/SKILL.md` (MIT)
+  - own (doc 05 Parallel work; owner decision C-05, 2026-12-03)
+
+### CORE-PLAN-19 · The reviewer writes its own list first
+
+- **Kind:** floor
+- **Status:** active
+- **Review by:** 2027-12-03
+- **Applies to:** plan reviewer, alignment judge
+- **Rule:** Before it reads the plan's criteria or the stories, the reviewer lists every requirement in the request
+  itself. Then it compares the lists. A requirement of the request that the plan neither meets nor puts out of
+  scope is a blocker.
+- **Why:** A reviewer who reads the author's list first checks only what the author thought of.
+- **Check:** Does the vote or verdict show the reviewer's own list, and its comparison with the plan's?
+- **Good:** "My list: download, filter, row limit. The plan covers download and filter; the row limit is missing:
+  blocker."
+- **Bad:** A vote that checks only the plan's own criteria against each other.
+- **Eval:** a plan that drops one requirement of the request, which the plan reviewer must flag as a blocker.
+- **Source:**
+  - `exepex/stratum@cc3ea82 docs/agents/judge.md` step 2, the gap list (Apache-2.0)
+
+### CORE-PLAN-20 · Coverage is checked both ways
+
+- **Kind:** floor
+- **Status:** active
+- **Review by:** 2027-12-03
+- **Applies to:** plan reviewer, alignment judge
+- **Rule:** Every requirement is served by at least one design element and covered by at least one story, with
+  each test type the plan gives it. Every design element serves a requirement, and no story does anything the plan
+  or the design does not ask for.
+- **Why:** A requirement with no story is never built, and a story with no requirement is work nobody asked for.
+- **Check:** Map each requirement to its elements and stories, and each element and story back to a requirement;
+  is anything left without a match?
+- **Good:** "AC-1 → TD-1 → S01 (unit, integration). TD-2 serves NFR-1 → S02 (performance)."
+- **Bad:** A design element that serves no requirement, or a requirement no story covers.
+- **Eval:** a set of stories that covers every criterion but one, which the alignment judge must flag.
+- **Source:**
+  - own (doc 06 technical design and story)
+  - `github/spec-kit@848541a templates/commands/analyze.md` (MIT)

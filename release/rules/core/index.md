@@ -48,3 +48,23 @@ Built by reading, because no index script exists yet for v2. Not verified (HW-RU
 | CORE-WORK-06 | Keep secrets and personal data out | floor | active | [work.md](work.md) |
 | CORE-WORK-07 | Do not stop silently | floor | active | [work.md](work.md) |
 | CORE-WORK-08 | A helper returns a summary and key files, not contents | principle | active | [work.md](work.md) |
+| CORE-PLAN-01 | Every acceptance criterion is testable | floor | active | [plan.md](plan.md) |
+| CORE-PLAN-02 | A criterion says what, not how | principle | active | [plan.md](plan.md) |
+| CORE-PLAN-03 | No number is ever invented | floor | active | [plan.md](plan.md) |
+| CORE-PLAN-04 | Assumptions are written down, never silent | principle | active | [plan.md](plan.md) |
+| CORE-PLAN-05 | Questions come at once, each with a recommendation | principle | active | [plan.md](plan.md) |
+| CORE-PLAN-06 | Failure cases are planned | principle | active | [plan.md](plan.md) |
+| CORE-PLAN-07 | One planned item, one capability | principle | active | [plan.md](plan.md) |
+| CORE-PLAN-08 | The design starts from the code that exists | principle | active | [plan.md](plan.md) |
+| CORE-PLAN-09 | The simplest design, and one alternative | principle | active | [plan.md](plan.md) |
+| CORE-PLAN-10 | A new dependency gives its reason | principle | active | [plan.md](plan.md) |
+| CORE-PLAN-11 | The design weighs its costs | principle | active | [plan.md](plan.md) |
+| CORE-PLAN-12 | The design says what changes for whom | principle | active | [plan.md](plan.md) |
+| CORE-PLAN-13 | Shared interfaces are exact | principle | active | [plan.md](plan.md) |
+| CORE-PLAN-14 | "None" needs its fact | floor | active | [plan.md](plan.md) |
+| CORE-PLAN-15 | Every line decides something | principle | active | [plan.md](plan.md) |
+| CORE-PLAN-16 | One name for one thing | principle | active | [plan.md](plan.md) |
+| CORE-PLAN-17 | A story is a thin, working slice | principle | active | [plan.md](plan.md) |
+| CORE-PLAN-18 | Stories are ordered by dependency, then risk | principle | active | [plan.md](plan.md) |
+| CORE-PLAN-19 | The reviewer writes its own list first | floor | active | [plan.md](plan.md) |
+| CORE-PLAN-20 | Coverage is checked both ways | floor | active | [plan.md](plan.md) |

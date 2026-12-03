@@ -35,6 +35,14 @@ status: draft               # draft | approved | rejected
 
 - <AC or NFR ID>: <reason>
 
+## Assumptions
+
+- <a fact the plan relies on that the request does not state>
+
+## Questions
+
+- <the question>? <why it matters>. Recommended: <answer>.
+
 ## Risks
 
 - <risk>
