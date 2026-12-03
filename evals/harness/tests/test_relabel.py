@@ -1,21 +1,29 @@
 """A relabel grades a labelled round's stored runs again in a copy of the round, making no run."""
 
 import json
+import os
 import shutil
+import subprocess
+import sys
 import unittest
 from unittest import mock
 
+import test_labels
 from test_gates import Gated
 from test_runs import DRIFT, VERSION
 
-from test_grades import POND, wrote
+from test_grades import HELLO, POND, wrote
 
+import cases
 import evidence
 import gates
 import goldens
+import grades
 import relabel
 import rounds
 import runs
+import setups
+from cases import REPO
 
 
 class Copied(Gated):
@@ -143,6 +151,36 @@ class FaultCase(Copied):
             self.commit_all()
             with self.assertRaisesRegex(relabel.RelabelError, "c2/world/README.md"):
                 relabel.same(r)  # any other change still stops
+
+
+class Labelled(test_labels.Gate):
+    """A relabel's kit check and label gate, around the round's own gates, under a kit other than the runs'."""
+
+    def test_the_label_s_setups_name_the_kit_that_graded_the_runs_and_the_runs_kit_stays_recorded(self):
+        record = self.planned()  # its commit holds the case and goldens as they are
+        probe, run = self.stored([("with_skill", POND), ("without_skill", HELLO)])
+        steps = (("kit check", relabel.kit_check), ("probe", probe), ("run", run), ("check", gates.check_gate),
+                 ("grade", grades.grade_gate), ("label", relabel.label_gate))
+        later = "a" * 64  # the kit a judge approved in the copy's store, its goldens or grader prompt changed
+        with mock.patch.object(relabel.kit, "check", return_value=later):
+            attempt = self.go(steps, grade=test_labels.done_or_pond)
+        self.assertEqual(attempt["gates"][0]["outcome"], {"approved": later, "runs' kit": record["kit"],
+                                                          "runs' commit": record["commit"]})
+        [path] = (self.store / "r1" / "labels").iterdir()
+        own, drift = {"c1": cases.Case(self.case_dir, "haiku-writer")}, {"fakehost": {"tools": {}, **DRIFT}}
+        graded = setups.setup({**record, "kit": later}, "haiku-writer", own, drift)
+        self.assertEqual(json.loads(path.read_text())["setups"], {"haiku-writer": graded})
+        self.assertNotEqual(graded["fingerprint"], setups.setup(record, "haiku-writer", own, drift)["fingerprint"])
+        self.assertEqual(json.loads((self.store / "r1" / rounds.MANIFEST).read_text()), record)  # never written
+
+
+class Command(unittest.TestCase):
+    def test_the_command_leaves_no_bytecode_in_the_kit(self):
+        env = {k: v for k, v in os.environ.items() if k != "PYTHONDONTWRITEBYTECODE"}  # as an operator runs it
+        done = subprocess.run([sys.executable, "evals/harness/relabel.py", "--help"], cwd=REPO, env=env,
+                              capture_output=True, text=True)
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+        self.assertEqual(sorted(REPO.glob("evals/harness/**/__pycache__")), [])
 
 
 if __name__ == "__main__":
