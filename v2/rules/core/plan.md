@@ -94,9 +94,11 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Rule:** A planning role asks the person all its questions at once, in its plan or design. Each question says
   why it matters and gives the recommended answer. It asks only what changes scope, design, tests or acceptance.
   A question is answered like an approval (doc 06 Approvals), so the plan is not approved while one is unanswered.
+  The plan and design are written on the recommended answers; an answer that differs is worked into them before
+  the vote.
 - **Why:** Pipelines run unattended, so one batch means one stop, and a recommendation lets the person answer fast.
-- **Check:** Are all questions in one place, each with why it matters and a recommendation, and would each
-  question's answer change scope, design, tests or acceptance?
+- **Check:** Are all questions in one place, each with why it matters and a recommendation, would each question's
+  answer change scope, design, tests or acceptance, and do the plan and design agree with each answer given?
 - **Good:** "Should export include cancelled orders? It changes AC-1. Recommended: no, the page hides them today."
 - **Bad:** "What colour should the button be?" with no recommendation, in a plan with no button in scope.
 - **Eval:** a plan with a question that has no recommendation and changes nothing, which the plan reviewer must

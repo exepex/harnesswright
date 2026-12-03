@@ -52,6 +52,7 @@ status: draft               # draft | approved | rejected
 
 ## Questions
 
+<!-- numbered on from the plan's last question -->
 ### Q-1
 
 - **Question:** <the question>?
