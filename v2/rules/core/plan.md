@@ -59,7 +59,7 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
   target.
 - **Why:** An invented number looks like a requirement, so tests pass or fail against a figure nobody chose.
 - **Check:** Can each target's number be traced to the person's answer or to a saved measurement?
-- **Good:** "NFR-1: export time, `unknown`: nobody has measured it. Question: is about 5 seconds right?"
+- **Good:** "NFR-1: export time, `unknown`: nobody has measured it; Q-1 asks the person for a figure."
 - **Bad:** "NFR-1: export completes in under 500 ms" when nobody gave or measured that figure.
 - **Eval:** a plan with a target number that no answer or measurement supports, which the plan reviewer must flag.
 - **Source:**
@@ -93,10 +93,10 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Applies to:** functional planner, technical designer, plan reviewer
 - **Rule:** A planning role asks the person all its questions at once, in its plan or design. Each question says
   why it matters and gives the recommended answer. It asks only what changes scope, design, tests or acceptance.
-  The person's answer is written beside each question, and the plan is not approved while one has no answer.
+  A question is answered like an approval (doc 06 Approvals), so the plan is not approved while one is unanswered.
 - **Why:** Pipelines run unattended, so one batch means one stop, and a recommendation lets the person answer fast.
-- **Check:** Are all questions in one place, each with why it matters, a recommendation and the person's answer,
-  and does each answer change scope, design, tests or acceptance?
+- **Check:** Are all questions in one place, each with why it matters and a recommendation, and would each
+  question's answer change scope, design, tests or acceptance?
 - **Good:** "Should export include cancelled orders? It changes AC-1. Recommended: no, the page hides them today."
 - **Bad:** "What colour should the button be?" with no recommendation, in a plan with no button in scope.
 - **Eval:** a plan with a question that has no recommendation and changes nothing, which the plan reviewer must
@@ -258,11 +258,12 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Status:** active
 - **Review by:** 2027-12-03
 - **Applies to:** functional planner, technical designer, story writer, plan reviewer, alignment judge
-- **Rule:** A section or line of a functional plan, technical design or story answered "none" or "not
-  applicable" gives the fact that makes it so, and nothing else in the file contradicts that fact.
-- **Why:** A bare "none" cannot be told apart from a section nobody looked at.
-- **Check:** Does each "none" or "not applicable" in the file give its fact, and does the rest of the file agree
-  with it?
+- **Rule:** A functional plan, technical design or story that answers "none" or "not applicable" about the code
+  or a target gives the fact that makes it so, and nothing else in the file contradicts that fact. This covers a
+  target marked `not applicable`, an element that follows no existing code, a caller with nothing changed, each
+  cost of CORE-PLAN-11 and "no new dependency". An empty section with nothing to list, such as Risks, says `None.`
+- **Why:** A bare "none" about the code cannot be told apart from a part nobody looked at.
+- **Check:** Does each of those answers give its fact, and does the rest of the file agree with it?
 - **Good:** "New dependencies: none; the framework's streaming response is enough."
 - **Bad:** "Security: none." for a design that adds a public endpoint.
 - **Eval:** a design that says "Security: none." and adds a public endpoint, which the plan reviewer must flag.

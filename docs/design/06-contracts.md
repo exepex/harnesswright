@@ -28,9 +28,10 @@ Whether the run folder stays in the repository after merge is an open question (
 
 ## Approvals
 
-Gaps, estimated ranges, story-scoped waivers and open proof items each need a person's approval. Each has an ID: a
-gap or an estimated range has its requirement's ID (`AC-1`, `NFR-2`), a story-scoped waiver its rule ID, and an open
-proof item its own (`OP-1`, `OP-2`, … in the claims). An approval counts only when the person gave it from their
+Gaps, estimated ranges, answers to planning questions, story-scoped waivers and open proof items each need a
+person's approval. Each has an ID: a gap or an estimated range has its requirement's ID (`AC-1`, `NFR-2`), a
+question its own (`Q-1`, `Q-2`, … across the plan and the design), a story-scoped waiver its rule ID, and an open
+proof item its own (`OP-1`, `OP-2`, … in the claims). For a question, the review or comment gives the answer. An approval counts only when the person gave it from their
 own account: a review or a comment in the pull request, naming the IDs it covers, with the story ID for a waiver
 or an open proof item (`S02 OP-1`). A name typed into a contract does not count.
 
@@ -39,8 +40,8 @@ or `not approved`, or `not verified` when the role cannot look the approval up. 
 missing. A vote cannot approve, and a verdict cannot pass, while an item it relies on is missing. A part with no
 item says `none`.
 
-- A plan reviewer's vote relies on the plan's gaps and estimated ranges, and on the person's answer to each
-  question in the plan and the design (CORE-PLAN-05).
+- A plan reviewer's vote relies on the plan's gaps and estimated ranges, and on each question in the plan and the
+  design.
 - A story judge's verdict relies on every open proof item in the claims, each story-scoped waiver the claims cite,
   and the gaps and estimated ranges of the criteria and targets the story covers, from its plan or its own.
 
@@ -78,7 +79,7 @@ status: draft               # draft | approved | rejected
 Sections: **Request** (the request, quoted) · **Goal** (one paragraph) · **In scope** · **Out of scope**, with
 reasons · **Acceptance criteria**, numbered `AC-1`, `AC-2`, … · **Non-functional targets**, numbered `NFR-1`,
 `NFR-2`, … (latency, throughput, memory, CPU, availability), each in one state · **Gaps** · **Assumptions** ·
-**Questions**, each with the person's answer · **Risks**. What makes each part good is area `PLAN`
+**Questions**, numbered `Q-1`, `Q-2`, … · **Risks**. What makes each part good is area `PLAN`
 ([CORE-PLAN](../../v2/rules/core/plan.md)), such as CORE-PLAN-01 for criteria and CORE-PLAN-05 for questions.
 
 | Target state | Holds | Requirement |
@@ -122,9 +123,9 @@ Sections: **Approach** (one paragraph) · **Design elements**, numbered `TD-1`, 
 criteria or targets it serves (`serves: [AC-1, NFR-2]`), the existing code it follows, and its interface when
 another element or story uses it · **Callers**: who uses the changed code and what changes for them · **Costs**:
 the eight of CORE-PLAN-11 · **Test data**: for each test type, the data its tests need (shape, volume and any
-sensitive fields), which the test writer builds · **Decisions**: each with its alternative, and the reason for each
-new dependency; at tier 3, a link to its decision record · **Assumptions** ·
-**Questions** · **Risks**.
+sensitive fields), which the test writer builds · **Decisions**: each with its alternative, or at tier 3 a link to
+its decision record, and the reason for each new dependency · **Assumptions** ·
+**Questions**, numbered on from the plan's · **Risks**.
 
 The plan reviewer checks that the two match (CORE-PLAN-20).
 

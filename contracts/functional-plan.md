@@ -45,7 +45,11 @@ status: draft               # draft | approved | rejected
 
 ## Questions
 
-- <the question>? <why it matters>. Recommended: <answer>. Answer: <the person's answer, or not answered>
+### Q-1
+
+- **Question:** <the question>?
+- **Why it matters:** <what it changes>
+- **Recommended:** <answer>
 
 ## Risks
 
