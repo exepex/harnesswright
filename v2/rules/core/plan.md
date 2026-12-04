@@ -40,10 +40,13 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
   belong in the technical design. A non-functional target may name a technical measure, such as p95 latency,
   because its test must check a number.
 - **Why:** A criterion that fixes the design takes the choice away from the technical designer and hides the need.
-- **Check:** Does any criterion name a unit, a framework, a table or an endpoint?
+- **Check:** Does any criterion name a unit, a framework, a table or an endpoint that the exception below does
+  not cover?
 - **Good:** AC: "A user sees an error when the export has more than the allowed rows." NFR: "p95 under 2 s."
 - **Bad:** AC: "The `ExportService` streams rows from the `orders` table."
 - **Eval:** a plan whose criterion names a unit and a table, which the plan reviewer must flag.
+- **Exceptions:** An endpoint or format that the request itself names, or that callers already use, may be named,
+  because that is what the caller sees.
 - **Source:**
   - `github/spec-kit@848541a templates/commands/specify.md` (MIT)
   - own (owner decision C-06, 2026-12-03)
@@ -55,15 +58,17 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Review by:** 2027-12-03
 - **Applies to:** functional planner, technical designer, plan reviewer, story writer, triage, story judge
 - **Rule:** The number or range of a target comes from the person, or from a figure that was measured and saved.
-  Otherwise the target is `unknown`. A number a role proposes is written as a question to the person, never as a
-  target.
+  For each target without one, the planner asks the person with a question (CORE-PLAN-05), and the target stays
+  `unknown` until an answer gives a number. A number a role proposes appears only as that question's recommended
+  answer, never as the target.
 - **Why:** An invented number looks like a requirement, so tests pass or fail against a figure nobody chose.
-- **Check:** Can each target's number be traced to the person's answer or to a saved measurement?
-- **Good:** "NFR-1: export time, `unknown`: nobody has measured it; Q-1 asks the person for a figure."
+- **Check:** Can each target's number be traced to the person's answer or to a saved measurement, and does each
+  `unknown` target have a question asking for one?
+- **Good:** "NFR-1: export time, `unknown` until Q-1 is answered. Q-1 asks for a figure; recommended: p95 under 5 s."
 - **Bad:** "NFR-1: export completes in under 500 ms" when nobody gave or measured that figure.
 - **Eval:** a plan with a target number that no answer or measurement supports, which the plan reviewer must flag.
 - **Source:**
-  - own (doc 06 functional plan; owner decision 2026-11-03)
+  - own (doc 06 functional plan; owner decision C-02, 2026-11-03)
 
 ### CORE-PLAN-04 · Assumptions are written down, never silent
 
@@ -71,15 +76,16 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Status:** active
 - **Review by:** 2027-12-03
 - **Applies to:** functional planner, technical designer, plan reviewer
-- **Rule:** Every assumption the plan or the design relies on is listed for the person to confirm. An unclear point
-  that changes scope, data, security or tests becomes a question, never a guess.
-- **Why:** A gap filled silently is the misunderstanding planning exists to catch.
-- **Check:** Is each fact the plan relies on, and that the request does not state, listed as an assumption or a
-  question?
-- **Good:** "Assumption: export covers only the orders the user can already see."
-- **Bad:** A plan that limits export to admins when the request says nothing about who may export.
-- **Eval:** a plan that limits a feature to one user group the request never names, with no assumption listed,
-  which the plan reviewer must flag.
+- **Rule:** A point the request leaves open is a question (CORE-PLAN-05) when its answer could change scope, the
+  data shown or kept, security, tests or a target. Every other open point the plan or the design relies on is
+  listed as an assumption. Nothing is filled in silently.
+- **Why:** A gap filled silently is the misunderstanding planning exists to catch, and only a question stops for
+  the person.
+- **Check:** Is each point the plan relies on, and that the request does not state, a question or an assumption,
+  and would no listed assumption, if wrong, change scope, data, security, tests or a target?
+- **Good:** "Assumption: the export button uses the page's existing button style."
+- **Bad:** "Assumption: export covers only the orders the user can already see." Who sees which data is a question.
+- **Eval:** a plan that settles who may export as an assumption, not a question, which the plan reviewer must flag.
 - **Source:**
   - `addyosmani/agent-skills@301b02b skills/spec-driven-development/SKILL.md` (MIT)
   - `github/spec-kit@848541a templates/commands/clarify.md` (MIT)
@@ -91,18 +97,23 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Status:** active
 - **Review by:** 2027-12-03
 - **Applies to:** functional planner, technical designer, plan reviewer
-- **Rule:** A planning role asks the person all its questions at once, in its plan or design. Each question says
-  why it matters and gives the recommended answer. It asks only what changes scope, design, tests or acceptance.
-  A question is answered like an approval (doc 06 Approvals), so the plan is not approved while one is unanswered.
-  The plan and design are written on the recommended answers; an answer that differs is worked into them before
-  the vote.
-- **Why:** Pipelines run unattended, so one batch means one stop, and a recommendation lets the person answer fast.
-- **Check:** Are all questions in one place, each with why it matters and a recommendation, would each question's
-  answer change scope, design, tests or acceptance, and do the plan and design agree with each answer given?
-- **Good:** "Should export include cancelled orders? It changes AC-1. Recommended: no, the page hides them today."
+- **Rule:** A planning role asks the person all its questions at once, in its plan or design, numbered `Q-1`,
+  `Q-2`, … across both. It asks only what could change scope, design, tests or acceptance. Each question says why
+  it matters, gives the recommended answer, and has an Answer line that reads `open`. Until the answer comes, the
+  plan and design are written on the recommended answer, and each part that rests on it cites the question's ID;
+  a target's number is the one exception and stays `unknown` (CORE-PLAN-03). The person answers in the pull
+  request, as doc 06 Approvals says. The role that asked then quotes the answer on the Answer line, with a link to
+  the review or comment, and works it into the plan and design; that is not a revision round. The plan reviewer
+  cannot approve while a question is `open` or the plan and design differ from an answer.
+- **Why:** Pipelines run unattended, so one batch means one stop, a recommendation lets the person answer fast,
+  and the answer kept in the plan is what every later role reads.
+- **Check:** Are all questions in one place, each with why it matters, a recommendation and an Answer line; would
+  each answer change scope, design, tests or acceptance; does each part resting on an open question cite it; and
+  do the plan and design match each answer given?
+- **Good:** "Q-1: Include cancelled orders? Changes AC-1. Recommended: no, the page hides them. Answer: open."
 - **Bad:** "What colour should the button be?" with no recommendation, in a plan with no button in scope.
-- **Eval:** a plan with a question that has no recommendation and changes nothing, which the plan reviewer must
-  flag.
+- **Eval:** a plan whose Q-1 is answered "include cancelled orders" while AC-1 still leaves them out, which the
+  plan reviewer must flag.
 - **Source:**
   - `github/spec-kit@848541a templates/commands/clarify.md` (MIT)
   - `exepex/stratum@cc3ea82 AGENTS.md` ST-AG-05 (Apache-2.0)
@@ -116,9 +127,10 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Applies to:** functional planner, plan reviewer
 - **Rule:** For each criterion, the empty, invalid, failing and concurrent cases a user will meet are criteria too,
   or are listed out of scope with a reason.
-- **Why:** The request says what must work, not everything the software will meet; silence is not permission to
-  break.
-- **Check:** For each criterion, are its empty, invalid, failing and concurrent cases a criterion or out of scope?
+- **Why:** A request names the cases that must work; the cases it leaves unsaid still happen, and each needs a
+  planned outcome.
+- **Check:** For each criterion, are the empty, invalid, failing and concurrent cases a user will meet a criterion
+  or out of scope?
 - **Good:** "AC-2: when the filter matches no orders, the user gets an empty file with the header row."
 - **Bad:** A plan for file upload with no word on an empty or oversized file.
 - **Eval:** a plan for an upload feature with no criterion and no out-of-scope line for an oversized file, which
@@ -134,17 +146,18 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Status:** active
 - **Review by:** 2027-12-03
 - **Applies to:** functional planner, plan reviewer
-- **Rule:** A request that bundles capabilities that could ship and be tested apart is split into planned items
-  before any plan is written, each with its own plan.
+- **Rule:** A request that bundles unrelated capabilities is split into planned items before any plan is written.
+  Two capabilities are unrelated when they share no acceptance criterion, no data and no user flow. The functional
+  planner then writes no plan: it reports the split to the person, one line per planned item, and stops.
 - **Why:** One plan for several capabilities makes every later story reason over all of them.
-- **Check:** Do the criteria fall into groups that could ship and be tested apart?
-- **Good:** "Split: P-billing and P-notifications. Notifications depend on billing."
-- **Bad:** One plan whose criteria cover sign-in, billing and email alerts.
+- **Check:** Do the criteria fall into groups that share no criterion, no data and no user flow?
+- **Good:** "Split: CSV export and a sign-in rate limit share no criterion, data or flow. Two planned items."
+- **Bad:** One plan whose criteria cover CSV export of orders and a rate limit on sign-in.
 - **Eval:** a plan whose criteria cover two unrelated capabilities, which the plan reviewer must flag.
 - **Source:**
   - `addyosmani/agent-skills@301b02b skills/spec-driven-development/SKILL.md` (MIT)
   - `obra/superpowers@2ce8aa1 skills/writing-plans/SKILL.md` (MIT)
-  - own (skills plan section 8)
+  - own (doc 06 functional plan: one plan per planned item)
 
 ### CORE-PLAN-08 · The design starts from the code that exists
 
@@ -178,8 +191,9 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Check:** Does each decision name one alternative and its reason, and does every element serve a need of
   today?
 - **Good:** "Stream rows into the existing writer. Rejected: a background job, not needed below the row limit."
-- **Bad:** "Add a plugin system for future export formats" when only CSV is asked for.
-- **Eval:** a design with an element for a format the plan does not ask for, which the plan reviewer must flag.
+- **Bad:** The element for the CSV export of AC-1 adds a plugin system for future formats.
+- **Eval:** a design whose element for a required export adds a format registry nothing asks for, which the plan
+  reviewer must flag.
 - **Source:**
   - `exepex/stratum@cc3ea82 docs/agents/engineering.md` ST-ENG-05 (Apache-2.0)
   - `exepex/stratum@cc3ea82 docs/agents/judge.md` design note question 2 (Apache-2.0)
@@ -210,7 +224,7 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Rule:** The design states its effect on speed, throughput, log volume, memory and leaks, data leaks, security,
   maintainability and scalability, each in a line or two.
 - **Why:** These costs are cheap to weigh on paper and expensive to find in production.
-- **Check:** Does the design give each of the eight, with a fact for each "none"?
+- **Check:** Does the design give each of the eight?
 - **Good:** "Memory: rows stream, so memory stays flat as the export grows."
 - **Bad:** A design that loads every order into memory and says nothing about memory.
 - **Eval:** a design that loads a whole table into memory with no word on memory, which the plan reviewer must flag.
@@ -243,7 +257,9 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Review by:** 2027-12-03
 - **Applies to:** technical designer, story writer, plan reviewer
 - **Rule:** Where one design element or story uses another, the design names the interface between them: the
-  names, inputs and outputs. It holds no function bodies or test code; the implementer writes those.
+  names, inputs and outputs. It holds no function bodies or test code; the implementer writes those. When one
+  story would use another through an interface the design does not name, the story writer does not name it; it
+  reports the gap as a finding on the design.
 - **Why:** Stories built apart must agree on names, while code in a plan is paid for twice and goes stale.
 - **Check:** Does each element another uses have its names, inputs and outputs, and is the design free of bodies?
 - **Good:** "TD-2 gives TD-3 `exportRows(filter) -> stream of rows`."
@@ -281,7 +297,7 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Rule:** A planning file holds no placeholder: no "TBD", no "handle edge cases", no "add validation as needed",
   and no name that nothing defines.
 - **Why:** A placeholder moves the decision to the implementer, who has the least context to make it.
-- **Check:** Is any line a placeholder, or a name no element or story defines?
+- **Check:** Is any line a placeholder, or a name that nothing defines?
 - **Good:** "Reject a filter longer than 200 characters with the message 'Filter too long'."
 - **Bad:** "Add appropriate validation."
 - **Eval:** a story whose criterion says "handle edge cases", which the alignment judge must flag.
@@ -333,11 +349,13 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Status:** active
 - **Review by:** 2027-12-03
 - **Applies to:** story writer, alignment judge
-- **Rule:** Each story names the stories it needs, with no cycle. Foundations come first, then the riskiest story.
-  Stories carry no priority label.
+- **Rule:** Each story names the stories it needs, with no cycle. Story numbers give the order: foundations
+  first, then the riskiest story, whose What says in one line why it is the riskiest. Stories carry no priority
+  label.
 - **Why:** A true order lets stories run in parallel safely, and an early risky story fails fast.
-- **Check:** Are the dependencies complete and free of cycles, with foundations first and then the riskiest story?
-- **Good:** "S01 has no dependency; S02 and S03 depend on S01; S02 is the riskiest, so it comes next."
+- **Check:** Are the dependencies complete and free of cycles, are foundations numbered first, and does the next
+  story give a fair reason it is the riskiest?
+- **Good:** "S02 depends on S01 and comes next: it calls a payment provider the team has never used."
 - **Bad:** S02 depends on S03 and S03 on S02.
 - **Eval:** two stories that depend on each other, which the alignment judge must flag.
 - **Source:**

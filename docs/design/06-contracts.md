@@ -31,9 +31,10 @@ Whether the run folder stays in the repository after merge is an open question (
 Gaps, estimated ranges, answers to planning questions, story-scoped waivers and open proof items each need a
 person's approval. Each has an ID: a gap or an estimated range has its requirement's ID (`AC-1`, `NFR-2`), a
 question its own (`Q-1`, `Q-2`, … across the plan and the design), a story-scoped waiver its rule ID, and an open
-proof item its own (`OP-1`, `OP-2`, … in the claims). For a question, the review or comment gives the answer. An approval counts only when the person gave it from their
-own account: a review or a comment in the pull request, naming the IDs it covers, with the story ID for a waiver
-or an open proof item (`S02 OP-1`). A name typed into a contract does not count.
+proof item its own (`OP-1`, `OP-2`, … in the claims). For a question, the review or comment gives the answer. An
+approval counts only when the person gave it from their own account: a review or a comment in the pull request,
+naming the IDs it covers, with the story ID for a waiver or an open proof item (`S02 OP-1`). A name typed into a
+contract does not count.
 
 Every vote and verdict has an **Approvals** part: each item it relies on, by ID, with the review or comment cited,
 or `not approved`, or `not verified` when the role cannot look the approval up. Both of the last two count as
@@ -79,8 +80,9 @@ status: draft               # draft | approved | rejected
 Sections: **Request** (the request, quoted) · **Goal** (one paragraph) · **In scope** · **Out of scope**, with
 reasons · **Acceptance criteria**, numbered `AC-1`, `AC-2`, … · **Non-functional targets**, numbered `NFR-1`,
 `NFR-2`, … (latency, throughput, memory, CPU, availability), each in one state · **Gaps** · **Assumptions** ·
-**Questions**, numbered `Q-1`, `Q-2`, … · **Risks**. What makes each part good is area `PLAN`
-([CORE-PLAN](../../v2/rules/core/plan.md)), such as CORE-PLAN-01 for criteria and CORE-PLAN-05 for questions.
+**Questions**, numbered `Q-1`, `Q-2`, …, each with its answer once given · **Risks**. What makes each part good
+is area `PLAN` ([CORE-PLAN](../../v2/rules/core/plan.md)), such as CORE-PLAN-01 for criteria and CORE-PLAN-05 for
+questions.
 
 | Target state | Holds | Requirement |
 |---|---|---|

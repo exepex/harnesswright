@@ -50,6 +50,7 @@ status: draft               # draft | approved | rejected
 - **Question:** <the question>?
 - **Why it matters:** <what it changes>
 - **Recommended:** <answer>
+- **Answer:** open <!-- once answered: the answer, quoted, with a link to the review or comment -->
 
 ## Risks
 

@@ -186,7 +186,7 @@ An area is one topic of rules. Each layer has at most one standard per area.
 | `PERF` | Performance and load tests, budgets for latency, throughput, memory and CPU |
 | `SEC` | Secure coding: OWASP Top 10, input validation, secrets, dependencies |
 | `OPS` | Observability, migrations, feature flags, rollback, runbooks |
-| `PLAN` | What makes a plan, a story and acceptance criteria good |
+| `PLAN` | What makes a plan, a design, stories and acceptance criteria good, and how they are reviewed |
 | `DP` | Decision points |
 
 ## Language-neutral words
