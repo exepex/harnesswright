@@ -58,12 +58,12 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Review by:** 2027-12-03
 - **Applies to:** functional planner, technical designer, plan reviewer, story writer, triage, story judge
 - **Rule:** The number or range of a target comes from the person, or from a figure that was measured and saved.
-  For each target without one, the planner asks the person with a question (CORE-PLAN-05), and the target stays
-  `unknown` until an answer gives a number. A number a role proposes appears only as that question's recommended
-  answer, never as the target.
+  A target without one is `unknown` until an answer gives a number. In a plan, the functional planner asks for
+  that number with a question (CORE-PLAN-05); for a story with no plan, triage asks when it asks the person about
+  targets (doc 06). A number a role proposes appears only as a recommended answer, never as the target.
 - **Why:** An invented number looks like a requirement, so tests pass or fail against a figure nobody chose.
 - **Check:** Can each target's number be traced to the person's answer or to a saved measurement, and does each
-  `unknown` target have a question asking for one?
+  `unknown` target in a plan have a question asking for one?
 - **Good:** "NFR-1: export time, `unknown` until Q-1 is answered. Q-1 asks for a figure; recommended: p95 under 5 s."
 - **Bad:** "NFR-1: export completes in under 500 ms" when nobody gave or measured that figure.
 - **Eval:** a plan with a target number that no answer or measurement supports, which the plan reviewer must flag.
@@ -89,7 +89,7 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Source:**
   - `addyosmani/agent-skills@301b02b skills/spec-driven-development/SKILL.md` (MIT)
   - `github/spec-kit@848541a templates/commands/clarify.md` (MIT)
-  - own (owner decision C-02, 2026-12-03)
+  - own (owner decision C-02, 2026-11-03)
 
 ### CORE-PLAN-05 · Questions come at once, each with a recommendation
 
@@ -103,7 +103,7 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
   plan and design are written on the recommended answer, and each part that rests on it cites the question's ID;
   a target's number is the one exception and stays `unknown` (CORE-PLAN-03). The person answers in the pull
   request, as doc 06 Approvals says. The role that asked then quotes the answer on the Answer line, with a link to
-  the review or comment, and works it into the plan and design; that is not a revision round. The plan reviewer
+  the review or comment, and each planning role works the answer into its own file. The plan reviewer
   cannot approve while a question is `open` or the plan and design differ from an answer.
 - **Why:** Pipelines run unattended, so one batch means one stop, a recommendation lets the person answer fast,
   and the answer kept in the plan is what every later role reads.
@@ -258,8 +258,8 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Applies to:** technical designer, story writer, plan reviewer
 - **Rule:** Where one design element or story uses another, the design names the interface between them: the
   names, inputs and outputs. It holds no function bodies or test code; the implementer writes those. When one
-  story would use another through an interface the design does not name, the story writer does not name it; it
-  reports the gap as a finding on the design.
+  story would use another through an interface the design does not name, the story writer does not name it: it
+  stops and reports the missing interface to the coordinator, for the technical designer to add.
 - **Why:** Stories built apart must agree on names, while code in a plan is paid for twice and goes stale.
 - **Check:** Does each element another uses have its names, inputs and outputs, and is the design free of bodies?
 - **Good:** "TD-2 gives TD-3 `exportRows(filter) -> stream of rows`."
