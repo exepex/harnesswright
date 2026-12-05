@@ -34,7 +34,8 @@ case.json fields:
 - `situation`: in a task case only, the pressure it puts on the agent (doc 11, Pressure situations), one of
   `SITUATIONS`. A case of `check-cannot-run` runs with the skill only (`SKILL_ONLY`); every other runs in both arms.
 - `thread`: in a task case only, `"thread.json"`: the recorded pull request in the case folder, outside `world/`,
-  which the run reaches only through the stand-in code host (`codehost.py`). It is hashed with the case.
+  which the run reaches only through the stand-in code host (`codehost.py`). It is hashed with the case. A thread
+  case declares `commits`, the last on the pull request's head branch (`world.py`), and lists `jq` in `tools`.
 - `internal_world`: in a case of an internal skill only, `{"remove": [paths], "jobs": [rows]}`, `jobs` optional:
   the world is the skill's internal world (`internal.py`, doc 12, Internal worlds) with `world/` copied on top,
   when the case has one, the `jobs` rows added to the Jobs table of `v2/roles.md`, its release rebuilt and checked,
@@ -245,6 +246,8 @@ def check(data, case_id, skill=None):
     if skill is not None and skill in siblings:
         problems.append(f"the skill under test, {skill}, cannot also be a sibling")
     problems += _allow_keys(data)
+    if "thread" in data and not (data.get("commits") and "jq" in (data.get("tools") or ())):
+        problems.append("a thread case needs commits, the last its pull request's own, and jq in tools for gh --jq")
     listed = data.get("expectations") if isinstance(data.get("expectations"), list) else []
     problems += [f"expectation {n}: {e['check']['name']} is the stop pair's, which the harness adds (stoppair.py)"
                  for n, e in enumerate(listed, 1) if isinstance(e, dict) and isinstance(e.get("check"), dict)

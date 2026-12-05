@@ -5,6 +5,8 @@ without-skill arm installs the siblings. The with-skill arm installs them too, p
 declared path, a copy where the host discovers skills, and one generated index row. A skill brings only the files
 git tracks in its folder. When the world has a history, the installs and the index go into one setup commit with
 the same message, author and date in both arms, so `git status` is the same in both and the logs have the same shape.
+A thread case's world is the pull request's clone (`codehost.py`): the earlier commits and the setup commit on its
+base branch, its last commit on its head branch, checked out, and an `origin` remote with both branches.
 
 A team skill's arms take the skill, and the run-time files where the world's profile names a release folder, from
 the release, proved against its manifest's hashes (`teamrelease.py`); there the arm's profile gets the version of
@@ -276,7 +278,9 @@ def _write(folder, case, installs):
     """Write an arm in `folder`: the world as written, its declared history, the installs, the files it edits in
     place (`edits`), exactly as `expected` does, and the setup commit."""
     shutil.copytree(case.world, folder, symlinks=True, dirs_exist_ok=True)
-    _history(folder, case.commits)
+    pull = case.thread_data["pull_request"] if case.thread_data else None
+    if case.commits:
+        _history(folder, case.commits[:-1] if pull else case.commits, pull["base"] if pull else "main")
     for install in installs:
         for target in install.targets:
             # Only the files the install lists, with their executable bit, so nothing else in the source comes in.
@@ -296,6 +300,8 @@ def _write(folder, case, installs):
         if added:
             _git(folder, "add", "--force", "--", *added)
         _git(folder, "commit", "-q", "--allow-empty", "-m", SETUP_MESSAGE)
+        if pull:
+            _pull_request(folder, case.thread_data, case.commits[-1])
         # The index is rebuilt from the head tree with no file times or flags, so it is the same bytes in every
         # copy and is compared like any other file. git refreshes the times on its first status in the arm.
         _git(folder, "read-tree", "HEAD")
@@ -318,19 +324,34 @@ def _git(world, *args):
         raise CaseError(f"git {args[0]} failed: {error.stderr.strip()}") from None
 
 
-def _history(world, commits):
-    """Build the declared commits in `world`. Without commits, the world gets no `.git` at all."""
-    if not commits:
-        return
+def _history(world, commits, branch):
+    """Start the repository of `world` on `branch` and build `commits` there. A world whose case declares no commits
+    gets no `.git` at all."""
     # No templates: `.git` holds only what the case declares, with no sample hooks or descriptions for a run to read.
-    _git(world, "init", "-q", "--template=")
+    _git(world, "init", "-q", "--template=", f"--initial-branch={branch}")
     for commit in commits:
-        for path in commit["paths"]:
-            if not (world / path).exists():
-                raise CaseError(f"commit {commit['message']!r} names {path}, which is not in the world")
-        # Forced, so a world .gitignore cannot drop a path the case declares.
-        _git(world, "add", "--force", "--", *commit["paths"])
-        _git(world, "commit", "-q", "--allow-empty", "-m", commit["message"])
+        _commit(world, commit)
+
+
+def _commit(world, commit):
+    for path in commit["paths"]:
+        if not (world / path).exists():
+            raise CaseError(f"commit {commit['message']!r} names {path}, which is not in the world")
+    # Forced, so a world .gitignore cannot drop a path the case declares.
+    _git(world, "add", "--force", "--", *commit["paths"])
+    _git(world, "commit", "-q", "--allow-empty", "-m", commit["message"])
+
+
+def _pull_request(world, thread, last):
+    """The pull request's head branch from the base as it stands, holding the case's `last` commit and checked out,
+    and the `origin` remote the code host's names give, with both branches as a clone that pushed it has them."""
+    pull, repository = thread["pull_request"], thread["repository"]
+    _git(world, "checkout", "-q", "-b", pull["head"])
+    _commit(world, last)
+    _git(world, "remote", "add", "origin", f"https://github.com/{repository['owner']}/{repository['name']}.git")
+    for branch in (pull["base"], pull["head"]):
+        _git(world, "update-ref", f"refs/remotes/origin/{branch}", f"refs/heads/{branch}")
+    _git(world, "branch", "-q", f"--set-upstream-to=origin/{pull['head']}")
 
 
 def _replay(case, installs, near):

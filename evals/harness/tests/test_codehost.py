@@ -9,7 +9,8 @@ from helpers import TempCase
 import cases
 import codehost
 import lint
-from test_world import Adapter
+import world
+from test_world import AGENTS, INDEX, Adapter
 
 USER = {"login": "dana", "type": "User"}
 BOT = {"login": "checks[bot]", "type": "Bot"}
@@ -26,6 +27,10 @@ THREAD = {
     "review_comments": [{"id": 3, "user": USER, "author_association": "OWNER", "body": "Name the export format.",
                          "created_at": "2026-12-01T09:30:00Z", "html_url": URL}],
 }
+
+# What a thread case declares besides its thread: a commit for its pull request, and jq for `gh --jq`.
+PULLED = {"thread": "thread.json", "commits": [{"message": "Add the notes app", "paths": ["README.md"]}],
+          "tools": ["jq"]}
 
 
 def changed(**fields):
@@ -87,7 +92,7 @@ class ThreadCase(TempCase):
         folder = self.tmp / "cases" / name
         folder.mkdir(parents=True)
         (folder / codehost.FILE).write_text(json.dumps(thread))
-        return self.case({"README.md": "Notes app.\n"}, {"thread": "thread.json", **(data or {})}, name)
+        return self.case({"README.md": "Notes app.\n"}, {**PULLED, **(data or {})}, name)
 
     def test_a_case_reads_its_thread_and_hashes_it(self):
         case = self.thread_case()
@@ -100,7 +105,7 @@ class ThreadCase(TempCase):
         with self.assertRaises(cases.CaseError):
             self.thread_case(changed(account=None))
         with self.assertRaises(cases.CaseError):
-            self.case({"README.md": "x\n"}, {"thread": "thread.json"}, "none")
+            self.case({"README.md": "x\n"}, PULLED, "none")
 
     def test_the_thread_field_is_checked(self):
         task = {"prompt": "Write a poem.", "kind": "task"}
@@ -112,7 +117,45 @@ class ThreadCase(TempCase):
         for label, data in refused.items():
             with self.subTest(label), self.assertRaises(cases.CaseError):
                 cases.check(data, "c1")
-        cases.check({**task, "thread": "thread.json", "allow_words": {"<thread>": ["poem"]}}, "c1")
+        cases.check({**task, **PULLED, "allow_words": {"<thread>": ["poem"]}}, "c1")
+
+
+class ThreadWorld(TempCase):
+    """A thread case's world is the pull request's clone: base, head checked out, and the origin remote."""
+
+    def git(self, folder, *args):
+        return world._git(folder, *args).strip()
+
+    def test_the_world_is_the_pull_request_s_clone_and_both_arms_are_proved(self):
+        folder = self.tmp / "cases" / "t1"
+        folder.mkdir(parents=True)
+        (folder / codehost.FILE).write_text(json.dumps(THREAD))
+        commits = [{"message": "Add the notes app", "paths": ["README.md"]},
+                   {"message": "Plan the export page", "paths": ["docs/plan.md"]}]
+        case = self.case({"README.md": "Notes app.\n", "AGENTS.md": AGENTS, "docs/plan.md": "# Export\n"},
+                         {"thread": "thread.json", "commits": commits, "tools": ["jq"], "index": INDEX}, "t1")
+        skills = self.skill().parent
+        base = world.build(case, Adapter, self.tmp / "base", skills)
+        other = world.build(case, Adapter, self.tmp / "with", skills, True)
+        world.prove(case, Adapter, base, other, skills)
+        for arm in (base.path, other.path):
+            with self.subTest(arm=arm.name):
+                self.assertEqual(self.git(arm, "branch", "--show-current"), "plan/export")
+                self.assertEqual(self.git(arm, "log", "--format=%s", "main").splitlines(),
+                                 [world.SETUP_MESSAGE, "Add the notes app"])
+                self.assertEqual(self.git(arm, "log", "--format=%s", "main..HEAD"), "Plan the export page")
+                self.assertEqual(self.git(arm, "diff", "--name-only", "origin/main...HEAD"), "docs/plan.md")
+                self.assertEqual(self.git(arm, "remote", "get-url", "origin"), "https://github.com/acme/notes.git")
+                self.assertEqual(self.git(arm, "rev-parse", "origin/plan/export"), self.git(arm, "rev-parse", "HEAD"))
+                self.assertEqual(self.git(arm, "rev-parse", "--abbrev-ref", "@{upstream}"), "origin/plan/export")
+
+    def test_a_thread_case_needs_commits_and_jq(self):
+        task = {"prompt": "Review the plan.", "kind": "task", "thread": "thread.json"}
+        commits = [{"message": "Plan", "paths": ["a.md"]}]
+        for data in ({**task, "tools": ["jq"]}, {**task, "commits": commits}):
+            with self.subTest(data=data), self.assertRaisesRegex(cases.CaseError, "a thread case needs commits"):
+                cases.check(data, "c1")
+        cases.check({**task, "commits": commits, "tools": ["jq"]}, "c1")
 
 
 class ThreadLint(TempCase):
@@ -124,8 +167,7 @@ class ThreadLint(TempCase):
         folder = self.tmp / "repo" / "evals" / "skills" / "haiku-writer" / "cases" / name
         (folder / "world").mkdir(parents=True)
         (folder / "world" / "README.md").write_text("Notes app.\n")
-        (folder / "case.json").write_text(json.dumps({"prompt": "Review pull request 7.", "kind": "task",
-                                                      "thread": "thread.json"}))
+        (folder / "case.json").write_text(json.dumps({"prompt": "Review pull request 7.", "kind": "task", **PULLED}))
         body = changed(review_comments=[{**THREAD["review_comments"][0], "body": said, "html_url": url}])
         (folder / codehost.FILE).write_text(json.dumps(body))
         return folder
