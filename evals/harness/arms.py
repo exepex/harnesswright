@@ -58,7 +58,7 @@ def skill_only(record, skill, case_id):
 
 
 def internal(record, skill):
-    """True for a skill the manifest records as `internal` (`rounds.plan`, from `cases.kinds`, doc 12, Skill kinds):
+    """True for a skill the manifest records as `internal` (`rounds.plan`, from `registry.kinds`, doc 12, Skill kinds):
     it runs with the skill and its previous version only, never without itself, so it has no lift and no baseline
     backstop."""
     return record.get("kinds", {}).get(skill) == "internal"

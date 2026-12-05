@@ -12,6 +12,7 @@ from test_runs import DRIFT, Round
 import arms
 import cases
 import kit
+import registry
 import rounds
 import runs
 import setups
@@ -20,26 +21,26 @@ from cases import REPO
 
 class Reader(TempCase):
     def test_the_kinds_file_gives_each_skill_team_or_internal_and_nothing_else(self):
-        self.assertEqual(cases.kinds(REPO / "evals" / "kinds.json"),
+        self.assertEqual(registry.kinds(REPO / "evals" / "kinds.json"),
                          {"claims-writer": "team", "skill-designer": "internal"})
         path = self.tmp / "kinds.json"
-        self.assertEqual(cases.kinds(path), {})  # no file: no skill has a kind, so every label is incomplete
+        self.assertEqual(registry.kinds(path), {})  # no file: no skill has a kind, so every label is incomplete
         for wrong in ({"haiku-writer": "easy"}, ["haiku-writer"], {"Haiku": "team"}):
             with self.subTest(wrong=wrong), self.assertRaisesRegex(cases.CaseError, "team or internal"):
                 path.write_text(json.dumps(wrong))
-                cases.kinds(path)
+                registry.kinds(path)
 
     def test_the_kit_lists_harnesswright_s_own_checks_by_name(self):
-        self.assertEqual(cases.own_checks(cases.OWN_CHECK_FILE), ["own_case_files", "own_release_checks"])
+        self.assertEqual(registry.own_checks(registry.OWN_CHECK_FILE), ["own_case_files", "own_release_checks"])
         self.assertIn("evals/own-checks.json", kit.parts()["checks"])
         path = self.tmp / "own-checks.json"
-        self.assertEqual(cases.own_checks(path), [])  # no file: no check counts as harnesswright's own
+        self.assertEqual(registry.own_checks(path), [])  # no file: no check counts as harnesswright's own
         path.write_text(json.dumps(["release_check", "files", "files"]))
-        self.assertEqual(cases.own_checks(path), ["files", "release_check"])
+        self.assertEqual(registry.own_checks(path), ["files", "release_check"])
         for wrong in ("files", ["Files"], [1], {"files": True}):
             with self.subTest(wrong=wrong), self.assertRaisesRegex(cases.CaseError, "list of check names"):
                 path.write_text(json.dumps(wrong))
-                cases.own_checks(path)
+                registry.own_checks(path)
 
     def test_the_kinds_and_the_label_rule_are_kit_parts_and_the_label_rule_is_one_list(self):
         parts = kit.parts()

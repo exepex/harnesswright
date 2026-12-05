@@ -9,13 +9,13 @@ from unittest import mock
 from test_faults import Fake
 from test_host import JAIL
 
-import cases
 import evidence
 import faults
 import goldens
 import grader
 import grading
 import grading_faults
+import registry
 import teamrelease
 import view
 
@@ -140,7 +140,7 @@ def team(setup, rng):
 def internal(setup, rng):
     """The pages of the first case with goldens, in order, of an internal skill whose install adds the index row to
     `AGENTS.md` on every golden. Chosen by that shape, never by the seed, as `team` is."""
-    kinds = cases.kinds()
+    kinds = registry.kinds()
     for skill, name in grading_faults.held():
         if kinds.get(skill) != "internal":
             continue

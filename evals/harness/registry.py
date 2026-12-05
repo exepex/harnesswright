@@ -1,0 +1,69 @@
+"""The kit parts that list what each skill is held to, each read by one function here: its kind (`kinds`), the
+pressure situations its cases must cover (`situations`) and the script checks that run harnesswright's own checks
+(`own_checks`). A plan cannot set any of them.
+
+Standard library only.
+"""
+
+import json
+from pathlib import Path
+
+from cases import CHECK_NAME, REPO, SITUATIONS, SKILL_KINDS, CaseError, is_name, is_text, list_of, record
+
+SITUATION_FILE = REPO / "evals" / "situations.json"  # the situations each skill's cases must cover
+KIND_FILE = REPO / "evals" / "kinds.json"  # each skill's kind (doc 12, Skill kinds)
+OWN_CHECK_FILE = REPO / "evals" / "own-checks.json"  # the checks that run harnesswright's own (doc 12, Worlds by kind)
+
+
+def situations(path=SITUATION_FILE):
+    """{skill: [situations that apply to it]} from the situation file, a kit part the judges approve: for each skill,
+    `applies`, the situations its cases must cover, and `left_out`, each other situation with the reason a judge
+    accepted. Every situation of `SITUATIONS` is in exactly one of the two, so none is left out unseen. With no file,
+    no skill is listed, so every label stays `incomplete`."""
+    if not Path(path).exists():
+        return {}
+    try:
+        data = json.loads(Path(path).read_bytes().decode("utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise CaseError(f"{Path(path).name}: {error}") from None
+    if not isinstance(data, dict):
+        raise CaseError(f"{Path(path).name}: must be an object of skills")
+    found = {}
+    for skill, entry in sorted(data.items()):
+        shaped = record(applies=list_of(lambda v: v in SITUATIONS), left_out=lambda v: isinstance(v, dict) and all(
+            is_text(reason) for reason in v.values()))(entry)
+        if not (is_name(skill) and shaped and sorted([*entry["applies"], *entry["left_out"]]) == sorted(SITUATIONS)):
+            raise CaseError(f"{Path(path).name}: {skill} must give {{applies: [situations], left_out: {{situation: "
+                            f"reason}}}}, with each of {SITUATIONS} in exactly one")
+        found[skill] = sorted(entry["applies"])
+    return found
+
+
+def kinds(path=KIND_FILE):
+    """{skill: kind} from the kind file, a kit part the judges approve: the one reader of a skill's kind (doc 12,
+    Skill kinds), each `team` or `internal`. A plan cannot set one. With no file, no skill has a kind, so every
+    label stays `incomplete`."""
+    if not Path(path).exists():
+        return {}
+    try:
+        data = json.loads(Path(path).read_bytes().decode("utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise CaseError(f"{Path(path).name}: {error}") from None
+    if not isinstance(data, dict) or not all(is_name(skill) and kind in SKILL_KINDS for skill, kind in data.items()):
+        raise CaseError(f"{Path(path).name}: must be an object of skills, each {' or '.join(SKILL_KINDS)}")
+    return dict(sorted(data.items()))
+
+
+def own_checks(path=OWN_CHECK_FILE):
+    """The names of the script checks of `evals/checks/` that run harnesswright's own checks, from a kit part: the
+    one list of them. An internal skill's task case counts only with a contract expectation one of them checks
+    (`verdicts.decide`). With no file, no check counts."""
+    if not Path(path).exists():
+        return []
+    try:
+        data = json.loads(Path(path).read_bytes().decode("utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise CaseError(f"{Path(path).name}: {error}") from None
+    if not isinstance(data, list) or not all(isinstance(name, str) and CHECK_NAME.fullmatch(name) for name in data):
+        raise CaseError(f"{Path(path).name}: must be a list of check names")
+    return sorted(set(data))

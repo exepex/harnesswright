@@ -6,6 +6,7 @@ Each file of the harness and what it does. How they fit together is in [README.m
 |---|---|
 | `manifest.py` | The one description of a folder: every path with its kind (folder, file, link), mode and hash |
 | `cases.py` | Reads `evals/skills/NAME/cases/<case>/case.json` and checks it against one schema |
+| `registry.py` | The kit parts that list what each skill is held to: its kind, its pressure situations, and harnesswright's own checks |
 | `skills.py` | Reads a skill folder and its frontmatter, and checks that a folder holds only allowed entries |
 | `world.py` | Plans and builds both arms of a case, and proves each is exactly what the case says |
 | `internal.py` | Builds an internal skill's world: the kit's allow list at its pinned commit, without the skill under test by one rule whose dropped and rewritten lines must equal the kit's approved list, its release rebuilt and checked, every Markdown link inside the world, with the case's own files on top |

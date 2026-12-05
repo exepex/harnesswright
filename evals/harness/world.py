@@ -31,7 +31,8 @@ from pathlib import Path, PurePosixPath
 import internal
 import manifest
 import teamrelease
-from cases import REPO, CaseError, is_path, kinds, sha256_bytes
+from cases import REPO, CaseError, is_path, sha256_bytes
+from registry import kinds
 from skills import folders, library, skill_files, structure
 
 # Fixed identity and dates, so the same history gives the same commits in every arm and round.

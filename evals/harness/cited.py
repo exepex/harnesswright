@@ -7,9 +7,8 @@ Standard library only.
 
 import json
 
-import cases
 import checks
-from cases import kinds
+import registry
 from textruns import words
 
 SHORTEST = 3  # words a quote or an expectation text needs before it is told apart from ordinary project words
@@ -19,7 +18,7 @@ def citations(case, places):
     """(quotes, problems): for each expectation, the quote of its contract when a world text file holds it where it
     is cited, else None; and a problem for each quote not held there, and for each check whose name or arguments
     are not in the check library. A quote starts on its line, in the words the lint reads, and may run on over the
-    lines after it. A task case of a skill with a kind (`cases.kinds`) and no contract expectation is a problem
+    lines after it. A task case of a skill with a kind (`registry.kinds`) and no contract expectation is a problem
     too: none of its runs would be scored. A skill with no kind gets no label, so its cases need none. An internal
     task case also needs a contract expectation that one of harnesswright's own checks decides
     (`verdicts.own_checked`), or the round lists it unchecked."""
@@ -47,12 +46,12 @@ def citations(case, places):
                             f"least {SHORTEST} words" + ("" if path in documents else f"; no world text file {path}"))
             continue
         found[-1] = quote
-    scored = case.data["kind"] == "task" and kinds().get(case.skill)  # only a skill with a kind gets a label
+    scored = case.data["kind"] == "task" and registry.kinds().get(case.skill)  # only a skill with a kind gets a label
     if scored and not any(isinstance(e["source"], dict) for e in case.expectations):
         problems.append("a task case needs at least one contract expectation: with none, no run of it is scored "
                         "(verdicts.task_outcome), and its skill's label stays at most inconclusive")
     import verdicts  # here, not at the top: verdicts reaches lint, which imports this module
-    own = cases.own_checks() if scored == "internal" else []
+    own = registry.own_checks() if scored == "internal" else []
     if scored == "internal" and not any(verdicts.own_checked(e, own) for e in case.expectations):
         problems.append("an internal task case needs a contract expectation that one of harnesswright's own checks "
                         "decides (evals/own-checks.json): with none, the round lists it unchecked and its skill's "

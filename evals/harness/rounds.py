@@ -45,7 +45,7 @@ which picks that version, so a round's name must sort after every round in each 
 (`versions.ordered`); planning the same round again is allowed.
 
 The manifest records each planned skill's kind (`kinds`), as `evals/kinds.json`, a kit part, declares it
-(`cases.kinds`, doc 12, Skill kinds); a plan cannot set one, and an undeclared kind is null. An internal skill runs
+(`registry.kinds`, doc 12, Skill kinds); a plan cannot set one, and an undeclared kind is null. An internal skill runs
 with the skill and its previous version only (`arms.of`), so it cannot be absent, and its cases are never the
 fault gate's: a round whose skills are all internal names a team skill's `fault_case`. The manifest records the
 list of harnesswright's own checks (`own_checks`, `evals/own-checks.json`, a kit part), which an internal label
@@ -88,6 +88,7 @@ import host  # noqa: E402
 import kit  # noqa: E402
 import manifest  # noqa: E402
 import probes  # noqa: E402
+import registry  # noqa: E402
 import skills  # noqa: E402
 import teamrelease  # noqa: E402
 from cases import REPO, CaseError, is_name  # noqa: E402
@@ -187,16 +188,16 @@ def plan(path, repo=REPO, adapters=ADAPTERS, version=host_version, at=commit, **
             siblings.update(sibling for i in ids for sibling in known[i].siblings or ())
         held = skills.folders(repo)
         found["absent"] = sorted(name for name in data["skills"] if name not in held)  # cases, no folder yet
-        kinds = cases.kinds(Path(repo) / "evals" / "kinds.json")  # a kit part: the one reader, never the plan
+        kinds = registry.kinds(Path(repo) / "evals" / "kinds.json")  # a kit part: the one reader, never the plan
         found["kinds"] = {name: kinds.get(name) for name in sorted(data["skills"])}
-        found["own_checks"] = cases.own_checks(Path(repo) / "evals" / "own-checks.json")  # a kit part
+        found["own_checks"] = registry.own_checks(Path(repo) / "evals" / "own-checks.json")  # a kit part
         for name in found["absent"]:
             if kinds.get(name) == "internal":  # an internal skill never runs without itself (arms.of)
                 raise RoundError(f"{path}: {name} is internal and has no folder yet, so it has no arm to run")
             if name in data.get("previous", {}) or any(c.kind != "task" or c.situation in cases.SKILL_ONLY
                                                        for c in known_cases[name].values()):
                 raise RoundError(f"{path}: {name} has no folder yet, so its round runs task cases without it only")
-        listed = cases.situations(Path(repo) / "evals" / "situations.json")  # a kit part, hashed with the kit
+        listed = registry.situations(Path(repo) / "evals" / "situations.json")  # a kit part, hashed with the kit
         found["situations"] = {name: {"listed": listed.get(name), "cases": {
             i: c.situation for i, c in sorted(known.items()) if c.situation}} for name, known in known_cases.items()}
         installed = set(data["skills"]) - set(found["absent"]) | siblings  # a sibling must be held
