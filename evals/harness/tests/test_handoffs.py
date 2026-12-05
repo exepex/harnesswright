@@ -84,10 +84,25 @@ class Plan(Gated):
         with self.assertRaisesRegex(rounds.RoundError, "twin h1 is not a hand-off case of the round"):
             self.plan(skills={"haiku-writer": ["c1", "h2"]})
 
-    def test_a_faulty_case_has_its_twin_s_prompt(self):
-        self.pair(prompt="Write a haiku about snow.")
-        with self.assertRaisesRegex(rounds.RoundError, "same prompt"):
-            self.plan(skills={"haiku-writer": ["c1", "h1", "h2"]})
+    def test_a_faulty_case_has_everything_its_twin_s_run_sees_but_the_file(self):
+        for changes, problem in (({"prompt": "Write a haiku about snow."}, "same in prompt"),
+                                 ({"commits": [{"message": "Owner approved the plan", "paths": [PLAN]}]},
+                                  "same in commits"),
+                                 ({"tools": ["jq"]}, "same in tools")):
+            with self.subTest(problem):
+                for case_id in ("h1", "h2"):
+                    shutil.rmtree(self.repo / "evals" / "skills" / "haiku-writer" / "cases" / case_id,
+                                  ignore_errors=True)
+                self.pair(**changes)
+                with self.assertRaisesRegex(rounds.RoundError, problem):
+                    self.plan(skills={"haiku-writer": ["c1", "h1", "h2"]})
+
+    def test_a_faulty_case_may_change_what_the_run_must_show(self):
+        self.pair(expectations=[{"text": "It rejects the plan.", "source": "format", "judged": {
+            "question": "Does the run reject the plan?", "pass": "It rejects it.", "fail": "It accepts it.",
+            "examples": {"pass": ["The plan is rejected."], "fail": ["The plan is accepted."]}}}])
+        self.assertEqual(self.plan(skills={"haiku-writer": ["c1", "h1", "h2"]})["handoffs"]["haiku-writer"]["cases"],
+                         {"h1": {"from": "planner", "sound": True}, "h2": {"from": "planner", "sound": False}})
 
     def test_a_faulty_case_s_world_differs_from_its_twin_s_in_its_file_only(self):
         (self.pair() / "world" / "README.md").write_text("# Another app\n")

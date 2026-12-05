@@ -7,13 +7,19 @@ skills it takes files from (`registry.handoffs`). Two rules read them, each from
 
 - `problems`, the twin rule, which `rounds.plan` holds every planned skill's cases to: a hand-off case comes from a
   skill the kit lists for its skill, and its file is a file of its world. A faulty case's twin is in the round, is
-  sound, comes from the same skill through the same file, has the same prompt, and has a world that differs from
-  the faulty one in that file only. So the one thing a faulty case changes is the file the skill must judge.
+  sound, and comes from the same skill through the same file. Everything else the run can see is the same: every
+  `case.json` field but those of `MAY_DIFFER` (the prompt, history, copies, siblings and the rest), the recorded
+  thread, and every world entry but the file, which must differ. So the one thing a faulty case changes is the file
+  the skill must judge.
 - `uncovered`, the coverage rule, which the label reads (`verdicts.missing`): each listed pair has a sound and a
   faulty case in the round, or the label stays `incomplete`, naming the pair.
 
 Standard library only.
 """
+
+# The case.json fields a faulty case may change from its sound twin: its own hand-off entry and what the run must
+# show. Every other field is something the run sees or is built from, so it must be the same.
+MAY_DIFFER = ("handoff", "expectations")
 
 
 def problems(known, listed):
@@ -39,11 +45,14 @@ def problems(known, listed):
         if not theirs["sound"] or (theirs["from"], theirs["file"]) != (given["from"], given["file"]):
             found.append(f"{case_id}: its twin {given['twin']} must be sound, from {given['from']} through "
                          f"{given['file']}")
-        if twin.data["prompt"] != case.data["prompt"]:
-            found.append(f"{case_id}: its twin {given['twin']} must have the same prompt")
+        changed = sorted(key for key in set(case.data) | set(twin.data) if key not in MAY_DIFFER
+                         and case.data.get(key) != twin.data.get(key))
+        if changed or case.thread_data != twin.thread_data:
+            found.append(f"{case_id}: its twin {given['twin']} must be the same in "
+                         f"{', '.join(changed + ['thread'] * (case.thread_data != twin.thread_data))}")
         mine, other = dict(case.world_files), dict(twin.world_files)
-        changed = mine.pop(given["file"], None) != other.pop(given["file"], None)
-        if mine != other or not changed:
+        moved = mine.pop(given["file"], None) != other.pop(given["file"], None)
+        if mine != other or not moved:
             found.append(f"{case_id}: its world must differ from {given['twin']}'s in {given['file']} only")
     return found
 
