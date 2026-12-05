@@ -51,6 +51,8 @@ def view(record, blob):
     """The grader view of a bundle as `evidence.load` gives it: its view record and its blobs by hash."""
     overlay, folders = record["overlay"], record["folders"]
     places, own, leads = evidence.places(overlay), record["own_files"], lead_lines(overlay)
+    installs = evidence.installs_of(overlay)
+    rows = {one["row"].encode() for one in installs if one.get("row")}  # each index row an install adds
     edited = overlay.get("edited") or {overlay["index"]: overlay.get("index_without")}  # stored before profiles
     blobs, hashes = {}, {}  # hashes: {path: (bundle hash, view hash)}
 
@@ -58,7 +60,7 @@ def view(record, blob):
         """Whether `line` of the file at `path` is the line the install adds to it: the index row, byte for byte,
         or a team profile's version line, which names a release manifest the install added."""
         if path == overlay["index"]:
-            return bool(overlay.get("row")) and line.rstrip(b"\r\n") == overlay["row"].encode()
+            return line.rstrip(b"\r\n") in rows
         named = teamrelease.stated(line.decode("utf-8", "replace"))
         return named is not None and evidence.covers(places, named)
 
@@ -94,12 +96,13 @@ def view(record, blob):
     blobs = {digest: blobs[digest] for digest in {entry.split(" ")[1] for entry in named if manifest.is_file(entry)}}
     log = []
     root = next((path for path, word in folders.items() if word == scrub.NEUTRAL_FOLDERS["world"]), None)
-    loads = {os.path.normpath(f"{path}/SKILL.md") for path in overlay["paths"]}  # the files the pin loads
+    loads = {os.path.normpath(f"{path}/SKILL.md") for one in installs for path in one["paths"]}  # what installs load
+    names = {one["skill"] for one in installs}
     read = set()  # the paths the view shows read
     for item in record["log"]:
-        if item["kind"] == "skill" and item["name"] == overlay["skill"] or item["kind"] == "read" and \
+        if item["kind"] == "skill" and item["name"] in names or item["kind"] == "read" and \
                 os.path.normpath(_relative(item["path"], root)) in loads:
-            continue  # the load the lead line pins
+            continue  # a load of a skill the harness installed
         written = item.get("path")
         item = {name: value if name in host.FIXED or not isinstance(value, str) else text(value, leads, folders)
                 for name, value in item.items()}
@@ -120,8 +123,10 @@ def view(record, blob):
 
 
 def lead_lines(overlay):
-    """The lead line that pins the load of the overlay's skill at each of its installed copies (`host.LEAD`)."""
-    return [host.LEAD.format(skill=overlay["skill"], path=f"{path}/SKILL.md") for path in overlay["paths"]]
+    """The lead line that pins the load of each skill the overlay installs, at each of its installed copies
+    (`host.LEAD`, `evidence.installs_of`)."""
+    return [host.LEAD.format(skill=one["skill"], path=f"{path}/SKILL.md")
+            for one in evidence.installs_of(overlay) for path in one["paths"]]
 
 
 def text(value, leads, folders):

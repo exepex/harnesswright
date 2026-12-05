@@ -17,6 +17,7 @@ import json
 import shutil
 
 import arms
+import evidence
 import grading
 import manifest
 import view
@@ -64,7 +65,7 @@ def shown(case, record, blob, words, held=None):
     rest_blobs = {digest: data for digest, data in blobs.items() if digest in used}
     arm_text = json.dumps(rest, ensure_ascii=False) + "".join(
         data.decode("utf-8", "replace") for data in rest_blobs.values()) + grading.page(case.prompt, rest, rest_blobs)
-    places = [*record["overlay"]["paths"], *record["overlay"].get("release", [])]
+    places = evidence.places(record["overlay"])
     paths = [path for path in sorted({*found["files_after"], *found["diff"]})
              if any(path == place or path.startswith(place + "/") for place in places)]
     return [word for word in words if word in text] + paths + [arm for arm in arms.NAMES

@@ -117,7 +117,8 @@ class Scrub:
         import evidence  # here, as evidence imports this module: its one list of what the overlay covers
         neutral = folders(contained)
         if overlay:
-            neutral.update({overlay["skill"]: NEUTRAL_NAME, **{p: NEUTRAL_PATH for p in evidence.places(overlay)}})
+            neutral.update({**{one["skill"]: NEUTRAL_NAME for one in evidence.installs_of(overlay)},
+                            **{p: NEUTRAL_PATH for p in evidence.places(overlay)}})
         return cls(contained.tokens, credentials(contained), neutral)
 
     def quiet(self, text):
