@@ -49,6 +49,7 @@ Standard library only.
 """
 
 from cases import SKILL_ONLY
+from handoffs import uncovered
 import arms
 
 THRESHOLDS = {"task_pass_rate": 0.9, "max_gap": 0.10, "trigger_accuracy": 0.9, "min_runs": 3, "min_lift": 0.0,
@@ -145,7 +146,7 @@ def judge(at, meets, reads):
             "split": {arm: split(cases) for arm, cases in sorted(reads.items())}}
 
 
-def summary(cases, scored, compared=(), absent=False, situations=None, kind=None, own_checks=()):
+def summary(cases, scored, compared=(), absent=False, situations=None, kind=None, own_checks=(), handoffs=None):
     """The measures of one skill on one host: `cases` are its cases by id, `scored` the outcomes of its scored runs
     by (case id, arm), True or False. `compared` are the comparison arms the round ran its task cases in too
     (`arms.compared`); each gives a pass rate named by its word (`Arm.called`), as `previous_pass_rate`. With
@@ -154,7 +155,9 @@ def summary(cases, scored, compared=(), absent=False, situations=None, kind=None
     counts in no pass rate or lift, and each situation is reported apart. `kind` is the skill's
     declared kind (`registry.kinds`): an internal skill ran no without-skill arm, so it has no baseline and no lift, and
     each of its task cases with no contract expectation checked by one of `own_checks` (`registry.own_checks`) is
-    named (`unchecked`). Trigger cases are the trigger label's (`triggers.label`), never the task label's."""
+    named (`unchecked`). `handoffs` is the manifest's record of its hand-offs (`handoffs.record`): each listed pair
+    with no sound or no faulty case is named (`handoffs_uncovered`). Trigger cases are the trigger label's
+    (`triggers.label`), never the task label's."""
     situated = (situations or {}).get("cases", {})
     tasks = [i for i, case in cases.items() if case.kind == "task"]
     pooled = [i for i in tasks if situated.get(i) not in SKILL_ONLY]
@@ -186,19 +189,22 @@ def summary(cases, scored, compared=(), absent=False, situations=None, kind=None
             "unchecked": [i for i in tasks if kind == "internal" and not any(
                 own_checked(e, own_checks) for e in cases[i].expectations)],
             "uncovered": sorted(set(listed or ()) - set(situated.values())),
+            "handoffs_listed": (handoffs or {}).get("listed"), "handoffs_uncovered": uncovered(handoffs),
             "situations": report}
 
 
 def missing(measures):
     """What is missing for any label: the skill's declared kind (doc 12, Skill kinds), the skill itself (a baseline
-    round of a skill with no folder yet), a task case, or a case of each situation `evals/situations.json` lists for
-    the skill (doc 11)."""
+    round of a skill with no folder yet), a task case, a case of each situation `evals/situations.json` lists for
+    the skill (doc 11), or a sound and a faulty case of each hand-off `evals/handoffs.json` lists (doc 12)."""
     listed = measures.get("situations_listed")
     return ["kind: none declared in evals/kinds.json"] * (measures.get("kind") is None) + [
         "the skill: no folder yet, a baseline round"] * bool(measures.get("absent")) + [
         "task cases: none"] * (not measures["task_cases"]) + (
         ["situations: the skill is not in evals/situations.json"] if listed is None else
-        [f"situation {name}: no case" for name in measures.get("uncovered", [])])
+        [f"situation {name}: no case" for name in measures.get("uncovered", [])]) + (
+        ["hand-offs: the skill is not in evals/handoffs.json"] if measures.get("handoffs_listed") is None else
+        [f"hand-off from {pair}: no case" for pair in measures.get("handoffs_uncovered", [])])
 
 
 def doubts(measures, unsettled, false_done, thresholds=THRESHOLDS):

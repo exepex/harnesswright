@@ -8,6 +8,7 @@
     "probes": ["evals/harness/probes.py", "evals/harness/ghprobe.py"],
     "goldens": ["evals/goldens"],
     "situations": ["evals/situations.json"],
+    "hand-offs": ["evals/handoffs.json"],
     "kinds": ["evals/kinds.json"],
     "internal world": ["evals/internal-world.json"],
     "borrowed": ["evals/borrowed.json"],

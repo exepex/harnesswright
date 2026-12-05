@@ -109,7 +109,7 @@ class Gate(Pages):
         self.assertEqual(entry["runs"], {"c1, with_skill": 3, "c1, without_skill": 3})
         self.assertEqual((entry["model"], entry["gaps"]), ("named-model", [
             "kind: none declared in evals/kinds.json", "situations: the skill is not in evals/situations.json",
-            "the reference host claude-code was not run"]))  # no trigger case: the trigger label's gap, not this one
+            "hand-offs: the skill is not in evals/handoffs.json", "the reference host claude-code was not run"]))  # no trigger case: the trigger label's gap, not this one
         self.assertEqual(entry["trigger"], {"accuracy": None, "threshold": 0.9, "cases": 0, "runs": {},
                                             "inferred_loads": 0, "met": False, "gaps": ["test trigger cases: none"],
                                             "train_misses": []})

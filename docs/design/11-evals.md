@@ -317,12 +317,13 @@ grading, is in [13 · Scoring](13-scoring.md).
 ## Judges own the measuring kit and the faults
 
 The **measuring kit** is everything that decides a label besides the agent: the checks and their answer keys, the
-lint rules, the power table and probes, the goldens, the grader prompt, the fault catalogue (`evals/faults/`) and
-the situation list (`evals/situations.json`), the skill kinds (`evals/kinds.json`), the borrowed skills each skill
-is compared with, pinned by hash (`evals/borrowed.json`), and the label rule, its
-thresholds and code ([12 · Verdicts](12-verdicts.md#labels-by-kind)). Independent judges approve it. The approval is a record of the kit's
-hash, written by a judge session to the round store, where the builder's session cannot write. The runner refuses
-to start a round when the kit's hash differs from the approved one.
+lint rules, the power table and probes, the goldens, the grader prompt, the fault catalogue (`evals/faults/`), the
+situation list (`evals/situations.json`), the hand-off list (`evals/handoffs.json`,
+[12 · Verdicts](12-verdicts.md#hand-offs)), the skill kinds (`evals/kinds.json`), the borrowed skills each skill is
+compared with, pinned by hash (`evals/borrowed.json`), and the label rule, its thresholds and code
+([12 · Verdicts](12-verdicts.md#labels-by-kind)). Independent judges approve it. The approval is a record of the
+kit's hash, written by a judge session to the round store, where the builder's session cannot write. The runner
+refuses to start a round when the kit's hash differs from the approved one.
 
 ### Harness faults
 
