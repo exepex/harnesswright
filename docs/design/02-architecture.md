@@ -9,7 +9,7 @@
 | **Skills** | What steps does a role follow for one task? | Nothing. Skills read the resolved standards. | `skills/` |
 | **Process** | Which roles run, in what order, with how many voters? | Change type, risk tier and configuration | `process/`, overridden by the repository profile |
 | **Contracts** | What do roles hand to each other? | Nothing. Formats are fixed. | `contracts/` |
-| **Capabilities** | How does a role reach outside systems? | Repository: MCP server, CLI or nothing | Repository profile |
+| **Capabilities** | How does a role reach outside systems? | Repository: MCP server, CLI, a read-only folder or nothing | Repository profile |
 
 A seventh part, **governance** (evals, versioning, metrics, the learning loop), keeps the other six honest. See
 [08 · Governance](08-governance.md).
