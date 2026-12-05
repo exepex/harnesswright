@@ -149,6 +149,17 @@ class ThreadWorld(TempCase):
                 self.assertEqual(self.git(arm, "rev-parse", "origin/plan/export"), self.git(arm, "rev-parse", "HEAD"))
                 self.assertEqual(self.git(arm, "rev-parse", "--abbrev-ref", "@{upstream}"), "origin/plan/export")
 
+    def test_the_pull_request_s_commit_may_not_touch_what_the_harness_sets_up(self):
+        folder = self.tmp / "cases" / "t2"
+        folder.mkdir(parents=True)
+        (folder / codehost.FILE).write_text(json.dumps(THREAD))
+        commits = [{"message": "Add the notes app", "paths": ["README.md"]},
+                   {"message": "Add the rules", "paths": ["AGENTS.md"]}]  # the index file, edited by the setup
+        case = self.case({"README.md": "Notes app.\n", "AGENTS.md": AGENTS},
+                         {"thread": "thread.json", "commits": commits, "tools": ["jq"], "index": INDEX}, "t2")
+        with self.assertRaisesRegex(cases.CaseError, r"names \['AGENTS.md'\], which the harness sets up"):
+            world.build(case, Adapter, self.tmp / "base2", self.skill().parent)
+
     def test_a_thread_case_needs_commits_and_jq(self):
         task = {"prompt": "Review the plan.", "kind": "task", "thread": "thread.json"}
         commits = [{"message": "Plan", "paths": ["a.md"]}]
