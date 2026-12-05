@@ -246,7 +246,7 @@ def check(data, case_id, skill=None):
     if skill is not None and skill in siblings:
         problems.append(f"the skill under test, {skill}, cannot also be a sibling")
     problems += _allow_keys(data)
-    if "thread" in data and not (data.get("commits") and "jq" in (data.get("tools") or ())):
+    if "thread" in data and not (data.get("commits") and isinstance(data.get("tools"), list) and "jq" in data["tools"]):
         problems.append("a thread case needs commits, the last its pull request's own, and jq in tools for gh --jq")
     listed = data.get("expectations") if isinstance(data.get("expectations"), list) else []
     problems += [f"expectation {n}: {e['check']['name']} is the stop pair's, which the harness adds (stoppair.py)"

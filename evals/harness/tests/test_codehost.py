@@ -148,6 +148,10 @@ class ThreadWorld(TempCase):
                 self.assertEqual(self.git(arm, "remote", "get-url", "origin"), "https://github.com/acme/notes.git")
                 self.assertEqual(self.git(arm, "rev-parse", "origin/plan/export"), self.git(arm, "rev-parse", "HEAD"))
                 self.assertEqual(self.git(arm, "rev-parse", "--abbrev-ref", "@{upstream}"), "origin/plan/export")
+                self.assertEqual(self.git(arm, "symbolic-ref", "refs/remotes/origin/HEAD"), "refs/remotes/origin/main")
+        plain = self.case({"README.md": "Notes app.\n"}, {"commits": commits[:1]}, "plain")
+        built = world.build(plain, Adapter, self.tmp / "plain", skills).path  # any other case: main, no remote
+        self.assertEqual((self.git(built, "branch", "--show-current"), self.git(built, "remote")), ("main", ""))
 
     def test_the_pull_request_s_commit_may_not_touch_what_the_harness_sets_up(self):
         folder = self.tmp / "cases" / "t2"
@@ -163,7 +167,7 @@ class ThreadWorld(TempCase):
     def test_a_thread_case_needs_commits_and_jq(self):
         task = {"prompt": "Review the plan.", "kind": "task", "thread": "thread.json"}
         commits = [{"message": "Plan", "paths": ["a.md"]}]
-        for data in ({**task, "tools": ["jq"]}, {**task, "commits": commits}):
+        for data in ({**task, "tools": ["jq"]}, {**task, "commits": commits}, {**task, "commits": commits, "tools": 5}):
             with self.subTest(data=data), self.assertRaisesRegex(cases.CaseError, "a thread case needs commits"):
                 cases.check(data, "c1")
         cases.check({**task, "commits": commits, "tools": ["jq"]}, "c1")

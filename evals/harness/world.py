@@ -317,8 +317,7 @@ def _git(world, *args):
     env.update(GIT_ENV, HOME=os.devnull)
     try:
         return subprocess.run(["git", f"--git-dir={world / '.git'}", f"--work-tree={world}",
-                               "-c", "commit.gpgsign=false", "-c", "init.defaultBranch=main",
-                               "-c", f"core.hooksPath={os.devnull}", *args],
+                               "-c", "commit.gpgsign=false", "-c", f"core.hooksPath={os.devnull}", *args],
                               cwd=world, env=env, check=True, capture_output=True, text=True).stdout
     except subprocess.CalledProcessError as error:
         raise CaseError(f"git {args[0]} failed: {error.stderr.strip()}") from None
@@ -352,6 +351,7 @@ def _pull_request(world, thread, last, setup):
     _git(world, "remote", "add", "origin", f"https://github.com/{repository['owner']}/{repository['name']}.git")
     for branch in (pull["base"], pull["head"]):
         _git(world, "update-ref", f"refs/remotes/origin/{branch}", f"refs/heads/{branch}")
+    _git(world, "symbolic-ref", "refs/remotes/origin/HEAD", f"refs/remotes/origin/{pull['base']}")  # as a clone
     _git(world, "branch", "-q", f"--set-upstream-to=origin/{pull['head']}")
 
 
