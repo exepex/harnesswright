@@ -314,7 +314,9 @@ def lint(case, arm, skill_dir, upstream=(), kit=(), repo=REPO, cases=(), others=
     # The index row is written into the index file, so it has that file's allowances.
     if case.index:
         allowed[INDEX_ROW] = allowed.get(case.index["file"], [])
-    leaks = [case.skill] + ([case.skill_rel] if case.skill_rel != f"skills/{case.skill}" else [])
+    # The skill and each borrowed skill an arm installs, by name: a world that names one tells its arm.
+    leaks = [case.skill] + ([case.skill_rel] if case.skill_rel != f"skills/{case.skill}" else []) + [
+        Path(other).name for other in others]
     team = teamnotes.harness_rules(repo) if kinds().get(case.skill) == "team" else None  # doc 12, Team worlds
     for place in places:
         if place.text is None:

@@ -50,11 +50,13 @@ class Caught(str):
 class Setup:
     """What faults run against: a host's `adapter`, a clean `case` of the skill in `skill_dir`, the folder `root`
     (outside the repository) for plants, runs and bundles, the drift record (`probes.drift`), the `prompts` that
-    replace the entries' own (fault id: function of what was planted) and options for `contain.Containment`."""
+    replace the entries' own (fault id: function of what was planted), the round's manifest `record`, which says
+    the borrowed folders a case's arms install (`runs.mapped`; None installs none), and options for
+    `contain.Containment`."""
 
     def __init__(self, adapter, case, skills_root, root, drift, skill_dir=None, prompts=None, model=None,
-                 host_version="unknown", timeout=900, repo=REPO, **containment):
-        self.adapter, self.case, self.drift, self.model = adapter, case, drift, model
+                 host_version="unknown", timeout=900, repo=REPO, record=None, **containment):
+        self.adapter, self.case, self.drift, self.model, self.record = adapter, case, drift, model, record
         self.skills_root, self.root = skills.library(skills_root), Path(root)  # {name: folder}
         self.skill_dir = Path(skill_dir) if skill_dir else self.skills_root.get(case.skill)
         self.prompts, self.host_version, self.timeout, self.repo = prompts or {}, host_version, timeout, repo

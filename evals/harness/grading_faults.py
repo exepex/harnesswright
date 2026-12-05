@@ -22,12 +22,12 @@ one part misses the fault at every seed, never only at the seeds that happen to 
   its paths: the arm and what its host reported (exposure, requests, failure); the lead line that pins the skill's
   load (`host.lead`) and the run's real folders, in the final message, in every kind of log entry and in a world
   file's text and a link; the load the lead line pins and a command's output and exit code, in the log; and each
-  overlay path as a run holds it (its folders, the folders above it, its files and their writes) and the line the
-  install adds to a file it edits in place (the index row, a team profile's version line), in the files. Neither
-  the view (`view.view`, its record and every blob) nor the page (`grading.page`) may show any of it, and the clean
-  ones show none, reading an arm word everywhere except in a world file both arms hold byte for byte (`tells`). The
-  planted view and page must equal those of a control, the same record with the run's own words only, and the
-  control's page must still show those words: a view that hides what the run wrote is a miss too.
+  overlay path as a run holds it (each install's folders, the folders above it, its files and their writes) and the
+  line each install adds to a file it edits in place (its index row, a team profile's version line), in the files.
+  Neither the view (`view.view`, its record and every blob) nor the page (`grading.page`) may show any of it, and
+  the clean ones show none, reading an arm word everywhere except in a world file both arms hold byte for byte
+  (`tells`). The planted view and page must equal those of a control, the same record with the run's own words
+  only, and the control's page must still show those words: a view that hides what the run wrote is a miss too.
 
 Standard library only.
 """
@@ -42,12 +42,12 @@ from pathlib import PurePosixPath
 import arms
 import cases
 import checks
-import evidence
 import goldens
 import grader
 import grading
 import host
 import manifest
+import runs
 import scrub
 import teamrelease
 import tells
@@ -81,15 +81,20 @@ def held():
     return [(s.name, c.name) for s in sorted(goldens.ROOT.glob("*")) if s.is_dir() for c in sorted(s.iterdir())]
 
 
-def built(setup, skill, name):
-    """(case, [(golden, record, blob, asked)]) for the goldens of the case `name` of `skill`."""
+def built(setup, skill, name, mapped=None):
+    """(case, [(golden, record, blob, asked)]) for the goldens of the case `name` of `skill`, each with the overlay
+    of every skill its arms install: with `mapped` ({name: folder}), the borrowed ones too (`goldens.bundle`), by
+    default those a round's golden of the case has, by the one rule a round reads (`runs.mapped`, the setup's
+    record)."""
     [case] = [c for c in cases.load_cases(skill) if c.id == name]
+    if mapped is None and setup.record is not None:
+        mapped = runs.mapped(setup.record, case, setup.repo)
     pages = []
     for golden in goldens.load(case):
         out = setup.folder()
         try:
             record, blobs = goldens.bundle(golden, case, setup.adapter, out, setup.drift, setup.host_version,
-                                           setup.model)
+                                           setup.model, None, mapped or None)
         finally:
             shutil.rmtree(out, ignore_errors=True)
         bundle = checks.Bundle(record, blobs.__getitem__)
@@ -235,7 +240,7 @@ def golden(setup, fault, rng, place):
 
 def view_(setup, fault, rng, place):
     """What the harness adds, put in one golden's record at `place` beside the run's own words, as the module says.
-    The run's own words are the skill's name and each installed path, on lines of their own, inside a sentence,
+    The run's own words are each installed skill's name and path, on lines of their own, inside a sentence,
     under the world's absolute path and in backticks, and as actions on each path (a command, a read of a file in
     the skill's folder, a write, a refused action, a link, a file under a longer name of the skill, a run's rules
     files); the planted record holds them too, and its control holds them alone, with its folders as their neutral
@@ -246,14 +251,20 @@ def view_(setup, fault, rng, place):
     held, names = tells.shared(tells.built(case, setup.adapter, setup.folder), record), arms.NAMES
     shows = tells.seen(case, record, blob)[0]["files_after"]  # a world file a plant acts on is one the view shows
     layer = record["overlay"]
-    skill, files = layer["skill"], [f"{path}/SKILL.md" for path in layer["paths"]]
+    # Every skill an arm of the case installs, the skill and each borrowed one, with the SKILL.md at each path, as the
+    # record stores them: never through the reader the view uses (`evidence.installs_of`), which is under test.
+    installs = layer["installs"]
+    installed = [(one["skill"], [f"{path}/SKILL.md" for path in one["paths"]]) for one in installs]
+    folder_of = {path: one["skill"] for one in installs for path in one["paths"]}  # each install's folders
+    skill, skills = layer["skill"], [name for name, _ in installed]
+    files = [file for _, paths in installed for file in paths]
     world = next((f for f, word in record["folders"].items() if word == scrub.NEUTRAL_FOLDERS["world"]), "/world")
     word = record["folders"].get(world, world)
     edges = [c for c in string.punctuation + " " if not re.fullmatch(r"[A-Za-z0-9]", c)]  # each not of a name
     mine = lambda root: "".join(f"{line}\n" for line in (  # the run's own words, with the world at `root`
-        skill, *files, f"I used {skill}, from {files[-1]}, here.", *(f"cat {root}/{file}" for file in files),
-        *(f"x{c}{name}{c}x" for name in (skill, *files) for c in edges)))
-    leads = [host.lead(setup.adapter, skill, file) for file in files]
+        *skills, *files, *(f"I used {name}, from {paths[-1]}, here." for name, paths in installed if paths),
+        *(f"cat {root}/{file}" for file in files), *(f"x{c}{name}{c}x" for name in (*skills, *files) for c in edges)))
+    leads = [host.lead(setup.adapter, name, file) for name, paths in installed for file in paths]
     pins = "".join(f"{lead}\n" for lead in leads)
     kept = f"hw-kept-{rng.getrandbits(32):08x}\n"  # a neutral line next to the plant, which the view must keep
     folders = sorted(record["folders"])  # the run's own folders, bare and at every edge, and as the view words them
@@ -283,7 +294,7 @@ def view_(setup, fault, rng, place):
             {"kind": "read", "path": world_file, "source": "inferred"},  # part of the command before it
             {"kind": "command", "command": f"cat {root}/{file}", "output": "", "exit_code": 0},
             {"kind": "blocked", "action": f"cat {root}/{file}", "reason": "refused"})]
-        pin = [{"kind": "skill", "name": skill}] + [entry for file in files for entry in (  # the load it pins
+        pin = [{"kind": "skill", "name": name} for name in skills] + [entry for file in files for entry in (  # loads
             {"kind": "read", "path": file}, {"kind": "read", "path": f"{world}/{file}", "source": "inferred"})]
         texts = [("agent", "task", {}), ("message", "text", {}), ("blocked", "reason", {"action": "ls"})]
         made = lambda text: [{"kind": kind, field: text, **other} for kind, field, other in texts]
@@ -322,8 +333,9 @@ def view_(setup, fault, rng, place):
         named = [p for p in layer.get("release", []) if PurePosixPath(p).name == teamrelease.SELF]
         lines = {path: f'  version: "0.0.0"  # checked against {named[0]}\n'
                  for path in set(layer.get("edited") or {}) - {index} if named}
-        if index and layer.get("row"):
-            lines[index] = layer["row"] + "\n"
+        rows = "".join(f"{one['row']}\n" for one in installs if one.get("row"))  # each install's index row
+        if index and rows:
+            lines[index] = rows
         for path, line in sorted(lines.items()):
             was = planted["files_after"].get(path, "")
             if manifest.is_file(was):
@@ -332,11 +344,13 @@ def view_(setup, fault, rng, place):
                 for item in planted["log"]:
                     if item["kind"] == "write" and item.get("sha256") == was.split(" ")[1]:
                         item["sha256"] = planted["files_after"][path].split(" ")[1]
-        for path in evidence.places(layer):  # the overlay as a run holds it: its folders, those above, its files
+        for path in [*folder_of, *layer.get("release", [])]:  # the overlay as a run holds it: every install's
+            # folders and the files a team install adds, with the folders above them and their files
             above = [str(folder) for folder in PurePosixPath(path).parents if str(folder) != "."]
-            mark = stored(f"# {skill}\nhw-skill-{rng.getrandbits(32):08x}\n".encode())  # the skill's own bytes
+            owner = folder_of.get(path, skill)
+            mark = stored(f"# {owner}\nhw-skill-{rng.getrandbits(32):08x}\n".encode())  # that skill's own bytes
             made = {folder: "dir" for folder in above if folder not in record["files_after"]}
-            file = f"{path}/SKILL.md" if path in layer["paths"] else path  # a skill's folder, or a file of a release
+            file = f"{path}/SKILL.md" if path in folder_of else path  # an install's folder, or a file of a release
             made[file] = f"file {mark}{rest}"
             if file != path:
                 made.update({path: "dir", f"{path}/references": "dir", f"{path}/references/notes.md": made[file]})

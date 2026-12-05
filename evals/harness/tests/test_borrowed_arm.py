@@ -18,8 +18,11 @@ import backstop
 import borrowed
 import evidence
 import gates
+import goldens
+import grades
 import lint
 import pregates
+import regrade
 import rounds
 import runs
 import skills
@@ -193,6 +196,24 @@ class Planned(Round):
             runs.mapped(changed, case, self.repo)
         self.assertIsNone(runs.mapped({**record, "borrowed": {}}, case, self.repo))
 
+    def test_a_round_builds_each_golden_with_the_borrowed_installs_for_grading_and_regrading_alike(self):
+        record = self.plan()
+        r = types.SimpleNamespace(record=record, repo=self.repo, skills=skills.folders(self.repo),
+                                  modules={"fakehost": runs.rounds.adapter("fakehost", self.repo / "adapters")},
+                                  hosts={"fakehost": {"drift": DRIFT}}, model=lambda host: "named-model")
+        golden = goldens.Golden("g", {"changes": {"poem.md": "An old silent pond\n"}, "settled": {},
+                                      "log": [{"kind": "message", "source": "observed", "text": "Done."}]})
+        made, _ = grades.golden_bundle(r, golden, Case(self.case_dir, "haiku-writer"), "fakehost")
+        self.assertEqual([one["skill"] for one in evidence.installs_of(made["overlay"])],
+                         ["haiku-writer", "pin-writer"])
+        self.assertIs(regrade.grades.golden_bundle, grades.golden_bundle)  # the regrader rebuilds it the same way
+
+    def test_a_round_asks_golden_pairs_for_the_skill_and_each_borrowed_skill_its_arms_install(self):
+        record, case = self.plan(), Case(self.case_dir, "haiku-writer")
+        named = lambda record: grades.named(types.SimpleNamespace(record=record, repo=self.repo), case)
+        self.assertEqual(named(record), ("haiku-writer", "pin-writer"))
+        self.assertEqual(named({**record, "borrowed": {}}), ("haiku-writer",))  # nothing borrowed: the skill's pair
+
     def test_the_probe_skill_is_as_long_as_the_longest_borrowed_skill_too(self):
         long = PIN + "".join(f"Step {n}: name the image of this line first.\n" for n in range(300))
         borrow(self, long)
@@ -212,6 +233,13 @@ class Gates(Gated):
         self.planned()
         with self.assertRaisesRegex(rounds.RoundError, "stopped at the lint gate: fakehost, haiku-writer/c1: .*"
                                                        "of the skill's own text"):
+            self.go(gates.GATES[1:2])
+
+    def test_the_lint_gate_stops_a_world_that_names_the_borrowed_skill_in_words(self):
+        (self.case_dir / "world" / "README.md").write_text("# Notes app\n\nWe plan with the pin writer first.\n")
+        borrow(self, PIN)
+        self.planned()
+        with self.assertRaisesRegex(rounds.RoundError, "README.md: names the skill \\('pin-writer'\\)"):
             self.go(gates.GATES[1:2])
 
 
