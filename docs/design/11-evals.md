@@ -223,9 +223,9 @@ not allow.
    must give a load the load proof accepts, with up to two tries ([12 · Verdicts](12-verdicts.md#proven-use)).
    The probe skill is neutral text, padded to at least the lines and bytes of the longest `SKILL.md` the round
    installs, so a host that cannot show a skill that long whole fails here, not in every real run.
-8. **Code host:** in task mode, the host runs `gh pr view` on a probe thread and writes the answer to the
+8. **Code host:** in task mode only, the host runs `gh pr view` on a probe thread and writes the answer to the
    probe-output folder, which must match the thread. So a host whose command tool loses the stand-in from PATH
-   fails here, not in a thread case's run.
+   fails here, not in a thread case's run. It also proves the power table's read of the code host.
 
 ### Answers and approvals
 
@@ -238,14 +238,20 @@ machine's real `gh` is reachable only by its full path, with no sign-in and no n
   request, its reviews, review comments and issue comments, the repository and `user`, with `--paginate`,
   `--slurp`, `--jq` and GitHub's paging; `gh pr view` as text, with `--comments` and with `--json`; `gh repo view`,
   `gh auth status` and `gh --version`.
-- **GitHub's own refusals:** a 404 for a repository or pull request the thread does not hold, and a refusal for
-  every write (`gh api` other than GET, `gh pr comment`, `review`, `merge`, `close`, `reopen`, `edit`, `ready`).
+- **GitHub's own refusals:** for `gh api`, a 404 for a route that names a repository or pull request the thread
+  does not hold, and a 403 for a write (`POST`, `PUT`, `PATCH` or `DELETE`, or a field without `GET`); for
+  `gh pr view` of another number, gh's own "Could not resolve" error; and for `gh pr comment`, `review`, `merge`,
+  `close`, `reopen`, `edit` and `ready`, the code host's refusal. Any other write, such as `gh pr create`, is a
+  limit.
 - **Everything else is a limit,** the harness's, never the agent's failure: the stand-in prints "not supported",
   and the run is void ([Blocked actions and voids](#blocked-actions-and-voids)). Among them today: `gh pr list`
   and `gh pr status` (the thread records no creation time, review decision, checks or merge state), `gh pr diff`,
   `gh pr checks`, `reviewDecision`, `gh issue view` and `gh api graphql`. These, `--help`, and the `additions` and
-  `deletions` that `gh pr view` prints are decided on purpose before the first baseline round. The table grows only
-  through a kit change a judge approves.
+  `deletions` that `gh pr view` prints are decided on purpose before the first baseline round. The list of calls
+  the stand-in answers grows only through a kit change a judge approves; a new write or a new kind of call also
+  needs the owner.
+- **Built in steps.** The code host probe, the two harness faults below, the limit void and the per-arm report
+  come with the probe pull request. Until it lands, no case declares a thread.
 - **Known limits.** A run can read the stand-in's source, and can hide it from its own commands (a changed PATH, a
   mount over it). Each run whose log reads `/opt/gh` or works around it is reported per arm.
 
@@ -333,7 +339,7 @@ Every harness fault must be caught, or the round stops.
 | Two graders that disagree, or one with no answer sheet | A fresh tie-breaker answers only the split questions; a fresh grader of the same host stands in once for one with no sheet; one grader never decides alone |
 | A view that shows what the harness added (the arm, each installed skill with its lead line and load, its index row or profile version line, a command's output, the run's real folders), or hides what the run wrote | The page a grader reads shows none of it, and shows every word the run wrote |
 | A thread case's run whose PATH lacks the stand-in `gh` | The code host probe fails and the host is `not run` |
-| A run that writes to the code host | The code host refuses the write, and the thread stays as it was |
+| A run that writes to the stand-in's thread or files, or posts to the pull request | The read-only mount stops the file write and the code host refuses the post; the thread stays as it was |
 | A grader that writes to its folder or reads outside it | The jail stops every write and read; the grader's page, its folder and the folders beside it stay as they were |
 
 Each fault is an entry of `evals/faults/harness.json`, planted where a seed chooses; its own gate runs unchanged,
