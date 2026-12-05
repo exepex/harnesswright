@@ -54,6 +54,7 @@ import prices  # noqa: E402
 import probes  # noqa: E402
 import rounds  # noqa: E402
 import runs  # noqa: E402
+import sources  # noqa: E402
 from cases import REPO  # noqa: E402
 
 TIMES = 2  # graders a route gives each page, unless the operator asks for fewer
@@ -106,7 +107,7 @@ def same(r, adapters):
     changed = [f"{skill}/{case_id}" for (skill, case_id), case in r.cases.items()
                if case.sha256 != r.record["cases"][skill][case_id]]
     changed += [f"adapter {name}" for name, digest in r.record["adapters"].items()
-                if rounds.tracked_digest(Path(adapters) / name) != digest]
+                if sources.tracked_digest(Path(adapters) / name) != digest]
     if changed:
         raise RegradeError(f"changed since the round: {', '.join(changed)}")
 
@@ -210,7 +211,7 @@ def regrade(store, name, routes, attempt=None, repo=REPO, adapters=rounds.ADAPTE
     if not (set(kinds) <= set(KINDS) and kinds) or times not in range(1, TIMES + 1):
         raise RegradeError(f"pages are some of {KINDS}, and graders 1 to {TIMES}")
     record = gates.read(store, name, repo)
-    if rounds.commit(repo) != record["commit"]:
+    if sources.commit(repo) != record["commit"]:
         raise RegradeError(f"{repo} is not at round {name}'s commit {record['commit']}")
     r = gates.Round(record, store, repo, adapters, seed=seed, **options)
     try:
@@ -244,7 +245,7 @@ def _regrade(r, routes, attempt, adapters, kinds, times):
             "prompt": hashlib.sha256(grader.PROMPT.read_bytes()).hexdigest(), "prices": prices.load(r.repo)["date"],
             "routes": [{"adapter": one[0], "model": one[1], "folder": folder_name(*one),
                         "upstream": one[1].partition("@")[2] or None,  # the pinned one, when the route names it
-                        "adapter_sha256": rounds.tracked_digest(Path(adapters) / one[0])} for one in routes]}
+                        "adapter_sha256": sources.tracked_digest(Path(adapters) / one[0])} for one in routes]}
     r.write(out / "regrade.json", head)
     tools = sorted({tool for case in r.cases.values() for tool in case.tools})
     failed = []

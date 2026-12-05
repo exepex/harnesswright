@@ -40,7 +40,7 @@ class Regrade(Pages):
     def run_it(self, routes=(ROUTE,), proved=PROVED, calls=None, commit=None, **options):
         record = json.loads((self.store / "r1" / "manifest.json").read_text())
         with mock.patch.object(regrade, "prove", lambda *args: proved), \
-                mock.patch.object(regrade.rounds, "commit", lambda repo: commit or record["commit"]):
+                mock.patch.object(regrade.sources, "commit", lambda repo: commit or record["commit"]):
             return regrade.regrade(self.store, "r1", list(routes), repo=self.repo, adapters=self.repo / "adapters",
                                    seed=3, grade=answering(pond, calls), **options)
 

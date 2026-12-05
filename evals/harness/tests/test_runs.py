@@ -18,6 +18,7 @@ import contain
 import evidence
 import rounds
 import runs
+import sources
 import world
 from cases import Case
 
@@ -155,12 +156,12 @@ class Runs(Round):
                                                 "release.\nmetadata:\n  rulebook-version: \"0.1.0\"\n---\n")
         (self.repo / "release" / "manifest.json").write_text('{"skills": {"haiku-writer": {}}}\n')
         record = self.plan()
-        self.assertEqual(record["skills"]["haiku-writer"]["sha256"], rounds.tracked_digest(release))
+        self.assertEqual(record["skills"]["haiku-writer"]["sha256"], sources.tracked_digest(release))
         with mock.patch.object(world, "build", wraps=world.build) as build:
             self.assertEqual(self.run_one(record)["status"], "made")
         self.assertEqual({str(c.args[5]) for c in build.call_args_list if len(c.args) > 5}, {str(release)})
         with self.assertRaisesRegex(rounds.RoundError, "no skill named 'limerick-writer'"):
-            rounds.skill(self.repo, "limerick-writer")
+            sources.skill(self.repo, "limerick-writer")
 
     def test_each_arm_and_number_is_its_own_run(self):
         record = self.plan()
@@ -309,7 +310,7 @@ class Runs(Round):
         (self.repo / "skills" / "haiku-writer" / "SKILL.md").write_text(
             "---\nname: haiku-writer\ndescription: Writes a better haiku. Use when asked for a haiku.\n---\n")
         record = self.plan(previous={"haiku-writer": old})
-        with rounds.previous(self.repo, "haiku-writer", old) as (_, kept):
+        with sources.previous(self.repo, "haiku-writer", old) as (_, kept):
             self.assertEqual(record["previous"], {"haiku-writer": kept})
         self.assertEqual(kept["path"], "skills/haiku-writer")
         self.assertNotEqual(kept["sha256"], record["skills"]["haiku-writer"]["sha256"])
@@ -340,7 +341,7 @@ class Runs(Round):
         with self.assertRaisesRegex(rounds.RoundError, "failed"):
             self.plan(previous={"haiku-writer": "f" * 40})
         with self.assertRaisesRegex(rounds.RoundError, "holds no skill named 'limerick-writer'"):
-            with rounds.previous(self.repo, "limerick-writer", same):
+            with sources.previous(self.repo, "limerick-writer", same):
                 pass
 
     def test_a_previous_version_a_run_could_not_install_is_refused_when_planned(self):
@@ -362,7 +363,7 @@ class Runs(Round):
         hook.parent.mkdir(exist_ok=True)
         hook.write_text(f"#!/bin/sh\ntouch {self.tmp / 'hook-ran'}\n")
         hook.chmod(0o755)
-        with rounds.previous(self.repo, "haiku-writer", old):
+        with sources.previous(self.repo, "haiku-writer", old):
             pass
         self.assertFalse((self.tmp / "hook-ran").exists())
 

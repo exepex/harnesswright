@@ -38,6 +38,7 @@ Each file of the harness and what it does. How they fit together is in [README.m
 | `grader.py` | One sealed grader run, the panel of graders of a page, and the blind order of a round's pages |
 | `goldens.py` | Hand-made runs of a case with settled answers, built as runs, and the golden gate |
 | `rounds.py` | A round's plan file and its manifest: the hash of every input and each host's version, written once to the store |
+| `sources.py` | What a round reads from the repository: its commit, the hash of a folder's tracked files, a skill's hash and upstream, and a previous version of a skill |
 | `gates.py` | `round run`: a planned round through its gates in order, the first that fails stopping it, each outcome in the attempt record |
 | `pregates.py` | The gates of a round before any run: the kit check, the lint, the probes and the faults, which `gates.py` runs first |
 | `extras.py` | The extra runs gate: 3 more runs of each split case a too-close measure or floor reads, capped by the plan's `extra_runs` |

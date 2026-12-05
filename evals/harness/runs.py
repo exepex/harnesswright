@@ -52,6 +52,7 @@ import kit
 import manifest
 import rounds
 import skills
+import sources
 import world
 from cases import ARMS, PREVIOUS, REPO, SKILL_ONLY
 
@@ -168,7 +169,7 @@ def run(record, store, case, arm, host_name, number, adapter, drift, version, ti
     record (`probes.drift`); `containment` passes on to `contain.Containment`. Return {"key", "status", and
     "bundle" or "reason"}: `kept` or `made` with its bundle, `void` with why, `empty` for a slot voided twice,
     which gets no more remakes, or `not loaded` for a pinned slot with no proven load in either try."""
-    if rounds.commit(repo) != record["commit"]:  # the inputs the run builds are the ones the manifest hashed
+    if sources.commit(repo) != record["commit"]:  # the inputs the run builds are the ones the manifest hashed
         raise RunError(f"{repo} is not at round {record['round']}'s commit {record['commit']}")
     line = lead(record, case, arm, adapter)
     run_key = key(record, case.skill, case.id, arm, host_name, number, drift, timeout, lead=line)
@@ -194,7 +195,7 @@ def run(record, store, case, arm, host_name, number, adapter, drift, version, ti
         if arm == PREVIOUS:  # the previous version, read and hashed again through the one reader of it
             kept = record["previous"][case.skill]
             try:
-                skill_dir, _ = stack.enter_context(rounds.previous(repo, case.skill, kept["commit"], kept["sha256"]))
+                skill_dir, _ = stack.enter_context(sources.previous(repo, case.skill, kept["commit"], kept["sha256"]))
             except rounds.RoundError as error:
                 raise RunError(str(error)) from None
         scratch = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="r-")))
