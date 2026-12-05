@@ -130,9 +130,8 @@ def faults_gate(r):
         # Plants and runs under a short temporary folder, as every jail's socket path must stay short; each fault's
         # bundles are copied to the store for the judges.
         with tempfile.TemporaryDirectory(prefix="hw-f-") as scratch:
-            setup = faults.Setup(r.modules[host], case, r.skills, scratch, passed["drift"],
-                                 model=r.model(host), host_version=r.version(host)["version"], timeout=r.timeout,
-                                 repo=r.repo, record=r.record, **r.containment)
+            setup = faults.Setup.of(r, r.modules[host], case, scratch, passed["drift"], r.model(host),
+                                    r.version(host)["version"])
             found[host] = []
             for entry in entries:
                 result = faults.run(entry, setup, f"{r.seed}:{host}:{entry['id']}")
