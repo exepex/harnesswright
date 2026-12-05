@@ -1,4 +1,4 @@
-"""The cross-model comparison report (doc 11, Cross-model grading): what one finished regrade pass found, per grader
+"""The cross-model comparison report (doc 13, Cross-model grading): what one finished regrade pass found, per grader
 route and per pair of routes. A measurement, not a gate: it gives no label and changes nothing of the round.
 
 One rule: a route's answer to a question on a page is the one answer every grader of that route gave it. When its

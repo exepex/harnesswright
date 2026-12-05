@@ -1,4 +1,4 @@
-"""Goldens (doc 11, Graders): hand-made runs of a case with settled answers, and the golden gate.
+"""Goldens (doc 13, Graders): hand-made runs of a case with settled answers, and the golden gate.
 
 One rule: a golden becomes a bundle the way every run does, and an expectation's grading is trusted in a round only
 when every golden got its settled answer, with at least one settled `yes` and one settled `no` among the goldens

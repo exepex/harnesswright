@@ -23,7 +23,7 @@ bundle records the harness added, never by a pattern over what the run wrote:
 Everything else is the run's, and the view shows it whole: every file it wrote, under any name, every line of it;
 every action and every command as it ran it; its final message. So a page names the skill wherever the run did. In
 a case with a without-skill arm that may tell the arm; the paired goldens (`goldens.unpaired`) test that it moves
-no settled answer (doc 11, Graders).
+no settled answer (doc 13, Graders).
 
 The diff is the diff of the view's own entries, so a change that only touched the overlay is no change. A file's
 entry is the hash of its view bytes, which the view holds as a blob. Before the run the bundle keeps no blob, so a

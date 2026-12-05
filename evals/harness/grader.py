@@ -1,4 +1,4 @@
-"""Grader runs (doc 11, Graders): one sealed grader run of one page, and the blind order of the pages of a round.
+"""Grader runs (doc 13, Graders): one sealed grader run of one page, and the blind order of the pages of a round.
 
 One rule: a grader is a trigger run of a folder that holds only the page and the questions. The runner starts it
 through `host.run`, the one place a host runs, in the same jail, audit and gate as every run. A trigger run can

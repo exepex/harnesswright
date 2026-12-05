@@ -1,4 +1,4 @@
-"""Grading (doc 11, Graders): which expectations of a run go to the graders, the page a grader reads, and the check
+"""Grading (doc 13, Graders): which expectations of a run go to the graders, the page a grader reads, and the check
 of a grading file.
 
 One rule: a grader answers only what no check decided, from the grader view only, and every answer is checked
