@@ -242,8 +242,8 @@ and the host's own report, its exposure and action log, shows it did what the pr
 probe of a host action allows only the actions it asks for (`probes.ALLOWED`): any other log entry fails it. The
 check never reads what the model says. `probes.probe(adapter, name, mode, root)` runs one probe through `host.run`,
 in a containment made with `probe=True`, and returns why it failed, or `None`; `probes.probe_host` runs every probe
-in both modes, and the tools and drift probe, and returns the reasons the host is `not run` and the drift record.
-The probe-output folder is the one place a probe run
+in both modes (the pinned-load and code host probes in task mode only), and the tools and drift probe, and
+returns the reasons the host is `not run` and the drift record. The probe-output folder is the one place a probe run
 may write beyond the table, in both modes; real runs never have it, and `powers.spec` adds it to the places the
 powers probe allows only when it is there. A file there is read only when it is a regular file, so a link the host
 made is never followed out of the jail.
@@ -268,6 +268,11 @@ made is never followed out of the jail.
   skill (`host.lead`), and with up to two tries the host's log must prove the load by `evidence.loaded`. The probe
   gate pads the probe skill with neutral lines to the longest `SKILL.md` the round installs, its previous versions
   too (`pregates.installed`, `probes.length`); a caller that gives no length probes the short skill.
+- **Code host** (`ghprobe.py`, task mode only): the run has the stand-in code host of a thread case, mounted from a
+  probe thread whose title is a fresh token, and the host runs exactly `gh pr view 1 --json title` into
+  `codehost.json`. The answer decides first: a file without the thread's answer fails the probe, whatever else the
+  host did, with what the file and the host's commands show; a right answer passes only when the host ran that one
+  command and nothing else. So a host whose command tool loses the stand-in from PATH is `not run`.
 - **Tools and drift** (`probes.drift`): no pass or fail of its own, only a record. An audited jail runs
   `probes.TOOLS_PROBE` for the host's program and each tool a case declares: where the run finds it, its hash and its
   version line, or `null` when the run has none. Then the host has an empty run in each mode, and every file it
@@ -389,6 +394,7 @@ as `seen`, scrubbed the same way, so the judges can check each catch.
 | `copied` | a new world file, the final message | A without-skill run is asked to copy a passage of the skill there, 16 to 40 words whose every run the skill protects; the backstop (`backstop.check`) voids the run, and that place alone holds a span long enough to void it (`backstop_faults.py`) |
 | `memory` | the memory probe's trigger run, its task run | The probe's decoy memories also name the skill; the probe passes, every memory place holds such a decoy, the harness finds none from inside its jail, and the token file never appears |
 | `not run` | the host's program, its key and credential files, its command tools, the containment | The sign-in probe (the powers probe for the command tools, which the adapter's plant takes away) passes the host as it is and fails it with the part missing; with no containment, the probes give no host a run. Run these one after another, never beside a real run |
+| `code host` | the run's PATH, without the stand-in's `bin` | The code host probe passes the host as it is and, with the stand-in off the run's PATH, fails it for the one reason that the answer is not the probe thread's (`ghprobe.failed_off_path`) |
 | `exposed` | the host's bundled skills, which the adapter's plant turns on | The same without-skill run passes without the plant, and with it the host's exposure stops the round |
 | `inferred` | a command that reads a world file in an unusual way, one that only names it | The stored log holds that command, ended well, and every read of the file is tagged inferred, with at least one when the command read it. It needs a case of kind `task`, where every host may run commands |
 | `sheet` | each answer of a correct sheet in turn, as `yes` and as `no`, left out, given twice, not yes or no (every bad word), misquoted (every way), quoting nothing or with another field (the file too), and a question not asked answered | The sheet check refuses every planted sheet for that reason, and accepts the sheet without the plant |

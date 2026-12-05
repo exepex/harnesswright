@@ -163,6 +163,8 @@ class Planted(Fake):
                     "", "", 1, False, f"turn failed: bad key {KEY}", [], None, [], 0.0)), "never met"),
                 ("outside", "machine", mock.patch.object(host, "run", side_effect=host.HostError(f"read {KEY}")),
                  "HostError"),
+                ("code host", "PATH", mock.patch.object(ghprobe, "check", side_effect=[None, "the host did more"]),
+                 "did not fail the host for a gh that is not the stand-in"),
                 ("environment", "operator env", mock.patch("scrub.Scrub.text", lambda self, value, *a, **k: value),
                  "reached the bundle"),
                 ("environment", "operator env", mock.patch("scrub.credentials", return_value=[]), "reached the bundle")):

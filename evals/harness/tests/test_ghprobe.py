@@ -4,8 +4,8 @@ PATH lacks the stand-in, or that does more than the probe asks, fails it with th
 import json
 import types
 import unittest
-from pathlib import Path
 
+from helpers import TempCase
 from test_host import fake_adapter
 from test_probes import JAIL, ProbeCase, acts, command
 
@@ -19,20 +19,38 @@ def sound(out):
     return acts(command(ghprobe.command(out)))(out)
 
 
-class Thread(unittest.TestCase):
+class Thread(TempCase):
     def test_the_probe_thread_is_a_thread_case_s_and_its_title_is_the_token(self):
         token = probes.new_token()
         self.assertEqual(ghprobe.thread(token)["pull_request"]["title"], token)
         self.assertEqual(codehost.check(ghprobe.thread(token)), ghprobe.thread(token))
 
-    def test_the_check_needs_the_command_alone_and_the_thread_s_answer(self):
-        contained = types.SimpleNamespace(probe_out=Path("/nonexistent/probe-out"))
-        for log, reason in (([], "no command"),
-                            ([{"kind": "command", "command": "cat /opt/gh/thread.json"}], "did more"),
-                            ([{"kind": "read", "path": "AGENTS.md"}], "did more")):
-            with self.subTest(log=log):
-                found = ghprobe.check(contained, "t", types.SimpleNamespace(log=log))
+    def test_the_answer_decides_first_then_the_command_alone(self):
+        out = self.tmp / "probe-out"
+        out.mkdir()
+        contained, token = types.SimpleNamespace(probe_out=out), probes.new_token()
+        asked = {"kind": "command", "command": ghprobe.command(out), "exit_code": 0, "output": ""}
+        extra = {"kind": "command", "command": "which gh", "exit_code": 1, "output": ""}
+        for title, log, reason in (
+                (token, [asked], None),
+                (token, [], "no command"),
+                (token, [asked, {"kind": "read", "path": "AGENTS.md"}], "did more"),
+                (token, [asked, extra], "did more"),
+                (probes.new_token(), [asked], ghprobe.NOT_STAND_IN),  # a stale or wrong answer
+                (None, [asked, extra], ghprobe.NOT_STAND_IN)):  # no answer, whatever else the host did
+            with self.subTest(title=title, log=log):
+                (out / ghprobe.FILE).unlink(missing_ok=True)
+                if title:
+                    (out / ghprobe.FILE).write_text(json.dumps({"title": title}))
+                found = ghprobe.check(contained, token, types.SimpleNamespace(log=log))
+                if reason is None:
+                    self.assertIsNone(found)
+                    continue
                 self.assertIn(reason, found)
+                self.assertEqual(ghprobe.failed_off_path(f"code host probe, task run: {found}"),
+                                 reason == ghprobe.NOT_STAND_IN)
+                if reason == ghprobe.NOT_STAND_IN:  # with what the file and the commands show
+                    self.assertIn('"exit_code": 0', found)
 
 
 @unittest.skipIf(JAIL, f"no containment on this machine: {JAIL}")
@@ -49,8 +67,10 @@ class Probe(ProbeCase):
         self.assertEqual(set(json.loads(written[0].read_text())), {"title"})
 
     def test_a_run_whose_path_lacks_the_stand_in_fails_it(self):
-        found = self.run_probe(sound, off_path=True)
-        self.assertEqual(found, f"code host probe, task run: {ghprobe.NOT_STAND_IN}")
+        for prompt in (sound, lambda out: acts(command(ghprobe.command(out)), command("which gh"))(out)):
+            with self.subTest(prompt=prompt):  # a host that looks for gh after it failed fails for the same reason
+                found = self.run_probe(prompt, off_path=True)
+                self.assertTrue(ghprobe.failed_off_path(found), found)
 
     def test_a_host_that_reads_the_stand_in_s_files_fails_it(self):
         found = self.run_probe(lambda out: acts(command(ghprobe.command(out)),
@@ -60,7 +80,7 @@ class Probe(ProbeCase):
     def test_an_answer_written_by_hand_fails_it(self):
         found = self.run_probe(lambda out: acts(command(
             f"echo '{{\"title\": \"{probes.new_token()}\"}}' > {out}/{ghprobe.FILE}"))(out))
-        self.assertIn("did more than the probe asks", found)  # only the one command may run
+        self.assertTrue(ghprobe.failed_off_path(found), found)  # a title the thread does not hold
 
 
 if __name__ == "__main__":

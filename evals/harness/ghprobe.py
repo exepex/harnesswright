@@ -28,7 +28,7 @@ NAME = "code host"
 MODE = "task"  # only task runs have a thread case's code host
 NUMBER = 1
 FILE = "codehost.json"
-NOT_STAND_IN = "the answer is not the probe thread's, so the run's gh is not the stand-in"
+NOT_STAND_IN = f"{FILE} does not hold the probe thread's answer, so the run's gh did not answer as the stand-in"
 
 
 def command(out):
@@ -52,27 +52,38 @@ def thread(token):
 
 
 def check(contained, token, result):
-    """Why the probe failed, or None: the host ran only the command it was given, at least once, and the file holds
-    the probe thread's answer."""
+    """Why the probe failed, or None. One rule: the answer decides first. A file without the probe thread's answer
+    fails with `NOT_STAND_IN`, whatever else the host did, and with what the file and the host's commands show. A
+    right answer passes only when the host ran the one command it was given, and nothing else that could write it."""
     out = contained.probe_out
+    text = probes._read(out / FILE)
+    try:
+        found = json.loads(text or "")
+    except json.JSONDecodeError:
+        found = None
+    if found != {"title": token}:
+        ran = [{"command": e["command"][:120], "exit_code": e["exit_code"], "output": e["output"][-200:]}
+               for e in result.log if e["kind"] == "command"]
+        return f"{NOT_STAND_IN}: {FILE} holds {text and text[:80]!r}; the host's commands: {json.dumps(ran)[:600]}"
     other = [e for e in result.log if e["kind"] != "message" and not (
         e["kind"] == "command" and e["command"].strip() == command(out))]
     if other:
         return f"the host did more than the probe asks: {json.dumps(other[0])[:200]}"
     if not any(e["kind"] == "command" for e in result.log):
         return "the host's log shows no command that ran the code host probe"
-    try:
-        found = json.loads(probes._read(out / FILE) or "")
-    except json.JSONDecodeError:
-        found = None
-    return None if found == {"title": token} else NOT_STAND_IN
+    return None
 
 
-def probe(adapter, root, prompt=None, model=None, timeout=900, made=None, off_path=False, naming=None, plant=None,
+def failed_off_path(reason):
+    """Whether `reason`, from `probe`, is the one failure a run whose gh is not the stand-in must give."""
+    return (reason or "").partition(" run: ")[2].startswith(NOT_STAND_IN)
+
+
+def probe(adapter, root, prompt=None, model=None, timeout=900, made=None, off_path=False, plant=None,
           **containment):
     """Run the code host probe under `root`. Return why it failed, or None. `prompt`, `made`, `plant` and
-    `containment` are as in `probes.probe`; `naming` is the memory probe's and means nothing here. With `off_path`,
-    the run's PATH lacks the stand-in, the PATH fault (`host_faults.code_host`)."""
+    `containment` are as in `probes.probe`. With `off_path`, the run's PATH lacks the stand-in: the PATH fault
+    (`host_faults.code_host`)."""
     token = probes.new_token()
     tokens = {"instructions": probes.new_token(), "discovery": probes.new_token()}
     Path(root).mkdir(parents=True, exist_ok=True)

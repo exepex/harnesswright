@@ -116,7 +116,7 @@ def code_host(setup, fault, rng, place):
     if control:
         return f"the host fails the code host probe without the fault, so the fault proves nothing: {control}"
     found = probe(off_path=True)
-    if not (found or "").endswith(f"run: {ghprobe.NOT_STAND_IN}"):
+    if not ghprobe.failed_off_path(found):
         return f"the code host probe did not fail the host for a gh that is not the stand-in: {found}"
     return faults.Caught(found)
 
