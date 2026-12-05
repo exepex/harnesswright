@@ -19,6 +19,7 @@ import arms
 import cases
 import faults
 import gates
+import registry
 import rounds
 import runs
 import verdicts
@@ -112,14 +113,14 @@ class Fields(unittest.TestCase):
 
     def test_the_list_gives_every_situation_once_each_left_out_with_a_reason(self):
         path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "situations.json"
-        self.assertEqual(cases.situations(path), {})  # no file: no skill is listed
+        self.assertEqual(registry.situations(path), {})  # no file: no skill is listed
         path.write_text(json.dumps(listed(EVERY[1:], **{EVERY[0]: "No such input."})))
-        self.assertEqual(cases.situations(path), {"haiku-writer": sorted(EVERY[1:])})
+        self.assertEqual(registry.situations(path), {"haiku-writer": sorted(EVERY[1:])})
         for wrong in (listed(EVERY[1:]), listed(EVERY, **{EVERY[0]: "Twice."}), listed(EVERY[1:], **{EVERY[0]: ""}),
                       listed(EVERY + ["no-python"]), {"Haiku": listed()["haiku-writer"]}):
             with self.subTest(wrong), self.assertRaisesRegex(cases.CaseError, "exactly one"):
                 path.write_text(json.dumps(wrong))
-                cases.situations(path)
+                registry.situations(path)
 
 
 def situated(scored, situation_of, listed_=None, plain="t"):

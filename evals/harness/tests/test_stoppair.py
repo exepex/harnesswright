@@ -9,6 +9,7 @@ from helpers import TempCase
 
 import cases
 import checks
+import registry
 import stoppair
 from cases import CaseError
 
@@ -74,7 +75,7 @@ class StopPair(TempCase):
                 self.assertEqual(checks.decide(name, bundle, {"skill": "claims-writer"})["outcome"], "pass")
 
     def test_every_skill_with_a_kind_declares_its_checks(self):
-        self.assertEqual(sorted(stoppair.skill_checks()), sorted(cases.kinds()))
+        self.assertEqual(sorted(stoppair.skill_checks()), sorted(registry.kinds()))
 
 
 if __name__ == "__main__":

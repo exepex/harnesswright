@@ -50,7 +50,8 @@ import manifest
 import stated
 import world
 from cited import SHORTEST, citations, expectation_texts, stated_quotes
-from cases import PROMPT_KEY, REPO, Case, CaseError, commit_key, is_plain, kinds, sha256_bytes
+from cases import PROMPT_KEY, REPO, Case, CaseError, commit_key, is_plain, sha256_bytes
+from registry import kinds
 from skills import folders, library, skill_files, tracked, tracked_file
 from textruns import RUN, all_runs, plain, runs, words
 

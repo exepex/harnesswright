@@ -28,7 +28,7 @@ its result is in doubt, by the thresholds of 10 · Skills (`THRESHOLDS`).
 - The label reads the skill's kind (doc 12, Labels by kind). A team skill is scored by its lift over a plain agent
   on top of the floors; an internal skill ran no without-skill arm, so it has no lift and is scored by the floors.
   An internal skill's task case counts only with a contract expectation that one of harnesswright's own checks
-  decides (`cases.own_checks`, doc 12, Worlds by kind); until each has one, the label is at most `inconclusive`.
+  decides (`registry.own_checks`, doc 12, Worlds by kind); until each has one, the label is at most `inconclusive`.
   On each run, every one of those checks must decide, pass or fail; a run where one did not is a named doubt
   (`own_doubt`), as a grader's answer never stands in for an own check.
 - Each skill on each host gets one label (`decide`):
@@ -82,7 +82,7 @@ def task_outcome(case, verdicts, answers):
 
 def own_checked(expectation, own_checks):
     """Whether `expectation` is a contract expectation that one of harnesswright's own checks decides
-    (`cases.own_checks`): the one test both an internal case's configuration and each of its runs are held to."""
+    (`registry.own_checks`): the one test both an internal case's configuration and each of its runs are held to."""
     return isinstance(expectation["source"], dict) and expectation.get("check", {}).get("name") in own_checks
 
 
@@ -152,8 +152,8 @@ def summary(cases, scored, compared=(), absent=False, situations=None, kind=None
     `absent`, the skill has no folder yet and the round ran its task cases in no arm with it. `situations` is the
     manifest's record of the skill's situations (`rounds.plan`): a case a plain agent cannot fail (`SKILL_ONLY`)
     counts in no pass rate or lift, and each situation is reported apart. `kind` is the skill's
-    declared kind (`cases.kinds`): an internal skill ran no without-skill arm, so it has no baseline and no lift, and
-    each of its task cases with no contract expectation checked by one of `own_checks` (`cases.own_checks`) is
+    declared kind (`registry.kinds`): an internal skill ran no without-skill arm, so it has no baseline and no lift, and
+    each of its task cases with no contract expectation checked by one of `own_checks` (`registry.own_checks`) is
     named (`unchecked`). Trigger cases are the trigger label's (`triggers.label`), never the task label's."""
     situated = (situations or {}).get("cases", {})
     tasks = [i for i, case in cases.items() if case.kind == "task"]
