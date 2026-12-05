@@ -3,7 +3,8 @@
 One rule: a run sees exactly one list of mounts, and nothing else. `Containment.mounts` builds the list once: the
 system folders and the `/etc` entries in `ETC` (read-only), the host's install and CA files (read-only), the world
 (read-only in trigger runs), a fresh home, a scratch folder in task runs, the probe-output folder in probe runs only,
-an empty `/tmp`, a fresh `/proc` and a minimal `/dev`, and the gate's socket. The jail has no network of its own:
+an empty `/tmp`, a fresh `/proc` and a minimal `/dev`, the gate's socket, and in a thread case's run the stand-in
+code host at `/opt/gh` (read-only, its `bin` first on PATH, `codehost.mount`). The jail has no network of its own:
 every connection goes through the gate (`gate.py`), which allows only the host's model hosts. The jail is built from
 the list, and `audit.py` checks the jail against the same list from inside it before the host starts. Any problem
 raises ContainmentError: the run is void and the round stops. The environment is built from an allow list
@@ -19,6 +20,7 @@ import subprocess
 import sys
 from pathlib import Path, PurePosixPath
 
+import codehost
 import gate
 import manifest
 import scrub
@@ -95,14 +97,17 @@ class Containment:
     round, a decoy in fault tests. `world_entries` is the manifest of the proved arm. `tokens` are the canary tokens
     planted for the round. `host_paths` are extra folders the host needs to sign in on this machine. `probe` gives
     the run the probe-output folder, which it may write in both modes (doc 11, Probes); real runs never have it.
+    `code_host` is the stand-in code host `codehost.mount` laid out, or None for a run with no code host. It has no
+    default, so no run gets or misses one by accident.
     """
 
-    def __init__(self, adapter, mode, world, world_entries, root, operator_env=None, operator_home=None,
+    def __init__(self, adapter, mode, world, world_entries, root, *, code_host, operator_env=None, operator_home=None,
                  host_paths=(), tokens=(), probe=False):
         if mode not in ("trigger", "task"):
             raise ValueError(f"unknown mode: {mode}")
         self.adapter, self.mode, self.world = adapter, mode, Path(world).resolve()
         self.world_entries = dict(world_entries)
+        self.code_host = code_host
         self.root = Path(root).resolve()
         self.home = self.root / "home"
         self.scratch = self.root / "scratch" if mode == "task" else None
@@ -189,6 +194,8 @@ class Containment:
         env.update(fixed)
         env = dict(self.adapter.environment(env))
         env.update(HARNESS_ENV)
+        if self.code_host:  # first, so `gh` is the stand-in; the machine's own stays reachable by its full path only
+            env["PATH"] = ":".join(p for p in (codehost.BIN, env.get("PATH")) if p)
         extra = sorted(set(env) - set(keys) - set(RUN_KEYS) - set(fixed))
         if extra:
             raise ContainmentError(f"the adapter added variables outside the allow list: {extra}")
@@ -214,6 +221,9 @@ class Containment:
             found.append(Mount(self.scratch, "rw", filled=self.scratch_entries, scan=True))
         if self.probe_out:
             found.append(Mount(self.probe_out, "rw", filled=self.probe_entries, scan=True))
+        if self.code_host:
+            found.append(Mount(codehost.PLACE, "ro", source=str(self.code_host.folder), filled=self.code_host.entries,
+                               scan=True))
         self._refuse_overlaps(found, named)
         return found
 

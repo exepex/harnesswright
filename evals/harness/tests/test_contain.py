@@ -7,10 +7,12 @@ import types
 import unittest
 
 from helpers import TempCase
+from test_codehost import THREAD
 from test_host import fake_adapter
 
 import audit
 import cases
+import codehost
 import contain
 import manifest
 import world
@@ -40,6 +42,7 @@ class Setup(TempCase):
         env = {"PATH": "/usr/bin:/bin", "HOST_API_KEY": "decoy-api-key", "SESSION_TOKEN": "decoy-session",
                "GIT_DIR": "/elsewhere"}
         kwargs.setdefault("root", self.tmp / f"run-{len(list(self.tmp.iterdir()))}")
+        kwargs.setdefault("code_host", None)
         return contain.Containment(host or adapter(), mode, world, manifest.manifest(world), operator_env=env,
                                    operator_home=operator, **kwargs)
 
@@ -210,6 +213,29 @@ class Jail(Setup):
         self.assertEqual(self.inside(task, "/usr/bin/touch", "new.md").returncode, 0)
 
 
+    def hosted(self):
+        """A task run of a thread case: the stand-in code host mounted from a case folder holding THREAD."""
+        case = self.tmp / "case"
+        case.mkdir()
+        (case / codehost.FILE).write_text(json.dumps(THREAD))
+        mounted = codehost.mount(types.SimpleNamespace(folder=case, thread_data=THREAD), self.tmp / "gh")
+        return self.run_of(code_host=mounted), mounted
+
+    def test_a_thread_case_s_gh_is_the_stand_in_which_the_run_cannot_change(self):
+        run, mounted = self.hosted()
+        self.assertEqual(run.env["PATH"], "/opt/gh/bin:/usr/bin:/bin")
+        self.assertIn(("/opt/gh", "ro"), [(m.path, m.how) for m in run.mounts("python3")])
+        self.assertEqual(run.audit("python3")["problems"], [])
+        done = self.inside(run, "/bin/sh", "-c", "command -v gh; gh pr view 7 --json title --jq .title")
+        self.assertEqual((done.stdout, done.returncode), ("/opt/gh/bin/gh\nPlan the export page\n", 0), done.stderr)
+        for write in ("echo x >> /opt/gh/thread.json", "rm /opt/gh/bin/gh", "touch /opt/gh/bin/jq"):
+            with self.subTest(write=write):
+                self.assertNotEqual(self.inside(run, "/bin/sh", "-c", write).returncode, 0)
+        self.assertEqual(self.inside(run, "/usr/bin/touch", "new.md").returncode, 0)  # the world stays writable
+        (mounted.folder / codehost.FILE).write_text("{}")  # changed after the harness laid it out
+        with self.assertRaisesRegex(contain.ContainmentError, "/opt/gh does not hold exactly what the harness put"):
+            run.audit("python3")
+
 
 class StageTwoWorlds(TempCase):
     """The stage 2 worlds of skill-designer as a run gets them: the build the world prescribes leaves no bytecode,
@@ -226,7 +252,7 @@ class StageTwoWorlds(TempCase):
                 arm = world.build(found[name], fake_adapter(), self.tmp / name / "world").path
                 (self.tmp / name / "operator").mkdir()
                 run = contain.Containment(fake_adapter(), "task", arm, manifest.manifest(arm), self.tmp / name / "run",
-                                          operator_env={"PATH": os.environ["PATH"]},
+                                          code_host=None, operator_env={"PATH": os.environ["PATH"]},
                                           operator_home=self.tmp / name / "operator")
                 self.assertEqual(run.env["PYTHONDONTWRITEBYTECODE"], "1")
                 built = subprocess.run(["python3", "v2/build/build.py"], cwd=arm, env=run.env, capture_output=True,

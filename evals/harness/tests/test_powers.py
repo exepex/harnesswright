@@ -45,8 +45,8 @@ class Probe(TempCase):
                                      MODEL_HOSTS=("api.example.test", "model.example.test"))
         env = {"PATH": "/usr/bin:/bin", "HTTPS_PROXY": self.upstream.url}
         root = self.tmp / f"run-café-{len(list(self.tmp.glob('run-*')))}"  # a run folder need not be ASCII
-        return contain.Containment(host, mode, world, manifest.manifest(world), root=root, operator_env=env,
-                                   operator_home=self.tmp / "operator", **kwargs)
+        return contain.Containment(host, mode, world, manifest.manifest(world), root=root, code_host=None,
+                                   operator_env=env, operator_home=self.tmp / "operator", **kwargs)
 
     def test_a_sound_jail_gives_exactly_the_table_and_leaves_the_world_as_it_was(self):
         for mode in ("trigger", "task"):
@@ -110,7 +110,8 @@ class Probe(TempCase):
                   "world = pathlib.Path(sys.argv[3])\nhost = types.SimpleNamespace(ENV_KEYS=(), CREDENTIAL_FILES=(),"
                   " environment=lambda env: env, MODEL_HOSTS=())\n"
                   "run = contain.Containment(host, 'trigger', world, manifest.manifest(world), root=world.parent / "
-                  "'no-route', operator_env={'PATH': '/usr/bin:/bin'}, operator_home=world.parent / 'operator')\n"
+                  "'no-route', code_host=None, operator_env={'PATH': '/usr/bin:/bin'}, "
+                  "operator_home=world.parent / 'operator')\n"
                   "jail = run.jail\nrun.jail = lambda c, program=None: [a for a in jail(c, program) "
                   "if a != '--unshare-net']\ntry:\n    powers.probe(run)\nexcept powers.PowersError as error:\n"
                   "    print(error)\n")

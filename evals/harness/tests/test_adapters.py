@@ -295,6 +295,7 @@ class RunEnv(TempCase):
         world = self.tmp / "world"
         world.mkdir()
         run = contain.Containment(CLAUDE, "task", world, manifest.manifest(world), root=self.tmp / "run",
+                                  code_host=None,
                                   operator_env={"PATH": "/usr/bin:/bin", "IS_SANDBOX": "0", "CLAUDE_X": "1"},
                                   operator_home=self.tmp / "operator")
         self.assertEqual(run.env["IS_SANDBOX"], "1")
