@@ -128,7 +128,7 @@ class Run(TempCase):
         env = {"PATH": "/usr/bin:/bin", "HTTPS_PROXY": "http://operator-proxy.example:8080",
                "NO_PROXY": "localhost", "HOST_BASE_URL": "https://models.example.com/v1"}
         return contain.Containment(host, "task", world, manifest.manifest(world), root=self.tmp / "run",
-                                   operator_env=env, operator_home=self.tmp / "operator")
+                                   code_host=None, operator_env=env, operator_home=self.tmp / "operator")
 
     def test_the_gate_is_the_only_proxy_and_the_model_hosts_are_its_allow_list(self):
         run = self.run_of(MODEL_HOSTS=("api.example.com",))

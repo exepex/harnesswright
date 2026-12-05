@@ -16,17 +16,28 @@ An account is `{login, type}`, its type `User` or `Bot`, a bot's login, and only
 are lower-case on purpose, as the cases write them. Ids are unique across the thread. The thread's text, every string
 in it, is a place the world lint reads like a world file (`text`), and the file is world text, never eval text.
 
+`mount(case, root)` lays out what the run sees at `PLACE`, read-only: the stand-in `gh` (`ghstand.py`) as `bin/gh`,
+the in-jail decider's modules beside the thread, and the thread itself (`contain.Containment`'s `code_host`).
+
 Standard library only.
 """
 
 import json
 import re
+import shutil
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+import manifest
 from cases import CaseError, is_name, is_text, list_of, record
 
 FILE = "thread.json"
+HARNESS = Path(__file__).resolve().parent
+PLACE = "/opt/gh"  # where a run sees the stand-in code host
+BIN = f"{PLACE}/bin"  # first on the run's PATH
+MODULES = ("ghanswers.py", "ghcli.py")  # the in-jail decider, beside the thread
+STAND_IN = "ghstand.py"  # mounted as bin/gh
 TYPES = ("User", "Bot")
 STATES = ("APPROVED", "COMMENTED", "CHANGES_REQUESTED")
 ASSOCIATIONS = ("OWNER", "MEMBER", "COLLABORATOR", "CONTRIBUTOR", "FIRST_TIME_CONTRIBUTOR", "NONE")
@@ -122,3 +133,26 @@ def text(thread):
         return [line for item in items for line in strings(item)]
     repository = thread["repository"]
     return "\n".join([f"{repository['owner']}/{repository['name']}", *strings(thread)])
+
+
+@dataclass(frozen=True)
+class Mounted:
+    """A stand-in code host laid out in `folder`, and the manifest the run's audit holds it to."""
+    folder: Path
+    entries: dict
+
+
+def mount(case, root):
+    """The stand-in code host of `case`, laid out in the new folder `root` as the run sees it at `PLACE`; or None
+    for a case without a thread, whose run has no code host. The thread is the case's own file, byte for byte, as
+    the case hash holds it."""
+    if case.thread_data is None:
+        return None
+    root = Path(root)
+    (root / "bin").mkdir(parents=True)
+    for name in MODULES:
+        shutil.copyfile(HARNESS / name, root / name)
+    shutil.copyfile(case.folder / FILE, root / FILE)
+    shutil.copyfile(HARNESS / STAND_IN, root / "bin" / "gh")
+    (root / "bin" / "gh").chmod(0o755)
+    return Mounted(root.resolve(), manifest.manifest(root))

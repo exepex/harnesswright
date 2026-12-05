@@ -17,6 +17,7 @@ from pathlib import Path
 
 import arms
 import cases
+import codehost
 import contain
 import evidence
 import host
@@ -163,7 +164,7 @@ def _contained(setup, case, tokens=(), folder=None, **options):
     options = {**setup.containment, **options}
     options["tokens"] = [*options.get("tokens", ()), *tokens]
     contained = contain.Containment(setup.adapter, case.kind, base.path, manifest.manifest(base.path),
-                                    root=folder / "run", **options)
+                                    root=folder / "run", code_host=codehost.mount(case, folder / "gh"), **options)
     setup.made.append(contained)
     return contained, [install.name for install in base.installs]
 
