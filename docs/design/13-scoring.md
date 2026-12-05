@@ -45,8 +45,10 @@ failing example.
 
 ## Baseline backstop
 
-A without-skill run whose evidence holds a long passage of the skill's own text saw the skill, so it is void
-(`backstop.py`). A hit is one unbroken span of at least 16 words, inside one text of the run (its final message, a
+A run of an arm without the skill, the without-skill arm or the borrowed arm, whose evidence holds a long passage of
+the skill's own text saw the skill, so it is void (`backstop.py`). The skill's own text is read against the arm the
+run gets: a passage that arm installs, such as one the skill shares with the borrowed skill it adapts, is text the
+run may show, never the skill's. A hit is one unbroken span of at least 16 words, inside one text of the run (its final message, a
 file it changed, a transcript line or an action log entry), in which every 8-word run is one the lint protects as
 the skill's own. Matches in different texts, or the same words found again, never add up. A shorter match is a
 phrase an honest agent reaches by itself, such as a common script header: it is listed beside the run's bundle and

@@ -9,15 +9,18 @@ import unittest
 from unittest import mock
 
 from helpers import TempCase
-from test_runs import DRIFT, FAKE, JAIL, VERSION, Round, Upstream
+from test_gates import Gated
+from test_runs import COPIED, DRIFT, FAKE, JAIL, LOAD, POEM, SKILL_TEXT, VERSION, Round, Upstream
 from test_world import AGENTS, INDEX, Adapter
 
 import arms
 import backstop
 import borrowed
 import evidence
+import gates
 import lint
 import pregates
+import rounds
 import runs
 import skills
 import sources
@@ -25,8 +28,9 @@ import verdicts
 import world
 from cases import Case, CaseError
 
+PASSAGE = "Write down the season, the image and the turn of the poem before the first line is drafted."
 PIN = "---\nname: pin-writer\ndescription: Plans a poem before it is written. Use when asked to plan.\n---\n\n" \
-      "# Pin writer\n\nWrite down the season, the image and the turn of the poem before the first line is drafted.\n"
+      f"# Pin writer\n\n{PASSAGE}\n"
 FOLDER = "borrowed/2-planning/owner_repo/skills/pin-writer"
 ROW = "| owner/repo | 1234567 | `skills/pin-writer` | MIT | `2-planning/owner_repo/skills/pin-writer` |\n"
 
@@ -139,6 +143,8 @@ class Verdicts(unittest.TestCase):
         found, _ = against((), (), (1, 1, 0), absent=True)
         self.assertEqual((found["absent"], found["borrowed_pass_rate"], found["task_pass_rate"]), (True, 0.6667, None))
         self.assertEqual(sorted(found["runs"]), ["t, borrowed_skill", "t, without_skill"])
+        tally = {("t", arms.BORROWED): {"false_done": 0, "decided": 3, "undecided": 0}}
+        self.assertEqual(verdicts.doubts(found, [], tally), [])  # no with-skill arm: nothing to compare yet
 
     def test_a_row_whose_rule_is_not_on_the_allow_list_is_never_applied(self):
         odd = arms.Arm("odd_arm", None, True, True, "better", False, None, "odd")
@@ -147,24 +153,25 @@ class Verdicts(unittest.TestCase):
             verdicts._compare("odd_arm", [], [], {})
 
 
+def borrow(test, text):
+    """Map `test`'s skill to one borrowed folder holding `text` as its `SKILL.md`, with its README row."""
+    folder = test.repo / FOLDER
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "SKILL.md").write_text(text)
+    (test.repo / "borrowed" / "README.md").write_text("| Source | Commit | Path | Licence | Folder |\n" + ROW)
+    test.git("init", "-q")
+    test.git("add", "-A")
+    test.entry = {"pin": "pin-writer", "source": "owner/repo", "commit": "1234567" + "0" * 33, "licence": "MIT",
+                  "folders": {"pin-writer": {"path": FOLDER, "sha256": sources.tracked_digest(folder)}}}
+    (test.repo / borrowed.FILE).write_text(json.dumps({"haiku-writer": test.entry}))
+
+
 class Planned(Round):
     """A round whose skill `evals/borrowed.json` maps to one borrowed folder."""
 
     def setUp(self):
         super().setUp()
-        self.borrow(PIN)
-
-    def borrow(self, text):
-        """Map the skill to one borrowed folder holding `text` as its `SKILL.md`, with its README row."""
-        folder = self.repo / FOLDER
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder / "SKILL.md").write_text(text)
-        (self.repo / "borrowed" / "README.md").write_text("| Source | Commit | Path | Licence | Folder |\n" + ROW)
-        self.git("init", "-q")
-        self.git("add", "-A")
-        self.entry = {"pin": "pin-writer", "source": "owner/repo", "commit": "1234567" + "0" * 33, "licence": "MIT",
-                      "folders": {"pin-writer": {"path": FOLDER, "sha256": sources.tracked_digest(folder)}}}
-        (self.repo / borrowed.FILE).write_text(json.dumps({"haiku-writer": self.entry}))
+        borrow(self, PIN)
 
     def test_a_mapped_skill_s_task_case_runs_in_the_borrowed_arm_keyed_and_pinned_by_the_entry(self):
         record = self.plan()
@@ -186,17 +193,31 @@ class Planned(Round):
 
     def test_the_probe_skill_is_as_long_as_the_longest_borrowed_skill_too(self):
         long = PIN + "".join(f"Step {n}: name the image of this line first.\n" for n in range(300))
-        self.borrow(long)
+        borrow(self, long)
         record = self.plan()
         found = pregates.installed(types.SimpleNamespace(record=record, repo=self.repo,
                                                          skills=skills.folders(self.repo)))
         self.assertEqual(found, {"lines": long.count("\n"), "bytes": len(long.encode())})
 
 
+class Gates(Gated):
+    def test_the_lint_gate_stops_a_world_that_holds_a_passage_of_the_borrowed_skill(self):
+        (self.case_dir / "world" / "README.md").write_text(f"# Notes app\n\n{PASSAGE}\n")
+        self.planned()
+        self.go(gates.GATES[1:2])  # not mapped: project text like any other
+        borrow(self, PIN)
+        self.store = self.tmp / "mapped"  # the same round, planned again with the mapping
+        self.planned()
+        with self.assertRaisesRegex(rounds.RoundError, "stopped at the lint gate: fakehost, haiku-writer/c1: .*"
+                                                       "of the skill's own text"):
+            self.go(gates.GATES[1:2])
+
+
 @unittest.skipIf(JAIL, f"no containment on this machine: {JAIL}")
-class Runs(Planned):
+class Runs(Round):
     def setUp(self):
         super().setUp()
+        borrow(self, PIN)
         self.upstream = Upstream()
         self.addCleanup(self.upstream.close)
         self.tool = self.tmp / "tool"
@@ -218,6 +239,16 @@ class Runs(Planned):
         self.assertEqual(bundles[arms.BORROWED]["arm"], arms.BORROWED)
         listed = [[one["skill"] for one in evidence.installs_of(b["overlay"])] for b in bundles.values()]
         self.assertEqual(listed, [["haiku-writer", "pin-writer"]] * 3)
+
+    def test_a_borrowed_run_that_shows_our_skill_s_text_is_void_and_one_that_loads_nothing_is_not_loaded(self):
+        (self.repo / "skills" / "haiku-writer" / "SKILL.md").write_text(SKILL_TEXT)
+        self.prompt(json.dumps([LOAD, {"do": "write", "path": "poem.md", "text": COPIED},
+                                {"do": "say", "text": "Done."}]))
+        void = self.run_one(self.plan(), arms.BORROWED)  # the backstop reads the borrowed arm's runs
+        self.assertEqual(void["status"], "void")
+        self.assertIn("fingerprint hit", void["reason"])
+        self.prompt(json.dumps(POEM))
+        self.assertEqual(self.run_one({**self.plan(), "pinned": True}, arms.BORROWED)["status"], "not loaded")
 
 
 if __name__ == "__main__":
