@@ -315,7 +315,7 @@ class Runs(Round):
             self.assertEqual(record["previous"], {"haiku-writer": kept})
         self.assertEqual(kept["path"], "skills/haiku-writer")
         self.assertNotEqual(kept["sha256"], record["skills"]["haiku-writer"]["sha256"])
-        self.assertEqual(arms.of(record, Case(self.case_dir, "haiku-writer")), arms.NAMES)
+        self.assertEqual(arms.of(record, Case(self.case_dir, "haiku-writer")), arms.NAMES[:3])
         installed = []
 
         def build(case, adapter, out, skills_root=None, with_skill=False, skill_dir=None):

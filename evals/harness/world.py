@@ -12,6 +12,9 @@ the release it installed. In a team skill's task case, where lift is
 measured, nothing in the without-skill arm comes from the release, so it installs no sibling. A trigger case
 measures the description, so it installs every other skill as a sibling in both arms, as in real use.
 
+The borrowed arm is the without-skill arm plus the borrowed folders the manifest maps the skill to (`borrowed.py`),
+each where the host discovers skills, under its own name and with its own index row, and nothing from the release.
+
 What goes into each arm is worked out once, by `plan`, from the case, the adapter and the skill sources. The
 builder carries out the plan. The proof rebuilds what each arm must hold from the case alone: the manifest from the
 plan and the written world, and the git history by writing the arm again in a scratch folder. It never reads what
@@ -67,8 +70,11 @@ def names(words):
     return re.compile("(?<![\\w-])(?:" + "|".join(re.escape(word) for word in words) + ")(?![\\w-])", re.ASCII)
 
 
-def plan(case, adapter, with_skill, skills_root=None, skill_dir=None):
-    """The skills one arm of `case` installs, in order, checked. Raise CaseError when the plan is unsound."""
+def plan(case, adapter, with_skill, skills_root=None, skill_dir=None, borrowed=None):
+    """The skills one arm of `case` installs, in order, checked. Raise CaseError when the plan is unsound. With
+    `borrowed` ({name: folder}, the borrowed folders the manifest maps the skill to, `borrowed.py`), the arm is the
+    without-skill arm plus each borrowed folder, installed once where the host discovers skills under its own name,
+    with its own index row, as a team would install it."""
     known = library(skills_root) if skills_root else folders(REPO)
     if case.kind == "trigger":
         # Trigger worlds install the full skill set, as in real use.
@@ -88,13 +94,16 @@ def plan(case, adapter, with_skill, skills_root=None, skill_dir=None):
     wanted = [(name, known[name], f"skills/{name}") for name in case.siblings]
     if with_skill:
         wanted.append((case.skill, Path(skill_dir) if skill_dir else known[case.skill], case.skill_rel))
+    if borrowed and (with_skill or set(borrowed) & {case.skill, *case.siblings}):
+        raise CaseError(f"{case.id}: a borrowed skill installs in place of the skill, under a name of its own")
+    wanted += [(name, Path(folder), None) for name, folder in sorted((borrowed or {}).items())]
     world = manifest.manifest(case.world)
     if case.index and world.get(case.index["file"], "").split(" ")[0] != "file":
         raise CaseError(f"{case.id}: the index file {case.index['file']} must be a regular file in the world")
     installs, taken = [], []
     for name, source, rel in wanted:
         files, meta = skill_files(source, name)
-        targets = [rel] + [p for p in [_discovery(case, adapter, name)] if p != rel]
+        targets = [p for p in [rel] if p] + [p for p in [discovery(case, adapter, name)] if p != rel]
         for target in targets:
             clash = [t for t in taken if _overlaps(t, target)] + _blocked(world, target)
             if clash:
@@ -102,7 +111,7 @@ def plan(case, adapter, with_skill, skills_root=None, skill_dir=None):
             taken.append(target)
         row = None
         if case.index:
-            row = case.index["row"].format(name=name, path=f"{rel}/SKILL.md", description=meta["description"])
+            row = case.index["row"].format(name=name, path=f"{targets[0]}/SKILL.md", description=meta["description"])
             if not names([name, *targets]).search(row):  # a whole name
                 raise CaseError(f"{case.id}: the index row {row!r} must name {name} or its path as a whole name")
         installs.append(Install(name, source, targets, row, files))
@@ -132,7 +141,7 @@ def _from_release(case, install, world, taken, current):
     return [release]
 
 
-def _discovery(case, adapter, name):
+def discovery(case, adapter, name):
     """Where the host discovers the skill, relative to the arm. It must stay inside the arm."""
     root = Path("/arm")
     found = Path(adapter.skill_dir(root, name))
@@ -235,11 +244,11 @@ class Arm:
         return {"arm": self.arm, "sha256": self.sha256, "skills": [install.record() for install in self.installs]}
 
 
-def build(case, adapter, out, skills_root=None, with_skill=False, skill_dir=None):
-    """Build one arm of `case` for the host of `adapter` in the empty folder `out`: the without-skill arm, or with
-    `with_skill` the with-skill arm. `skills_root` is the skills, a folder of them or {name: folder} (`skills.library`),
-    by default the repository's (`skills.folders`). `skill_dir` overrides the folder of the skill under test, such as
-    a candidate version."""
+def build(case, adapter, out, skills_root=None, with_skill=False, skill_dir=None, borrowed=None):
+    """Build one arm of `case` for the host of `adapter` in the empty folder `out`: the without-skill arm, with
+    `with_skill` the with-skill arm, or with `borrowed` the borrowed arm (`plan`). `skills_root` is the skills, a
+    folder of them or {name: folder} (`skills.library`), by default the repository's (`skills.folders`). `skill_dir`
+    overrides the folder of the skill under test, such as a candidate version."""
     out = _empty(out)
     if case.internal_world is not None:  # behind the one kind reader: a team skill's case never builds on it
         if kinds().get(case.skill) != "internal":
@@ -250,9 +259,9 @@ def build(case, adapter, out, skills_root=None, with_skill=False, skill_dir=None
     problems = structure(case.world)
     if problems:
         raise CaseError(f"{case.id}: the world is unsound: {problems}")
-    installs = plan(case, adapter, with_skill, skills_root, skill_dir)
+    installs = plan(case, adapter, with_skill, skills_root, skill_dir, borrowed)
     _write(out, case, installs)
-    return Arm(out, "with_skill" if with_skill else "without_skill", installs)
+    return Arm(out, "borrowed_skill" if borrowed else "with_skill" if with_skill else "without_skill", installs)
 
 
 def _empty(out):
@@ -336,18 +345,20 @@ def _replay(case, installs, near):
         return entries, _git(scratch, "rev-parse", "HEAD").strip()
 
 
-def prove(case, adapter, base, with_arm, skills_root=None, skill_dir=None):
-    """Raise CaseError unless both arms are exactly what the case says. Return the proof record. A skill with no
-    folder yet has no with-skill arm (`with_arm` None): its one arm is proved alone.
+def prove(case, adapter, base, with_arm, skills_root=None, skill_dir=None, borrowed_arm=None, borrowed=None):
+    """Raise CaseError unless every arm built is exactly what the case says. Return the proof record. A skill with no
+    folder yet has no with-skill arm (`with_arm` None). A borrowed arm (`borrowed_arm`, built from `borrowed`) is
+    proved like every other, from the case and its plan.
 
     Each arm is read from disk again. Its manifest must equal the one rebuilt from the written world and the plan,
     entry for entry, the index file included. Its `.git` must equal the one written again from the case, entry for
     entry: none of any kind without commits. git never runs on an arm to prove it.
     """
     read, heads = {}, {}
-    for arm, with_skill in ((base, False), (with_arm, True))[:2 if with_arm else 1]:
+    built = [(base, False, None), (with_arm, True, None), (borrowed_arm, False, borrowed)]
+    for arm, with_skill, mapped in [one for one in built if one[0] is not None]:
         files, git = arm.read()
-        installs = plan(case, adapter, with_skill, skills_root, skill_dir)
+        installs = plan(case, adapter, with_skill, skills_root, skill_dir, mapped)
         want, _ = expected(case, installs)
         missing = sorted(set(want) - set(files))
         extra = sorted(set(files) - set(want))
@@ -362,4 +373,5 @@ def prove(case, adapter, base, with_arm, skills_root=None, skill_dir=None):
     added = read.get("with_skill", read["without_skill"])
     return {"without_skill": manifest.digest(read["without_skill"]),
             "with_skill": manifest.digest(added) if with_arm else None,
+            **({"borrowed_skill": manifest.digest(read["borrowed_skill"])} if borrowed_arm else {}),
             "git_heads": heads, "added": sorted(set(added) - set(read["without_skill"]))}

@@ -45,11 +45,17 @@ The manifest records under `borrowed` the entry of `evals/borrowed.json`, a kit 
 (`borrowed.planned`): the borrowed folders the borrowed arm will install, the one it pins, each folder's hash, and
 the source, commit and licence. A folder that no longer hashes to its entry, or whose `borrowed/README.md` row
 gives another source, licence or commit, refuses the plan. The entry is a part of the skill's setup
-(`setups.setup`).
+(`setups.setup`). Each task case of a mapped skill then runs in a fourth arm, `borrowed_skill` (`arms.of`): the
+without-skill world plus each mapped folder where the host discovers skills, with its own index row, proved like
+every arm. Its pinned runs load the entry's `pin` there, and each run hashes the folders again first
+(`runs.mapped`). The lint gate protects the borrowed text like the skill's own, and the pinned-load probe's skill is
+as long as the longest borrowed `SKILL.md` too. The label holds the skill to at least the borrowed skill's pass
+rate and false-done rate.
 
 A new skill's first baseline round needs no skill folder. A skill the plan names that has cases but no folder yet is
-`absent` in the manifest: an empty overlay. Its task cases run in the without-skill arm only (`arms.of`), which
-the lint gate lints; a trigger case or a previous version for it is refused. Every fault needs a skill's files, so
+`absent` in the manifest: an empty overlay. Its task cases run in each arm that installs nothing of it (`arms.of`):
+the without-skill arm, and the borrowed arm when the skill is mapped, which its label reports beside the baseline.
+The lint gate lints them once; a trigger case or a previous version for it is refused. Every fault needs a skill's files, so
 the fault gate plants on a case of a skill the repository holds: the plan's `fault_case`, which the manifest hashes
 and installs, or else one of the round's own cases of a held skill. A plan whose skills are all absent must name a
 `fault_case`.

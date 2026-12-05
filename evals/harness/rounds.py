@@ -22,7 +22,8 @@ Plan file fields (`PLAN`), each with the one shape it may take; anything else is
   plants its faults. Needed when no case of the plan is of a skill the repository holds and runs in both arms.
 
 A skill of `skills` with cases but no folder yet is `absent` in the manifest: its first baseline round, which runs
-its task cases without the skill only (`arms.of`). It may have no trigger case and no previous version, and its
+its task cases in each arm that installs nothing of it, without it and beside a borrowed skill it is mapped to
+(`arms.of`). It may have no trigger case and no previous version, and its
 label is at most `incomplete`. The fault gate plants on a case of a skill the repository holds, since every fault
 needs a skill's files, and that runs in both arms.
 

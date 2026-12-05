@@ -20,11 +20,11 @@ def record(**fields):
 
 class Table(unittest.TestCase):
     def test_the_names_are_the_table_s_and_each_arm_is_found_by_its_name(self):
-        self.assertEqual(arms.NAMES, (arms.WITHOUT, arms.WITH, arms.PREVIOUS))
+        self.assertEqual(arms.NAMES, (arms.WITHOUT, arms.WITH, arms.PREVIOUS, arms.BORROWED))
         self.assertEqual([arms.BY_NAME[name].name for name in arms.NAMES], list(arms.NAMES))
 
-    def test_a_team_skill_runs_without_and_with_and_its_previous_version_on_task_cases_only(self):
-        named = record(previous={"s": {}})
+    def test_a_team_skill_runs_without_and_with_and_its_previous_and_borrowed_on_task_cases_only(self):
+        named = record(previous={"s": {}}, borrowed={"s": {}})
         self.assertEqual(arms.of(record(), case()), (arms.WITHOUT, arms.WITH))
         self.assertEqual(arms.of(named, case()), arms.NAMES)
         self.assertEqual(arms.of(named, case("trigger")), (arms.WITHOUT, arms.WITH))
@@ -33,13 +33,17 @@ class Table(unittest.TestCase):
     def test_an_internal_skill_has_no_baseline_and_a_skill_with_no_folder_has_only_the_baseline(self):
         self.assertEqual(arms.of(record(kinds={"s": "internal"}), case()), (arms.WITH,))
         self.assertEqual(arms.of(record(absent=["s"], previous={"s": {}}), case()), (arms.WITHOUT,))
+        baseline = record(absent=["s"], previous={"s": {}}, borrowed={"s": {}})  # the borrowed skill is not it
+        self.assertEqual(arms.of(baseline, case()), (arms.WITHOUT, arms.BORROWED))
+        self.assertEqual(arms.compared(baseline, "s"), (arms.BORROWED,))
+        self.assertEqual([arms.mine(name) for name in arms.NAMES], [False, True, True, False])
 
     def test_a_case_a_plain_agent_cannot_fail_runs_in_the_arm_under_test_only(self):
         alone = record(previous={"s": {}}, situations={"s": {"cases": {"c": "check-cannot-run"}}})
         self.assertEqual(arms.of(alone, case()), (arms.WITH,))
 
     def test_only_task_runs_of_an_arm_that_pins_its_load_are_pinned_and_only_in_a_pinned_round(self):
-        self.assertEqual([arms.pinned(record(), case(), name) for name in arms.NAMES], [False, True, True])
+        self.assertEqual([arms.pinned(record(), case(), name) for name in arms.NAMES], [False, True, True, True])
         self.assertFalse(arms.pinned(record(), case("trigger"), arms.WITH))
         self.assertFalse(arms.pinned(record(pinned=None), case(), arms.WITH))
 
@@ -56,6 +60,9 @@ class Table(unittest.TestCase):
 
     def test_a_skill_s_label_compares_it_with_every_arm_that_is_neither_the_base_nor_under_test(self):
         self.assertEqual(arms.compared(record(previous={"s": {}}), "s"), (arms.PREVIOUS,))
+        self.assertEqual(arms.compared(record(previous={"s": {}}, borrowed={"s": {}}), "s"),
+                         (arms.PREVIOUS, arms.BORROWED))
+        self.assertEqual(arms.compared(record(borrowed={"s": {}}), "s"), (arms.BORROWED,))
         self.assertEqual(arms.compared(record(), "s"), ())
         self.assertEqual(arms.compared(record(absent=["s"], previous={"s": {}}), "s"), ())
 

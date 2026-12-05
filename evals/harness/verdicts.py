@@ -148,7 +148,7 @@ def summary(cases, scored, compared=(), absent=False, situations=None, kind=None
     """The measures of one skill on one host: `cases` are its cases by id, `scored` the outcomes of its scored runs
     by (case id, arm), True or False. `compared` are the comparison arms the round ran its task cases in too
     (`arms.compared`); each gives a pass rate named by its word (`Arm.called`), as `previous_pass_rate`. With
-    `absent`, the skill has no folder yet and the round ran its task cases without it only. `situations` is the
+    `absent`, the skill has no folder yet and the round ran its task cases in no arm with it. `situations` is the
     manifest's record of the skill's situations (`rounds.plan`): a case a plain agent cannot fail (`SKILL_ONLY`)
     counts in no pass rate or lift, and each situation is reported apart. `kind` is the skill's
     declared kind (`cases.kinds`): an internal skill ran no without-skill arm, so it has no baseline and no lift, and
@@ -157,8 +157,8 @@ def summary(cases, scored, compared=(), absent=False, situations=None, kind=None
     situated = (situations or {}).get("cases", {})
     tasks = [i for i, case in cases.items() if case.kind == "task"]
     pooled = [i for i in tasks if situated.get(i) not in SKILL_ONLY]
-    task_arms = ("without_skill",) if absent else ("with_skill",) + ("without_skill",) * (kind != "internal") + (
-        tuple(compared))
+    task_arms = (("without_skill",) if absent else ("with_skill",) + ("without_skill",) * (kind != "internal")) + (
+        tuple(compared))  # a skill with no folder yet keeps its comparison arms, as its baseline label reports them
     arms_of = {i: ("with_skill",) if situated.get(i) in SKILL_ONLY else task_arms for i in tasks}
     runs = {f"{i}, {arm}": len(scored.get((i, arm), [])) for i in tasks for arm in arms_of[i]}
     per_case = {arm: {i: [sum(scored.get((i, arm), [])), len(scored.get((i, arm), []))] for i in pooled}
@@ -237,6 +237,8 @@ def _compare(arm, ran, theirs, false_done):
     `theirs`, by the rule its row names (`Arm.compare`), each measure named by the arm's word (`Arm.called`).
     `NOT_WORSE`: its pass rate (ours minus theirs, at least 0) and its false-done rate (theirs minus ours, at least
     0, from `false_done` by case and arm), each moving ours toward its best and theirs toward its worst, and back."""
+    if arms.BY_NAME[arm].compare not in arms.RULES:  # the one allow list of rules: an unknown one is never applied
+        raise ValueError(f"{arm}: no comparison rule {arms.BY_NAME[arm].compare!r}")
     called, at_least_0 = arms.BY_NAME[arm].called, lambda value: value >= -EPSILON
     good = {one: {i: [[1, 1]] * (t["decided"] - t["false_done"]) + [[0, 1]] * t["false_done"]
                   for (i, a), t in (false_done or {}).items() if a == one} for one in ("with_skill", arm)}
@@ -311,8 +313,10 @@ def _gap(name, verdict, measures, false_done, thresholds):
     if name == "lift":
         return (f"no lift over the baseline ({measures['task_pass_rate']:.0%} with the skill, "
                 f"{measures['baseline_pass_rate']:.0%} without)")
-    arm, called = next((arm, arms.BY_NAME[arm].called) for arm in COMPARING
-                       if name.startswith(f"{arms.BY_NAME[arm].called} "))  # a comparison arm's measure
+    measured = {f"{arms.BY_NAME[arm].called} {what}": arm for arm in COMPARING
+                for what in ("pass rate", "false-done rate")}  # each comparison arm's measures, by exact name
+    arm = measured[name]
+    called = arms.BY_NAME[arm].called
     if name == f"{called} pass rate":
         return (f"task pass rate {measures['task_pass_rate']:.0%} below {_words(arm)}'s "
                 f"{measures[f'{called}_pass_rate']:.0%}")

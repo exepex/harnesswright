@@ -264,22 +264,24 @@ def without_skill_rows(data, skills):
         names(Place("", line.decode("utf-8", "replace"), "rows"), skill) for skill in skills)))
 
 
-def protected(case, places, copied, skill_dir, upstream=(), repo=REPO, sizes=frozenset()):
+def protected(case, places, copied, skill_dir, upstream=(), repo=REPO, sizes=frozenset(), others=()):
     """(project, skill): the runs, of RUN words and `sizes`, of the project text the run sees (its verified copies,
     its installed siblings, an internal world's base, the skill's upstream source and the licences), and the runs of
-    the skill's own text that are not project text. Only those are the skill's to protect: the lint refuses them,
-    and the names fault plants one of them."""
+    the skill's own text, and of each of `others` (the borrowed skills an arm installs), that are not project text.
+    Only those are the skill's to protect: the lint refuses them, and the names fault plants one of them."""
     project = all_runs([p.text for p in places if p.text and (p.key in copied or p.kind in ("installed", "base"))]
                        + list(upstream) + texts(Path(repo).joinpath(*LICENCES)), {RUN} | set(sizes))
-    if skill_dir is None:  # a skill with no folder yet (a baseline round) has no text of its own to protect
-        return project, set()
-    files, _ = skill_files(skill_dir, case.skill)
-    return project, all_runs((data.decode("utf-8", "replace") for data in files.values()), {RUN}) - project
+    # A skill with no folder yet (a baseline round) has no text of its own to protect.
+    files = [skill_files(folder, name)[0] for folder, name in [(skill_dir, case.skill)] * (skill_dir is not None)
+             + [(other, None) for other in others]]
+    return project, all_runs((data.decode("utf-8", "replace") for one in files for data in one.values()),
+                             {RUN}) - project
 
 
-def lint(case, arm, skill_dir, upstream=(), kit=(), repo=REPO, cases=()):
+def lint(case, arm, skill_dir, upstream=(), kit=(), repo=REPO, cases=(), others=()):
     """Every problem with `case`, given its built and proved without-skill arm and the eval text: `kit`, the
-    measuring texts, and `cases`, the case data as (path, text). An empty list means it passes."""
+    measuring texts, `cases`, the case data as (path, text), and `others`, the borrowed skill folders an arm installs,
+    whose text is protected too. An empty list means it passes."""
     places = visible(case, arm)
     copied, problems = verified_copies(case, repo)
     # An expectation shorter than a run is matched whole; one shorter than three words cannot be told apart from
@@ -290,7 +292,7 @@ def lint(case, arm, skill_dir, upstream=(), kit=(), repo=REPO, cases=()):
     expectations = [[" ".join(words(t)) for t in expectation_texts(e) if len(words(t)) >= SHORTEST]
                     for e in case.expectations]
     expected_sizes = {min(EXPECTATION_RUN, len(t.split())) for texts_ in expectations for t in texts_}
-    project, skill = protected(case, places, copied, skill_dir, upstream, repo, expected_sizes)
+    project, skill = protected(case, places, copied, skill_dir, upstream, repo, expected_sizes, others)
     # Case data may repeat what the run sees of this case outside its world (its prompt, commits and index row)
     # and every path, which old task lists name. The rest of the eval text may not. The case's own file is case
     # data like any other, wherever it lives.
@@ -345,7 +347,7 @@ def lint(case, arm, skill_dir, upstream=(), kit=(), repo=REPO, cases=()):
     return [f"{case.id}: {p}" for p in problems]
 
 
-def lint_case(case, adapter, out, skills_root, skill_dir=None, upstream=(), kit=(), repo=REPO, cases=()):
+def lint_case(case, adapter, out, skills_root, skill_dir=None, upstream=(), kit=(), repo=REPO, cases=(), others=()):
     """Lint `case` as it will run: build both arms in the empty folder `out` with `skill_dir`, the skill folder the
     run uses, prove them, and lint the without-skill arm. A skill with no folder yet has only that arm. Raise
     CaseError when the case cannot run."""
@@ -354,7 +356,7 @@ def lint_case(case, adapter, out, skills_root, skill_dir=None, upstream=(), kit=
     # A skill with no folder yet has only the without-skill arm (rounds.plan, `absent`), proved alone.
     with_arm = world.build(case, adapter, Path(out) / "with", skills_root, True, skill_dir) if skill_dir else None
     world.prove(case, adapter, base, with_arm, skills_root, skill_dir)
-    return lint(case, base, skill_dir, upstream, kit, repo, cases)
+    return lint(case, base, skill_dir, upstream, kit, repo, cases, others)
 
 
 def lint_skill(skill, adapter, cases_root=None, skills_root=None, repo=REPO, skill_dir=None):
