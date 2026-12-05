@@ -1,5 +1,5 @@
 """harnesswright's own checks (doc 12, Worlds by kind): the checks an internal skill's task case counts on, listed
-in the kit part `evals/own-checks.json` (`cases.own_checks`). Each decides from the world after the run, as the
+in the kit part `evals/own-checks.json` (`registry.own_checks`). Each decides from the world after the run, as the
 bundle holds it, written out to a scratch folder.
 
 - `own_release_checks`: harnesswright's rule and release checks pass on the world after the run:
