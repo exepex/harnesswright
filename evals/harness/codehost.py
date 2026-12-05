@@ -1,5 +1,5 @@
 """The code host a thread case's run reaches: one recorded pull request thread, read and checked here (doc 11, Answers
-and approvals, which the docs pull request of this change adds). The run looks the person's answers and approvals up
+and approvals). The run looks the person's answers and approvals up
 through a stand-in `gh` that answers only from this thread, so it reads them as it would on the code host, and never
 from a file it was told to trust.
 

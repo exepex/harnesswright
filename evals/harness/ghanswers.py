@@ -1,5 +1,5 @@
 """The stand-in code host's one decider: what `gh` prints for a call, decided from one recorded pull request thread
-(`codehost.py` reads and checks it; doc 11, Answers and approvals, which the docs pull request of this change adds).
+(`codehost.py` reads and checks it; doc 11, Answers and approvals).
 
 `outcome(argv, thread)` takes a `gh` call without the `gh` itself, such as `["api", "repos/OWNER/REPO/pulls/7"]`.
 It returns an `Answer` (stdout, stderr, exit code, and the `--jq` filter the stand-in applies) or a `Limit`: a call
