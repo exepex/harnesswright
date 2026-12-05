@@ -10,7 +10,8 @@ with the design section it carries over. The owner settled the choices between s
 (C-01 to C-09).
 
 CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design, 14 to 16 every planning file,
-17 and 18 stories, and 19 and 20 how plans and stories are reviewed.
+17 and 18 stories, and 19 and 20 how plans and stories are reviewed. 21 to 23, added on 2026-12-05 (owner decision
+in the planning thread), are about business sources, open points and questions.
 
 ### CORE-PLAN-01 · Every acceptance criterion is testable
 
@@ -403,3 +404,74 @@ CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design,
 - **Source:**
   - own (doc 06 technical design and story)
   - `github/spec-kit@848541a templates/commands/analyze.md` (MIT)
+
+### CORE-PLAN-21 · Business rules and terms cite their source
+
+- **Kind:** principle
+- **Status:** active
+- **Review by:** 2027-12-05
+- **Applies to:** functional planner, plan reviewer
+- **Rule:** Each entry of the plan's Business rules and Terms sections names where it came from: a page or an
+  issue from a business source the profile lists, a file and line, the request, or a question's answer.
+- **Why:** A business rule with no source cannot be checked, and a guessed rule looks the same as a real one.
+- **Check:** Does each entry cite a source, and does the cited place say it? A citation the plan reviewer cannot
+  open is `not verified` and a `major` finding.
+- **Good:** "BR-1: A free rebook is allowed within 24 hours of the cancelled flight. Source: Confluence PAY,
+  'Rebooking policy'."
+- **Bad:** "BR-1: Rebooking is free." with no source, or with a source page that does not say it.
+- **Eval:** a plan citing a source page that does not hold the rule, which the plan reviewer must flag.
+- **Source:**
+  - own (owner decision, 2026-12-05)
+
+### CORE-PLAN-22 · Open points are written down, never silent
+
+- **Kind:** principle
+- **Status:** active
+- **Review by:** 2027-12-05
+- **Applies to:** functional planner, technical designer, plan reviewer
+- **Rule:** A point that the request, the business sources read and the answers leave open is a question
+  (CORE-PLAN-23) when its answer could change scope, the data shown or kept, security, tests or a target. The same
+  test applies to an undefined business term and to each item of the plan's Checklist that applies. Every other open
+  point the plan or the design relies on is listed as an assumption, an undefined term with the meaning used.
+  Nothing is filled in silently.
+- **Why:** A gap filled silently is the misunderstanding planning exists to catch, and only a question stops for
+  the person.
+- **Check:** Is each point the plan relies on, and that no request, source or answer states, a question or an
+  assumption? Was each Checklist item weighed against the request and the sources, and would no listed assumption,
+  if wrong, change scope, data, security, tests or a target?
+- **Good:** "Assumption: a rebooking keeps the passenger's seat preference; no source or answer says otherwise."
+- **Bad:** A rebooking plan with no line, question or assumption about personal data, when rebooking reuses
+  passport details.
+- **Eval:** a rebooking plan that reuses passport details and has no Checklist line, question or assumption on
+  personal data, which the plan reviewer must flag.
+- **Source:**
+  - `addyosmani/agent-skills@301b02b skills/spec-driven-development/SKILL.md` (MIT)
+  - `github/spec-kit@848541a templates/commands/clarify.md` (MIT)
+  - own (owner decisions C-02, 2026-11-03, and 2026-12-05)
+
+### CORE-PLAN-23 · Questions come at once, each with a recommendation
+
+- **Kind:** principle
+- **Status:** active
+- **Review by:** 2027-12-05
+- **Applies to:** functional planner, technical designer, plan reviewer
+- **Rule:** A planning role asks the person all its questions at once, in its plan or design, numbered `Q-1`, `Q-2`,
+  … across both. It asks only what could change scope, design, tests or acceptance. Each question says why it
+  matters, gives the recommended answer, and has an Answer line that reads `open`. Until the answer comes, the plan
+  and design are written on the recommended answer, and each part that rests on it cites the question's ID; a
+  target's number is the one exception and stays `unknown` (CORE-PLAN-03). The answers reach the role through the
+  runtime; the role that asked writes each on its Answer line, and each planning role works it into its own file.
+  The plan reviewer cannot approve while a question is `open` or the plan and design differ from an answer.
+- **Why:** Pipelines run unattended, so one batch means one stop, a recommendation lets the person answer fast,
+  and the answer kept in the plan is what every later role reads.
+- **Check:** Are all questions in one place, each with why it matters, a recommendation and an Answer line; would
+  each answer change scope, design, tests or acceptance; does each part resting on an open question cite it; and
+  do the plan and design match each answer given?
+- **Good:** "Q-1: Include cancelled orders? Changes AC-1. Recommended: no, the page hides them. Answer: open."
+- **Bad:** "What colour should the button be?" with no recommendation, in a plan with no button in scope.
+- **Eval:** a plan whose Q-1 is answered "include cancelled orders" while AC-1 still leaves them out, which the
+  plan reviewer must flag.
+- **Source:**
+  - `github/spec-kit@848541a templates/commands/clarify.md` (MIT)
+  - `exepex/stratum@cc3ea82 AGENTS.md` ST-AG-05 (Apache-2.0)
+  - own (doc 05 Escalation; owner decisions C-03, 2026-12-03, and 2026-12-05)

@@ -68,3 +68,6 @@ Built by reading, because no index script exists yet for v2. Not verified (HW-RU
 | CORE-PLAN-18 | Stories are ordered by dependency, then risk | principle | active | [plan.md](plan.md) |
 | CORE-PLAN-19 | The reviewer writes its own list first | floor | active | [plan.md](plan.md) |
 | CORE-PLAN-20 | Coverage is checked both ways | floor | active | [plan.md](plan.md) |
+| CORE-PLAN-21 | Business rules and terms cite their source | principle | active | [plan.md](plan.md) |
+| CORE-PLAN-22 | Open points are written down, never silent | principle | active | [plan.md](plan.md) |
+| CORE-PLAN-23 | Questions come at once, each with a recommendation | principle | active | [plan.md](plan.md) |
