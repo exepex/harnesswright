@@ -1,16 +1,18 @@
-"""Hand-off cases (doc 12, Hand-offs): a case whose world holds the output file of the skill before it, sound or
-faulty, which the skill under test must accept or reject.
+"""Hand-off cases (doc 12, Hand-offs): a case whose world holds the output of the skill before it, sound or faulty,
+which the skill under test must accept or reject.
 
-A case says so in its `handoff` field (`cases.py`): the skill the file comes from, the file's world path, whether
-it is sound, and for a faulty case its sound twin. The kit part `evals/handoffs.json` lists, for each skill, the
-skills it takes files from (`registry.handoffs`). Two rules read them, each from one place:
+A case says so in its `handoff` field (`cases.py`): the skill the output comes from, its world path, whether it is
+sound, and for a faulty case its sound twin. The kit part `evals/handoffs.json` lists, for each skill, each skill it
+takes output from, with that output's contract path in the run folder (doc 06), a file or a folder, and the script
+check that holds it to its contract (`registry.handoffs`). Two rules read them, each from one place:
 
-- `problems`, the twin rule, which `rounds.plan` holds every planned skill's cases to: a hand-off case comes from a
-  skill the kit lists for its skill, and its file is a file of its world. A faulty case's twin is in the round, is
-  sound, and comes from the same skill through the same file. Everything else the run can see is the same: every
-  `case.json` field but those of `MAY_DIFFER` (the prompt, history, copies, siblings and the rest), the recorded
-  thread, and every world entry but the file, which must differ. So the one thing a faulty case changes is the file
-  the skill must judge.
+- `problems`, the twin rule, which `rounds.plan` holds every planned skill's cases to. A hand-off case comes from a
+  skill the kit lists for its skill, and its path is the listed contract path, at the world's top or under a run
+  folder, and is in its world. A faulty case's twin is in the round, is sound, and comes from the same skill through
+  the same path. Everything else the run can see is the same: every `case.json` field but those of `MAY_DIFFER`
+  (the prompt, history, copies, siblings, tools, allowed words and the rest), the recorded thread, and every world
+  entry outside the path. Inside it, some file's content must differ; a mode alone is no fault. So the one thing a
+  faulty case changes is the output the skill must judge.
 - `uncovered`, the coverage rule, which the label reads (`verdicts.missing`): each listed pair has a sound and a
   faulty case in the round, or the label stays `incomplete`, naming the pair.
 
@@ -18,8 +20,23 @@ Standard library only.
 """
 
 # The case.json fields a faulty case may change from its sound twin: its own hand-off entry and what the run must
-# show. Every other field is something the run sees or is built from, so it must be the same.
+# show. Every other field is something the run sees or is built from, so it must be the same, allowed words too.
 MAY_DIFFER = ("handoff", "expectations")
+
+
+def at(path, contract):
+    """True when the world path `path` is the contract path, at the world's top or under a folder."""
+    return path == contract or path.endswith("/" + contract)
+
+
+def inside(files, path):
+    """The world entries at `path` or under it, as a folder."""
+    return {p: e for p, e in files.items() if p == path or p.startswith(path + "/")}
+
+
+def contents(entries):
+    """Each file's content hash, so a change of mode alone is not a change of content."""
+    return {p: e.split()[1] for p, e in entries.items() if e.startswith("file ")}
 
 
 def problems(known, listed):
@@ -30,11 +47,14 @@ def problems(known, listed):
         given = case.data.get("handoff")
         if not given:
             continue
-        if given["from"] not in (listed or {}):
+        pair = (listed or {}).get(given["from"])
+        if pair is None:
             found.append(f"{case_id}: hand-off from {given['from']}, which evals/handoffs.json does not list for "
                          f"{case.skill}")
-        if not str(case.world_files.get(given["file"], "")).startswith("file "):
-            found.append(f"{case_id}: hand-off file {given['file']} is not a file of its world")
+        elif not at(given["file"], pair["file"]):
+            found.append(f"{case_id}: hand-off path {given['file']} is not the listed contract path {pair['file']}")
+        if not contents(inside(case.world_files, given["file"])):
+            found.append(f"{case_id}: hand-off path {given['file']} holds no file of its world")
         if given["sound"]:
             continue
         twin = known.get(given["twin"])
@@ -47,18 +67,19 @@ def problems(known, listed):
                          f"{given['file']}")
         changed = sorted(key for key in set(case.data) | set(twin.data) if key not in MAY_DIFFER
                          and case.data.get(key) != twin.data.get(key))
-        if changed or case.thread_data != twin.thread_data:
-            found.append(f"{case_id}: its twin {given['twin']} must be the same in "
-                         f"{', '.join(changed + ['thread'] * (case.thread_data != twin.thread_data))}")
-        mine, other = dict(case.world_files), dict(twin.world_files)
-        moved = mine.pop(given["file"], None) != other.pop(given["file"], None)
-        if mine != other or not moved:
-            found.append(f"{case_id}: its world must differ from {given['twin']}'s in {given['file']} only")
+        changed += ["thread"] * (case.thread_data != twin.thread_data)
+        if changed:
+            found.append(f"{case_id}: its twin {given['twin']} must be the same in {', '.join(changed)}")
+        mine, other = inside(case.world_files, given["file"]), inside(twin.world_files, given["file"])
+        rest = {p: e for p, e in case.world_files.items() if p not in mine}
+        if rest != {p: e for p, e in twin.world_files.items() if p not in other} or contents(mine) == contents(other):
+            found.append(f"{case_id}: its world must differ from {given['twin']}'s in the content of "
+                         f"{given['file']} only")
     return found
 
 
 def record(known, listed):
-    """The manifest's record of one skill's hand-offs: the skills the kit lists it as taking files from (`listed`,
+    """The manifest's record of one skill's hand-offs: the skills the kit lists it as taking output from (`listed`,
     None when the kit does not list the skill) and each hand-off case's source and soundness."""
     return {"listed": None if listed is None else sorted(listed),
             "cases": {i: {"from": c.data["handoff"]["from"], "sound": c.data["handoff"]["sound"]}

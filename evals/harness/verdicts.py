@@ -203,7 +203,8 @@ def missing(measures):
         "task cases: none"] * (not measures["task_cases"]) + (
         ["situations: the skill is not in evals/situations.json"] if listed is None else
         [f"situation {name}: no case" for name in measures.get("uncovered", [])]) + (
-        ["hand-offs: the skill is not in evals/handoffs.json"] if measures.get("handoffs_listed") is None else
+        ["hand-offs: none recorded (the skill is not in evals/handoffs.json, or the round was planned before "
+         "hand-offs)"] if measures.get("handoffs_listed") is None else
         [f"hand-off from {pair}: no case" for pair in measures.get("handoffs_uncovered", [])])
 
 

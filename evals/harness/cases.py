@@ -37,8 +37,8 @@ case.json fields:
   which the run reaches only through the stand-in code host (`codehost.py`). It is hashed with the case. A thread
   case declares `commits`, the last on the pull request's head branch (`world.py`), and lists `jq` in `tools`.
 - `handoff`: in a task case only, `{"from", "file", "sound"}`, and `"twin"` when `sound` is false: the skill whose
-  output the world holds, that file's world path, whether it is sound, and a faulty case's sound twin, the case it
-  differs from in that file only (`handoffs.py`, doc 12, Hand-offs).
+  output the world holds, that output's world path (a file or a folder), whether it is sound, and a faulty case's
+  sound twin, the case it differs from in that output only (`handoffs.py`, doc 12, Hand-offs).
 - `internal_world`: in a case of an internal skill only, `{"remove": [paths], "jobs": [rows]}`, `jobs` optional:
   the world is the skill's internal world (`internal.py`, doc 12, Internal worlds) with `world/` copied on top,
   when the case has one, the `jobs` rows added to the Jobs table of `v2/roles.md`, its release rebuilt and checked,
@@ -186,8 +186,8 @@ def is_handoff(value):
     if not isinstance(value, dict):
         return False
     if value.get("sound") is False:
-        return set(value) == {"from", "file", "sound", "twin"} and is_path(value["twin"]) and "/" not in value[
-            "twin"] and shaped({k: v for k, v in value.items() if k != "twin"})
+        return set(value) == {"from", "file", "sound", "twin"} and is_name(value["twin"]) and shaped(
+            {k: v for k, v in value.items() if k != "twin"})
     return shaped(value)
 
 
