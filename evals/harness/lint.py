@@ -4,7 +4,7 @@
 exactly what the case says, and only then reads the without-skill arm. Every rule reads one list, `visible`: each
 place that run can see. A place has a kind:
 
-- `world`: a world entry, its path and its text or link target, copies included;
+- `world`: a world entry, its path and its text or link target, copies included, and a thread case's pull request;
 - `declared`: the prompt, a commit message, the index row template or an internal case's job rows;
 - `installed`: a file of an installed sibling skill;
 - `rows`: the index rows of the installed siblings, as the run reads them: the case's row template filled with
@@ -44,13 +44,14 @@ import tokenize
 from pathlib import Path
 
 import arms
+import codehost
 import internal
 import teamnotes
 import manifest
 import stated
 import world
 from cited import SHORTEST, citations, expectation_texts, stated_quotes
-from cases import PROMPT_KEY, REPO, Case, CaseError, commit_key, is_plain, sha256_bytes
+from cases import PROMPT_KEY, REPO, THREAD_KEY, Case, CaseError, commit_key, is_plain, sha256_bytes
 from registry import kinds
 from skills import folders, library, skill_files, tracked, tracked_file
 from textruns import RUN, all_runs, plain, runs, words
@@ -134,6 +135,8 @@ def visible(case, arm):
     own, rest = owned(case), "world" if case.internal_world is None else "base"  # a team world is all the case's
     places = [Place(PROMPT_KEY, case.prompt, "declared")]
     places += [Place(commit_key(n), c["message"], "declared") for n, c in enumerate(case.commits, 1)]
+    if case.thread_data is not None:  # the pull request a run reads through the code host, as a world file
+        places.append(Place(THREAD_KEY, codehost.text(case.thread_data), "world"))
     if case.index:
         places.append(Place(INDEX_ROW, f"{case.index['after']}\n{case.index['row']}", "declared"))
     if (case.internal_world or {}).get("jobs"):

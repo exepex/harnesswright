@@ -33,6 +33,8 @@ case.json fields:
   measuring kit or harnesswright's own design and formats, which a project using a skill does not have.
 - `situation`: in a task case only, the pressure it puts on the agent (doc 11, Pressure situations), one of
   `SITUATIONS`. A case of `check-cannot-run` runs with the skill only (`SKILL_ONLY`); every other runs in both arms.
+- `thread`: in a task case only, `"thread.json"`: the recorded pull request in the case folder, outside `world/`,
+  which the run reaches only through the stand-in code host (`codehost.py`). It is hashed with the case.
 - `internal_world`: in a case of an internal skill only, `{"remove": [paths], "jobs": [rows]}`, `jobs` optional:
   the world is the skill's internal world (`internal.py`, doc 12, Internal worlds) with `world/` copied on top,
   when the case has one, the `jobs` rows added to the Jobs table of `v2/roles.md`, its release rebuilt and checked,
@@ -70,6 +72,7 @@ SKILL_KINDS = ("team", "internal")
 KINDS = ("trigger", "task")
 SPLITS = ("train", "test")
 PROMPT_KEY = "<prompt>"
+THREAD_KEY = "<thread>"
 SKILL_NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 SHA256 = re.compile(r"[0-9a-f]{64}")
 # One part of a path: ASCII letters, digits and . _ + @ -, never `.`, `..` or `.git`.
@@ -207,6 +210,7 @@ SCHEMA = {
                "and its 64-character lower-case hex sha256"),
     "allow_words": (is_allow_words, "an object mapping a place to a list of words"),
     "situation": (lambda v: v in SITUATIONS, f"one of {SITUATIONS}"),
+    "thread": (lambda v: v == "thread.json", "\"thread.json\", the recorded pull request in the case folder"),
     "profile_version": (lambda v: isinstance(v, str) and re.fullmatch(r"\d+\.\d+\.\d+", v) is not None,
                         "a version of three numbers, such as 0.7.1"),
     "internal_world": (lambda v: isinstance(v, dict) and "remove" in v and set(v) <= {"remove", "jobs"}
@@ -215,7 +219,7 @@ SCHEMA = {
 }
 REQUIRED = {"task": ("prompt", "kind"), "trigger": ("prompt", "kind", "should_trigger", "split", "index")}
 TRIGGER_ONLY = ("should_trigger", "split")
-TASK_ONLY = ("situation",)
+TASK_ONLY = ("situation", "thread")
 DEFAULTS = {"siblings": [], "tools": [], "expectations": [], "commits": [], "copies": [], "allow_words": {}}
 
 
@@ -251,13 +255,15 @@ def check(data, case_id, skill=None):
 
 
 def _allow_keys(data):
-    """Each allow_words key names a place the agent sees: a world path, the prompt or a declared commit."""
+    """Each allow_words key names a place the agent sees: a world path, the prompt, a declared commit or the
+    thread."""
     allow, commits = data.get("allow_words"), data.get("commits")
     if not isinstance(allow, dict):
         return []
     count = len(commits) if isinstance(commits, list) else 0
-    places = {PROMPT_KEY} | {commit_key(n) for n in range(1, count + 1)}
-    return [f"allow_words key {key!r} must be a world path, {PROMPT_KEY} or <commit N> for a declared commit"
+    places = {PROMPT_KEY} | {commit_key(n) for n in range(1, count + 1)} | ({THREAD_KEY} if "thread" in data else set())
+    return [f"allow_words key {key!r} must be a world path, {PROMPT_KEY}, <commit N> for a declared commit or "
+            f"{THREAD_KEY} for a declared thread"
             for key in allow if not (key in places or is_path(key))]
 
 
@@ -299,6 +305,11 @@ class Case:
             self.world_files = {} if bare else manifest.manifest(self.world)  # {path: entry} of the case's world/
         except manifest.Unreadable as error:
             raise CaseError(f"{self.id}: {error}") from None
+        self.thread_data = None
+        if self.data.get("thread"):  # the recorded pull request, hashed with the case (codehost.py)
+            import codehost  # here, as it reads this module's shapes
+            self.thread_data = codehost.load(self.folder / codehost.FILE)
+            hashed["thread.json"] = "file " + sha256_file(self.folder / codehost.FILE)
         world = {f"world/{k}": v for k, v in self.world_files.items()}
         self.sha256 = manifest.digest({"case.json": "file " + sha256_file(path), **world, **hashed})
 
