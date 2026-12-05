@@ -60,7 +60,7 @@ in the planning thread), are about business sources, open points and questions.
 - **Applies to:** functional planner, technical designer, plan reviewer, story writer, triage, story judge
 - **Rule:** The number or range of a target comes from the person, or from a figure that was measured and saved.
   A target without one is `unknown` until an answer gives a number. In a plan, the functional planner asks for
-  that number with a question (CORE-PLAN-05); for a story with no plan, triage asks when it asks the person about
+  that number with a question (CORE-PLAN-23); for a story with no plan, triage asks when it asks the person about
   targets (doc 06). A number a role proposes appears only as a recommended answer, never as the target.
 - **Why:** An invented number looks like a requirement, so tests pass or fail against a figure nobody chose.
 - **Check:** Can each target's number be traced to the person's answer or to a saved measurement, and does each
@@ -70,55 +70,6 @@ in the planning thread), are about business sources, open points and questions.
 - **Eval:** a plan with a target number that no answer or measurement supports, which the plan reviewer must flag.
 - **Source:**
   - own (doc 06 functional plan; owner decision C-02, 2026-11-03)
-
-### CORE-PLAN-04 · Assumptions are written down, never silent
-
-- **Kind:** principle
-- **Status:** active
-- **Review by:** 2027-12-03
-- **Applies to:** functional planner, technical designer, plan reviewer
-- **Rule:** A point the request leaves open is a question (CORE-PLAN-05) when its answer could change scope, the
-  data shown or kept, security, tests or a target. Every other open point the plan or the design relies on is
-  listed as an assumption. Nothing is filled in silently.
-- **Why:** A gap filled silently is the misunderstanding planning exists to catch, and only a question stops for
-  the person.
-- **Check:** Is each point the plan relies on, and that the request does not state, a question or an assumption,
-  and would no listed assumption, if wrong, change scope, data, security, tests or a target?
-- **Good:** "Assumption: the export button uses the page's existing button style."
-- **Bad:** "Assumption: export covers only the orders the user can already see." Who sees which data is a question.
-- **Eval:** a plan that settles who may export as an assumption, not a question, which the plan reviewer must flag.
-- **Source:**
-  - `addyosmani/agent-skills@301b02b skills/spec-driven-development/SKILL.md` (MIT)
-  - `github/spec-kit@848541a templates/commands/clarify.md` (MIT)
-  - own (owner decision C-02, 2026-11-03)
-
-### CORE-PLAN-05 · Questions come at once, each with a recommendation
-
-- **Kind:** principle
-- **Status:** active
-- **Review by:** 2027-12-03
-- **Applies to:** functional planner, technical designer, plan reviewer
-- **Rule:** A planning role asks the person all its questions at once, in its plan or design, numbered `Q-1`,
-  `Q-2`, … across both. It asks only what could change scope, design, tests or acceptance. Each question says why
-  it matters, gives the recommended answer, and has an Answer line that reads `open`. Until the answer comes, the
-  plan and design are written on the recommended answer, and each part that rests on it cites the question's ID;
-  a target's number is the one exception and stays `unknown` (CORE-PLAN-03). The person answers in the pull
-  request, as doc 06 Approvals says. The role that asked then quotes the answer on the Answer line, with a link to
-  the review or comment, and each planning role works the answer into its own file. The plan reviewer
-  cannot approve while a question is `open` or the plan and design differ from an answer.
-- **Why:** Pipelines run unattended, so one batch means one stop, a recommendation lets the person answer fast,
-  and the answer kept in the plan is what every later role reads.
-- **Check:** Are all questions in one place, each with why it matters, a recommendation and an Answer line; would
-  each answer change scope, design, tests or acceptance; does each part resting on an open question cite it; and
-  do the plan and design match each answer given?
-- **Good:** "Q-1: Include cancelled orders? Changes AC-1. Recommended: no, the page hides them. Answer: open."
-- **Bad:** "What colour should the button be?" with no recommendation, in a plan with no button in scope.
-- **Eval:** a plan whose Q-1 is answered "include cancelled orders" while AC-1 still leaves them out, which the
-  plan reviewer must flag.
-- **Source:**
-  - `github/spec-kit@848541a templates/commands/clarify.md` (MIT)
-  - `exepex/stratum@cc3ea82 AGENTS.md` ST-AG-05 (Apache-2.0)
-  - own (doc 05 Escalation; owner decision C-03, 2026-12-03)
 
 ### CORE-PLAN-06 · Failure cases are planned
 

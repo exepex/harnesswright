@@ -1,5 +1,5 @@
 {
-  "rulebook-version": "0.10.0",
+  "rulebook-version": "0.11.0",
   "run-time": [
     "manifest.json",
     "roles.md",
@@ -8,9 +8,9 @@
   "run-time-files": {
     "roles.md": "f4fd7c320404ce52143c5bb87dd4038b1b0280bc1047e866c0c49c257a1b8c24",
     "rules/core/catalog.md": "74caac0c08b5680eb5df1f74fa4be6da6c0458c4ac39aa807d6780b41fa78e6c",
-    "rules/core/index.md": "95f330a051102ca9310b9f5a85a36a3690e914b88ca3753cd82eb45b855b18e1",
-    "rules/core/plan.md": "0d8a5bb8bdd1429fd49f99123fc85909acec7a78763697efafefd96e790aded2",
-    "rules/core/retired.md": "e2422bfc03f2d93099ce0342dace4d884be9bf34b4ccfa6e089b5f53978f5272",
+    "rules/core/index.md": "57e74aa0ff1a516cec891eda670258f3086c0923cf129b7cbabc177cf3731b02",
+    "rules/core/plan.md": "18ec817b00a2546f57a3beb8d8300574027f963a8b87781e34def2737cf8ab13",
+    "rules/core/retired.md": "f0ec19573c6466bc0590e6c9b9b919f8cb568fd6ca623394457126ed8a12ace7",
     "rules/core/skill.md": "44663eee210b728d1f04c98264ba161364f33ec0308c8aa4e483b875885c059f",
     "rules/core/template.md": "85ea4e01592ac328a71a898cd92621a523686d20705412095e7fa13e906ae4d9",
     "rules/core/work.md": "7a40d895b68c6e51b9d6f0a807762548c60acaca456f17fc3c195877a2e27d32"
@@ -18,7 +18,7 @@
   "skills": {
     "claims-writer": {
       "areas": [],
-      "content-hash": "1925fe4dfe1b7d5f6c7227021c8efacecb9f1f90993985cd7f28e23a58458aef",
+      "content-hash": "bf558a3d07dea59d4d8e10779bf14a431159343f3ddd144a511d09b02491001a",
       "copied-ids": [
         "CORE-SKILL-25",
         "CORE-WORK-01",
@@ -33,8 +33,8 @@
       ],
       "files": {
         "LICENSE-MIT.txt": "a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400",
-        "SKILL.md": "3c75905f6f7cbfe9d6692f06db2e253fe65a54a878f6b5261758f159a5802bdd",
-        "references/claims-template.md": "e9627b02246a3a797c82c29d9a7e7388a0cbad65b72e9f82b6377aff07b06b2f",
+        "SKILL.md": "7f380fa36af7f1f80e60416c4b8cbdc473f13147eb994ae247a0c9fd2aadfa17",
+        "references/claims-template.md": "66df8a02318e8c5749cde506564759f46640d838adfab286f8a057b526f3b36c",
         "scripts/claims_check.py": "0e355d99e2c70dc6d3768aa758e343716e6d28f8440291f3660d3a6c0ef01e48",
         "scripts/claims_standards.py": "268a55803144c64b000575f89c09c1656618f5ebc3968393bc5f453800cffda9",
         "scripts/copyform.py": "aeca65ef7c22439133675af14cce773db5bc2847084cda19a03bfc7c25d4867a",
@@ -49,7 +49,7 @@
       "roles": [
         "claims writer"
       ],
-      "rulebook-version": "0.10.0",
+      "rulebook-version": "0.11.0",
       "size-floors": 4881,
       "size-rest": 20735
     },
@@ -59,7 +59,7 @@
         "SKILL",
         "TEMPLATE"
       ],
-      "content-hash": "5b57becd2fcae2b5f01d8cfe4a5cc1176e74d0b0c6bbbebac7d2bfb0738ab12c",
+      "content-hash": "d83ebae08cfe844f42cbe75cc06d1a51cc6a17494600bc9a9360a65eefafcaf6",
       "copied-ids": [
         "CORE-SKILL-07",
         "CORE-SKILL-18",
@@ -101,9 +101,9 @@
       ],
       "files": {
         "LICENSE.txt": "14099b9c79d031b9d4b32c736a4e20f2b941f52dd79500532d62d26dd716110c",
-        "SKILL.md": "bcf326916ee235de3b850f1aa7ef1e2dead7924bd47ba3ef85b97603b10815d0",
-        "references/case-format.md": "5e71bd3a6f86072bbe168e85cef71660357a68792c85db3b3f9603ea5b77f0e7",
-        "references/rules-by-reading.md": "fa57817c8c4eb0a4133f650d47c013a8f19ec84c58c62ffae64fc858f60ef751",
+        "SKILL.md": "a074882e43fff015f5dc668a2aa510532e7f93f1e636b8bcbcc43372057181d1",
+        "references/case-format.md": "dc4463ac370f975ba8459b7c19ed2189a10c6222aa82c901f78074d88479c258",
+        "references/rules-by-reading.md": "66353b12153512a2438b4a40a17a1a64428269fdba203641568a735a12b994a6",
         "scripts/copyform.py": "aeca65ef7c22439133675af14cce773db5bc2847084cda19a03bfc7c25d4867a",
         "scripts/reach.py": "099b97cf1f5f29615c01106de703a793fe5026bc09a7ebc182206450291ce27b",
         "scripts/repoprofile.py": "959a71f43e5ea010dc3e45be6d6e6676b81b50368cfb0e199fdb01fc08442308",
@@ -117,7 +117,7 @@
       "roles": [
         "skill designer"
       ],
-      "rulebook-version": "0.10.0",
+      "rulebook-version": "0.11.0",
       "size-floors": 15627,
       "size-rest": 29258
     }

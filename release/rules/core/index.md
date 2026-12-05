@@ -51,8 +51,8 @@ Built by reading, because no index script exists yet for v2. Not verified (HW-RU
 | CORE-PLAN-01 | Every acceptance criterion is testable | floor | active | [plan.md](plan.md) |
 | CORE-PLAN-02 | A criterion says what, not how | principle | active | [plan.md](plan.md) |
 | CORE-PLAN-03 | No number is ever invented | floor | active | [plan.md](plan.md) |
-| CORE-PLAN-04 | Assumptions are written down, never silent | principle | active | [plan.md](plan.md) |
-| CORE-PLAN-05 | Questions come at once, each with a recommendation | principle | active | [plan.md](plan.md) |
+| CORE-PLAN-04 | Assumptions are written down, never silent | principle | retired | [retired.md](retired.md) |
+| CORE-PLAN-05 | Questions come at once, each with a recommendation | principle | retired | [retired.md](retired.md) |
 | CORE-PLAN-06 | Failure cases are planned | principle | active | [plan.md](plan.md) |
 | CORE-PLAN-07 | One planned item, one capability | principle | active | [plan.md](plan.md) |
 | CORE-PLAN-08 | The design starts from the code that exists | principle | active | [plan.md](plan.md) |
