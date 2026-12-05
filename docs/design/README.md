@@ -65,4 +65,4 @@ Every document uses these words with these meanings. Do not use other words for 
 | Waiver | A dated, approved permission for one application or one story not to follow one rule that is not a floor. |
 | Contract | The fixed shape of a file one role hands to another. |
 | Panel | Several independent agents that vote on one judgment. |
-| Capability | Access to an outside system, provided by an MCP server, a CLI or nothing. |
+| Capability | Access to an outside system, provided by an MCP server, a CLI, a folder in the repository (read-only) or nothing. |

@@ -61,7 +61,7 @@ Independence is what makes a vote worth anything:
 
 | Role | Read code | Write code | Run tools and tests | Outside systems |
 |---|---|---|---|---|
-| Triage, functional planner, technical designer, story writer, UAT handoff | Yes | No | Read-only commands | Read the issue tracker; planners also read business sources and publish their own plan (below) |
+| Triage, functional planner, technical designer, story writer, UAT handoff | Yes | No | Read-only commands | Read the issue tracker; the functional planner and technical designer also read business sources and publish their own plan (below) |
 | Implementer, test writer | Yes | Yes, in its own worktree | Yes | None by default |
 | Standards reader, toolchain check, claims writer | Yes | Run folder only | Yes | None |
 | Reviewers, judges, verifier, adjudicator, rule keeper | Yes | No | Yes, read-only | Read the code host; the plan reviewer also reads business sources |

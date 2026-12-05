@@ -49,10 +49,11 @@ models:                             # model class -> concrete model, changed in 
 capabilities:
   code-host: { via: cli, tool: gh }
   issue-tracker: { via: mcp, server: linear }
+  docs: { via: mcp, server: confluence }
   observability: { via: none }
 
 planning:                           # optional; read by the planning roles only
-  sources:                          # business sources the planners search before writing a plan
+  sources:                          # business sources the functional planner searches
     - { what: business docs, capability: docs, place: "space PAY" }
     - { what: glossary, capability: docs, place: "page Payments glossary" }
 
@@ -84,8 +85,8 @@ process:
 ## Format
 
 The profile and each `layer.yaml` use a small part of YAML, and the standards reader stops on anything else, naming
-the file and line. The sections it skips (`toolchain`, `scripts`, `models`, `capabilities`, `process`, `planning`) are not
-checked past their first line, but their lines must be indented with spaces; any section not in the table
+the file and line. The sections it skips (`toolchain`, `scripts`, `models`, `capabilities`, `process`, `planning`)
+are not checked past their first line, but their lines must be indented with spaces; any section not in the table
 above stops the run.
 
 - A line is `key: value`, `key:` with a more indented block under it, or a list item `- ` under its key. The lines
@@ -131,11 +132,11 @@ provided in this repository.
 | `ci` | Pipeline results and logs | The code host, a CI CLI |
 | `observability` | Logs, metrics and traces, read-only | A Datadog or Grafana MCP server |
 | `incident` | Incident records | A ServiceNow or PagerDuty MCP server |
-| `docs` | Team wiki pages: read; and publishing a plan for review, for the planners only | A Confluence or Notion MCP server |
+| `docs` | Team wiki pages: read; and, for the functional planner and the technical designer only, publishing their plan for review | A Confluence or Notion MCP server |
 | `chat` | Post a summary or an escalation | A Slack MCP server |
 
 A provider is `mcp` (with a server name), `cli` (with a tool name), `files` (with a `folder` in the repository,
-for a `docs` capability whose pages are files there) or `none`.
+for a `docs` capability whose pages are files there; read-only, so a plan is never published through it) or `none`.
 
 Why capabilities instead of naming MCP servers in roles:
 
@@ -156,8 +157,8 @@ that each listed capability is reachable, and stops naming the one that is not
 ([12 · Verdicts](12-verdicts.md), Stop and prerequisites). It searches each source and records its searches in the
 plan. With no `planning` section, plans rest on the request, the code and the person's answers, and say so.
 
-Approving a plan is not in the profile. A person approves it outside the roles, and the runtime starts the next step
-([05 · Process](05-process.md)).
+Who approves a plan is not in the profile. A person approves it outside the roles, and the runtime starts the next
+step ([05 · Process](05-process.md)); `process.gates.plan-approval` says only at which tiers the runtime waits.
 
 ## The release and the layers
 
