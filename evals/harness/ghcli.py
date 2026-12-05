@@ -79,6 +79,8 @@ def _pr_view(args, thread):
         else:
             asked = arg
     full = f"{thread['repository']['owner']}/{thread['repository']['name']}"
+    if "repo" in options and asked is None:  # the CLI's own flag error (pkg/cmd/pr/view/view.go)
+        return "", "argument required when using the --repo flag\n", 1, None
     if not _names_repo([options["repo"]] if "repo" in options else [], thread):
         return f"gh pr view --repo {options['repo']} is not supported"
     if ("json" in options and "comments" in options) or ("jq" in options and "json" not in options):

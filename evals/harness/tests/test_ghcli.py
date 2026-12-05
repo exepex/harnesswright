@@ -65,6 +65,10 @@ class PullRequest(unittest.TestCase):
         self.assertEqual((answer.stdout, answer.code), ("", 1))
         self.assertIn("Could not resolve to a PullRequest with the number of 8", answer.stderr)
 
+    def test_repo_without_a_pull_request_is_the_cli_s_flag_error(self):
+        answer = ask("pr", "view", "-R", "acme/notes", "--json", "number")
+        self.assertEqual(answer, Answer("", "argument required when using the --repo flag\n", 1))
+
     def test_a_pull_request_write_is_refused(self):
         for argv, mutation in ((["pr", "comment", "7", "-b", "ok"], "addComment"),
                                (["pr", "review", "7", "--approve"], "addPullRequestReview"),
