@@ -99,7 +99,7 @@ class Gate(TempCase):
 
         planted = mock.Mock(side_effect=AssertionError("the fault gate's runs are never extended"))
         with mock.patch.object(gates, "run_one", run_one), mock.patch.object(gates, "check_one", lambda r, m: {}), \
-                mock.patch.object(gates, "pinned_stop", lambda r, m: None), mock.patch.object(faults, "run", planted), \
+                mock.patch.object(gates, "pinned_stop", lambda *args: None), mock.patch.object(faults, "run", planted), \
                 mock.patch.object(grades, "grade", lambda r, m, f: {"runs": [], "goldens": {}}), \
                 mock.patch.object(labels, "labels", decide), mock.patch.object(prices, "load", lambda repo: {}):
             outcome = extras.extra_gate(r)

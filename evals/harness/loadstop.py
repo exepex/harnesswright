@@ -15,5 +15,6 @@ LOAD_LINE = 10  # the round stops when more than one in LOAD_LINE pinned tries a
 
 def broken(missed, tries, left=0):
     """True when `missed` tries not loaded of `tries` pinned tries made, with `left` pinned slots not yet run, can
-    no longer end at or under one in `LOAD_LINE`: each slot left adds at least one try, and a loaded one no miss."""
+    no longer end at or under one in `LOAD_LINE`: the best end is every slot left loading on its first try, which
+    adds one try and no miss each."""
     return missed > 0 and LOAD_LINE * missed > tries + left

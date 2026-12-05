@@ -122,7 +122,9 @@ A pipeline loads a skill on purpose. A round does the same, and proves it.
   it, the round stops as a harness fault: the pin is broken, not the skill. The run gate checks after each run
   whether the round can still end at or under that line if every pinned run left loads, and stops it as soon as it
   cannot. So a broken load stops the round within its first few runs, and an unlucky start never stops a healthy
-  round. The stop is reported, never worked around. A pinned-load probe checks the pin before any real run.
+  round. In a small round one miss already crosses the line: with fewer than ten pinned slots, one try that is not
+  loaded stops it even if its retry loads. The stop is reported, never worked around. A pinned-load probe checks the
+  pin before any real run.
 - The label gives the pinned-load rate per arm.
 - **Trigger runs are not pinned.** Whether a host picks the skill by itself is measured by the trigger cases and
   reported as its own label line: the trigger label. A task verdict never reads it. In a trigger run an inferred
