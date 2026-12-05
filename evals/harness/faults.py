@@ -65,6 +65,13 @@ class Setup:
         self.made = []  # every containment a fault made, whose scrub every reason passes through
         self.root.mkdir(parents=True, exist_ok=True)
 
+    @classmethod
+    def of(cls, r, adapter, case, root, drift, model, host_version):
+        """The setup of a round `r` (`gates.Round`) on one host: the one way a round's faults, or a cross-model
+        pass's, get the round's skills, repository, time budget, containment and manifest record."""
+        return cls(adapter, case, r.skills, root, drift, model=model, host_version=host_version, timeout=r.timeout,
+                   repo=r.repo, record=r.record, **r.containment)
+
     def folder(self):
         """A new folder under `root` whose name says nothing about the fault or the arm."""
         return Path(tempfile.mkdtemp(prefix="f-", dir=self.root))

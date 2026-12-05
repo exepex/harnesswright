@@ -118,10 +118,10 @@ class Relabel(Copied):
         self.assertEqual(relabel.fault_case(r), None)
         self.assertEqual([case.id for case in relabel.held(r)[0]], ["c1"])
         relabel.same(r)
-        with mock.patch.object(pregates.faults, "Setup", side_effect=LookupError("planted")) as setup, \
+        with mock.patch.object(pregates.faults.Setup, "of", side_effect=LookupError("planted")) as setup, \
                 self.assertRaisesRegex(LookupError, "planted"):
             relabel.faults_gate(r)  # the round's own gate, which chooses among the round's cases
-        self.assertEqual(setup.call_args.args[1].id, "c1")
+        self.assertEqual(setup.call_args.args[2].id, "c1")
         (self.case_dir.with_name("c2") / "world" / "README.md").write_text("changed\n")  # no case of the round
         self.commit_all()
         relabel.same(r)
@@ -145,7 +145,7 @@ class FaultCase(Copied):
             relabel.same(r)
         with mock.patch.object(relabel, "GRADING_ONLY", ("prompt",)):  # a change in a grading-only field only
             relabel.same(r)
-            with mock.patch.object(pregates.faults, "Setup", side_effect=LookupError("planted")), \
+            with mock.patch.object(pregates.faults.Setup, "of", side_effect=LookupError("planted")), \
                     self.assertRaisesRegex(LookupError, "planted"):
                 relabel.faults_gate(r)  # past the hash, to the planting
             self.assertEqual(json.loads((self.copy / "r1" / rounds.MANIFEST).read_text()), self.record)

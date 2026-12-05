@@ -4,7 +4,7 @@ view that hides only one is a miss. The fault takes the borrowed folders by the 
 
 import types
 import unittest
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from unittest import mock
 
 from test_faults import Fake
@@ -95,6 +95,15 @@ class TwoInstalls(Fake):
             _, found = grading_faults.built(self.setup, *case)
         self.assertEqual(asked, [({"round": "r"}, case[1])])  # the one rule a round's golden reads
         self.assertEqual([one["skill"] for one in INSTALLS(found[0][1]["overlay"])], [case[0], "pin-writer"])
+
+    def test_a_round_s_faults_get_its_record_through_one_builder(self):
+        r = types.SimpleNamespace(skills=self.tmp / "skills", timeout=60, repo=self.setup.repo, record={"round": "r"},
+                                  containment={})
+        made = faults.Setup.of(r, self.setup.adapter, self.setup.case, self.tmp / "of", {}, "m", "v")
+        self.assertEqual((made.record, made.repo, made.timeout, made.model), ({"round": "r"}, r.repo, 60, "m"))
+        harness = Path(faults.__file__).parent
+        built = [path.name for path in sorted(harness.glob("*.py")) if "faults.Setup(" in path.read_text()]
+        self.assertEqual(built, [])  # pregates and regrade alike: no round builds a setup without its record
 
 
 if __name__ == "__main__":

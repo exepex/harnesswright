@@ -187,8 +187,7 @@ def prove(r, module, model, tools, seed):
     case = r.cases[sorted(r.cases)[0]]
     version = proved["version"] = rounds.host_version(module, **r.containment)["version"]
     with tempfile.TemporaryDirectory(prefix="hw-f-") as scratch:
-        setup = faults.Setup(module, case, r.skills, scratch, found["drift"], model=model, host_version=version,
-                             timeout=r.timeout, repo=r.repo, **r.containment)
+        setup = faults.Setup.of(r, module, case, scratch, found["drift"], model, version)
         try:
             for entry in entries:
                 for place in grader_faults.PLANTS[entry["id"]][1]:

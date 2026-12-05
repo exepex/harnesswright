@@ -5,6 +5,7 @@ import json
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 from test_gates import EXPECTATIONS, Gated
 from test_runs import DRIFT
@@ -118,6 +119,15 @@ class Graded(Pages):
         # Two runs and three goldens (the pair's twin too), each graded by two fresh graders with the host's model,
         # on q2 and q4 alone.
         self.assertEqual(calls, [("named-model", ["q2", "q4"])] * 10)
+
+    def test_the_gate_asks_for_the_pairs_of_every_skill_grades_named_gives(self):
+        seen, gate = [], goldens.gate
+        recording = lambda case, found, graded, named=(): seen.append(named) or gate(case, found, graded, named)
+        with mock.patch.object(grades, "named", lambda r, case: ("haiku-writer", "pin-writer")), \
+                mock.patch.object(goldens, "gate", recording):
+            outcome = self.graded([POND], answering(pond))
+        self.assertEqual(seen, [("haiku-writer", "pin-writer")])  # the one place the gate's names come from
+        self.assertIn("naming pin-writer", outcome["goldens"]["haiku-writer/c1"]["q2"])
 
     def test_a_run_stays_ungraded_on_a_question_whose_goldens_were_missed(self):
         outcome = self.graded([POND], answering(lambda page: "yes"))
