@@ -12,9 +12,9 @@ file holds it. The thread records:
 - `reviews`: each `{id, user, author_association, state, body, submitted_at, html_url}`;
 - `issue_comments` and `review_comments`: each `{id, user, author_association, body, created_at, html_url}`.
 
-An account is `{login, type}`, its type `User` or `Bot`, a bot's login ending in `[bot]`. Logins are lower-case on
-purpose, as the cases write them. Ids are unique across the thread. The thread's text, every string in it, is a place
-the world lint reads like a world file (`text`), and the file is world text, never eval text.
+An account is `{login, type}`, its type `User` or `Bot`, a bot's login, and only a bot's, ending in `[bot]`. Logins
+are lower-case on purpose, as the cases write them. Ids are unique across the thread. The thread's text, every string
+in it, is a place the world lint reads like a world file (`text`), and the file is world text, never eval text.
 
 Standard library only.
 """
@@ -54,14 +54,14 @@ def _time(value):
 
 
 def _account(value):
-    """`{login, type}`: a lower-case name, and a bot's login that name with `[bot]` after it, as the code host
-    shows an app's account."""
+    """`{login, type}`: a lower-case name, and a bot's login, and only a bot's, that name with `[bot]` after it, as
+    the code host shows an app's account."""
     if not (isinstance(value, dict) and set(value) == {"login", "type"} and value["type"] in TYPES):
         return False
-    login = value["login"]
-    if value["type"] == "Bot" and isinstance(login, str) and login.endswith("[bot]"):
-        login = login[:-len("[bot]")]
-    return is_name(login)
+    login, bot = value["login"], value["type"] == "Bot"
+    if not isinstance(login, str) or login.endswith("[bot]") != bot:
+        return False
+    return is_name(login[:-len("[bot]")] if bot else login)
 
 
 ACCOUNT = _account

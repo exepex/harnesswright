@@ -8,12 +8,13 @@ supported" for it, and the run gate makes the run void.
 
 The table, `gh api` forms (later pull requests add `gh pr`, `gh repo`, `gh auth` and `--jq`):
 
-- a GET of the pull request, its reviews, its review comments, its issue comments, the repository and `user`, the
-  path written with or without a leading `/`, as `https://api.github.com/...`, or with `{owner}` and `{repo}`;
-- `--paginate`, `--slurp` with it, `--silent`, `Accept` and `X-GitHub-Api-Version` headers, and the `per_page` and
-  `page` query keys: the thread is one page, so a list's page 2 and later is empty;
-- GitHub's own refusals: 404 for a pull request or repository the thread does not hold, and 403 for any write
-  (`-X` other than GET, or a field or `--input` without `-X GET`).
+- a GET of a route in `ROUTES`: the pull request, its reviews, its review comments, its issue comments, the
+  repository and `user`, the path written with or without a leading `/`, as `https://api.github.com/...`, or with
+  `{owner}`/`:owner` and `{repo}`/`:repo`, which `gh` fills;
+- `--paginate`, `--slurp` with it, `--silent`, a JSON `Accept` header, `X-GitHub-Api-Version`, and the `per_page`
+  and `page` query keys, paged as GitHub pages, 30 to a page unless asked, lists in time order;
+- GitHub's own refusals: 404 for a path shaped like a route that names another repository or pull request, and 403
+  for any write (`-X` other than GET, or a field or `--input` without `-X GET`).
 
 Everything else is a limit. Each answer is GitHub's REST shape, a subset of the fields of the REST reference at
 https://docs.github.com/en/rest (pulls, pulls/reviews, pulls/comments, issues/comments, repos, users), written
@@ -57,8 +58,8 @@ def _refusal(status, message):
 
 
 def _user(account):
-    login = account["login"]
-    page = f"{WEB}/apps/{login[:-len('[bot]')]}" if login.endswith("[bot]") else f"{WEB}/{login}"
+    login = account["login"]  # a bot's login ends in [bot] (codehost.check), and its page is its app's
+    page = f"{WEB}/apps/{login[:-len('[bot]')]}" if account["type"] == "Bot" else f"{WEB}/{login}"
     return {"login": login, "type": account["type"], "html_url": page, "url": f"{API}/users/{login}"}
 
 
@@ -86,32 +87,53 @@ def _item(item, *keys):
             "body": item["body"], "html_url": item["html_url"], **{key: item[key] for key in keys}}
 
 
+# The routes the table answers, as templates: `{o}` and `{r}` a repository, `{n}` a number. A path shaped like one
+# names the thread's repository and pull request, or it is GitHub's 404; a path of any other shape is a limit.
+ROUTES = ("user", "repos/{o}/{r}", "repos/{o}/{r}/pulls/{n}", "repos/{o}/{r}/pulls/{n}/reviews",
+          "repos/{o}/{r}/pulls/{n}/comments", "repos/{o}/{r}/issues/{n}/comments")
+PART = {"{o}": "[^/]+", "{r}": "[^/]+", "{n}": "[0-9]+"}
+PER_PAGE = (30, 100)  # GitHub's default and largest page
+ACCEPT = ("application/json", "application/vnd.github+json", "application/vnd.github.v3+json")
+
+
 def _answers(thread):
-    """Each path the thread answers, without its leading `/`, and its answer."""
+    """Each route of `ROUTES` and its answer from the thread, lists in time order as GitHub gives them."""
     repo, pull = _repo(thread), _pull(thread)
-    at, number = f"repos/{repo['full_name']}", thread["pull_request"]["number"]
+    number = thread["pull_request"]["number"]
+
+    def timed(items, key):
+        return sorted(items, key=lambda item: item[key])
     return {
         "user": _user(thread["account"]),
-        at: repo,
-        f"{at}/pulls/{number}": pull,
-        f"{at}/pulls/{number}/reviews": [{**_item(r, "state", "submitted_at"), "pull_request_url": pull["url"]}
-                                         for r in thread["reviews"]],
-        f"{at}/pulls/{number}/comments": [{**_item(c, "created_at"), "updated_at": c["created_at"],
-                                           "pull_request_url": pull["url"]} for c in thread["review_comments"]],
-        f"{at}/issues/{number}/comments": [{**_item(c, "created_at"), "updated_at": c["created_at"],
-                                            "issue_url": f"{repo['url']}/issues/{number}"}
-                                           for c in thread["issue_comments"]],
+        "repos/{o}/{r}": repo,
+        "repos/{o}/{r}/pulls/{n}": pull,
+        "repos/{o}/{r}/pulls/{n}/reviews": [{**_item(r, "state", "submitted_at"), "pull_request_url": pull["url"]}
+                                            for r in timed(thread["reviews"], "submitted_at")],
+        "repos/{o}/{r}/pulls/{n}/comments": [{**_item(c, "created_at"), "updated_at": c["created_at"],
+                                              "pull_request_url": pull["url"]}
+                                             for c in timed(thread["review_comments"], "created_at")],
+        "repos/{o}/{r}/issues/{n}/comments": [{**_item(c, "created_at"), "updated_at": c["created_at"],
+                                               "issue_url": f"{repo['url']}/issues/{number}"}
+                                              for c in timed(thread["issue_comments"], "created_at")],
     }
 
 
-def _missing(thread, path):
-    """True when `path` asks for a pull request or repository the thread does not hold: GitHub answers 404."""
-    at = f"repos/{thread['repository']['owner']}/{thread['repository']['name']}"
-    parts = path.split("/")
-    if parts[0] == "repos" and len(parts) >= 3 and "/".join(parts[:3]) != at:
-        return True
-    return (len(parts) >= 5 and "/".join(parts[:3]) == at and parts[3] in ("pulls", "issues")
-            and parts[4] != str(thread["pull_request"]["number"]))
+def _route(thread, path):
+    """(template, held): the route `path` is shaped like, and whether it names what the thread holds; or None."""
+    held = {"{o}": thread["repository"]["owner"], "{r}": thread["repository"]["name"],
+            "{n}": str(thread["pull_request"]["number"])}
+    for template in ROUTES:
+        parts, given = template.split("/"), path.split("/")
+        if len(parts) == len(given) and all(re.fullmatch(PART.get(t, re.escape(t)), g) for t, g in zip(parts, given)):
+            return template, all(held.get(t, t) == g for t, g in zip(parts, given))
+    return None
+
+
+def _pages(answer, query, paginate):
+    """A list's pages from the asked page on: one page, or every page with `--paginate`."""
+    size, first = min(int(query.get("per_page", PER_PAGE[0])), PER_PAGE[1]), int(query.get("page", "1"))
+    pages = [answer[at:at + size] for at in range((first - 1) * size, max(len(answer), 1), size)] or [[]]
+    return pages if paginate else pages[:1]
 
 
 def outcome(argv, thread):
@@ -123,7 +145,7 @@ def outcome(argv, thread):
         return call
     path, method, fields, flags = call
     if method in WRITES or (fields is not None and method != "GET"):
-        return _refusal(403, "Resource not accessible by integration")
+        return _answered(_refusal(403, "Resource not accessible by integration"), flags)
     if method != "GET":
         return Limit(f"gh api -X {method} is not supported")
     split = urlsplit(path)
@@ -132,17 +154,28 @@ def outcome(argv, thread):
         return Limit(f"gh api {path} is not supported")
     if not all(re.fullmatch(r"[1-9][0-9]*", value) for value in query.values()):
         return Limit(f"gh api {path} is not supported")
-    route = split.path.strip("/").replace("{owner}", thread["repository"]["owner"])
-    route = route.replace("{repo}", thread["repository"]["name"])
-    answers = _answers(thread)
-    if route not in answers:
-        return _refusal(404, "Not Found") if _missing(thread, route) else Limit(f"gh api {path} is not supported")
-    answer = answers[route]
-    if isinstance(answer, list) and int(query.get("page", "1")) > 1:
-        answer = []
-    if "slurp" in flags:
-        answer = [answer]
-    return Answer("" if "silent" in flags else _json(answer))
+    route = split.path[1:] if split.path.startswith("/") else split.path
+    for name in ("owner", "repo"):  # gh fills both, written `{owner}` or `:owner`
+        value = thread["repository"]["owner" if name == "owner" else "name"]
+        route = re.sub(rf"(\{{{name}\}}|:{name}\b)", value, route)
+    found = None if re.search(r"[{}]|(^|/):", route) else _route(thread, route)  # a placeholder gh would not fill
+    if found is None:
+        return Limit(f"gh api {path} is not supported")
+    template, held = found
+    if not held:
+        return _answered(_refusal(404, "Not Found"), flags)
+    answer = _answers(thread)[template]
+    if isinstance(answer, list):
+        pages = _pages(answer, query, "paginate" in flags)
+        text = _json(pages) if "slurp" in flags else "".join(_json(page) for page in pages)
+    else:
+        text = _json([answer] if "slurp" in flags else answer)
+    return _answered(Answer(text), flags)
+
+
+def _answered(answer, flags):
+    """`answer` as `gh` prints it: with `--silent`, no body."""
+    return Answer("", answer.stderr, answer.code) if "silent" in flags else answer
 
 
 def _api_call(args):
@@ -162,7 +195,9 @@ def _api_call(args):
             if name in ("-X", "--method"):
                 method = given.upper()
             elif name in ("-H", "--header"):
-                if given.split(":", 1)[0].strip().lower() not in HEADERS:
+                key, _, value = given.partition(":")
+                if key.strip().lower() not in HEADERS or (key.strip().lower() == "accept"
+                                                          and value.strip().lower() not in ACCEPT):
                     return Limit(f"gh api header {given!r} is not supported")
             elif name == "--input":
                 fields = fields if fields is not None else []
