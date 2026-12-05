@@ -41,8 +41,7 @@ its result is in doubt, by the thresholds of 10 · Skills (`THRESHOLDS`).
     checks, or a team skill shows no lift over the baseline;
   - `unsupported` when the task pass rate, the gap to the reference host or the with-skill arm's format conformance
     fails, a situation's floor fails, or the skill is worse than a comparison arm or not better than one whose rule
-    asks it, with each gap named. Format
-    conformance is a floor on top of the lift, never in its place;
+    asks it, with each gap named. Format conformance is a floor on top of the lift, never in its place;
   - `too close` when a measure or floor is too close, a team skill's lift included; never `verified`;
   - `verified` otherwise.
 
@@ -258,7 +257,7 @@ def _compare(arm, ran, theirs, false_done):
         if better:  # where extra runs go: the split cases of the pass rates and of the false-done tallies
             both = {one: split(good[one]) for one in good}
             better["split"] = {one: sorted({*cases, *both.get(one, [])}) for one, cases in better["split"].items()}
-            better["gaps"] = [_round(gap) for gap in gaps(0)]  # as measured: a tie only when both are 0
+            better["gaps"] = {"pass rate": _round(rate(0)), "false-done rate": _round(done(0))}  # None: unmeasured
         found[f"{called} better"] = better
     return found
 
@@ -332,10 +331,12 @@ def _gap(name, verdict, measures, false_done, thresholds):
                 for what in ("pass rate", "false-done rate", "better")}  # each comparison arm's measures, by name
     arm = measured[name]
     called = arms.BY_NAME[arm].called
-    if name == f"{called} better":  # a tie is no reason to build our own, and never reads as ours being worse
-        return (f"tied with {_words(arm)} on pass rate and false-done rate"
-                if all(abs(gap) <= EPSILON for gap in verdict["gaps"])
-                else f"not better than {_words(arm)} on pass rate or false-done rate")
+    if name == f"{called} better":  # each gap as measured: a tie only on what was measured, never ours being worse
+        gaps = {what: gap for what, gap in verdict["gaps"].items() if gap is not None}
+        if all(abs(gap) <= EPSILON for gap in gaps.values()):
+            return f"tied with {_words(arm)} on {' and '.join(gaps)}"
+        return f"not better than {_words(arm)} (ours ahead by: " + ", ".join(
+            f"{what} {gap:.0%}" for what, gap in gaps.items()) + ")"
     if name == f"{called} pass rate":
         return (f"task pass rate {measures['task_pass_rate']:.0%} below {_words(arm)}'s "
                 f"{measures[f'{called}_pass_rate']:.0%}")

@@ -134,7 +134,7 @@ class Verdicts(unittest.TestCase):
         self.assertEqual((found["previous_pass_rate"], found["borrowed_pass_rate"]), (0.0, 1.0))
         self.assertEqual(verdicts.decide(found, [], false_done=tally)["gaps"][-2:],
                          ["task pass rate 0% below the borrowed skill's 100%",
-                          "not better than the borrowed skill on pass rate or false-done rate"])
+                          "not better than the borrowed skill (ours ahead by: pass rate -100%, false-done rate 0%)"])
         found, tally = against((1, 1, 1), (1, 1, 1), (1, 1, 1))
         self.assertEqual({name: one["verdict"] for name, one in verdicts.judged(found, false_done=tally).items()
                           if name.startswith("borrowed")},
