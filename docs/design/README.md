@@ -15,8 +15,9 @@ order; each one builds on the ones before.
 | 08 | [Governance](08-governance.md) | Evals, versions, the learning loop, metrics, security, licences |
 | 09 | [Roadmap](09-roadmap.md) | Phases, the harvest method, open questions |
 | 10 | [Skills](10-skills.md) | Borrow-first sourcing, the quality checklist, portability across hosts, the skill designer |
-| 11 | [Evals](11-evals.md) | How skills are measured: worlds, containment, equal powers, evidence, scoring, judge-owned faults, rounds |
+| 11 | [Evals](11-evals.md) | How skills are measured: worlds, containment, equal powers, evidence, judge-owned faults, rounds |
 | 12 | [Verdicts](12-verdicts.md) | What a round may claim: skill kinds, proven use, one setup, pass, fail or too close |
+| 13 | [Scoring](13-scoring.md) | How a run's expectations are decided: script checks, graders and goldens, the baseline backstop, cross-model grading |
 
 ## Decisions already made
 

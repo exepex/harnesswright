@@ -92,7 +92,7 @@ built instead of failing part way:
 - a commit needs a non-empty message and a list of paths;
 - a copy names a source that is a file at the repository root, and its 64-character sha256;
 - an index row may use only `{name}`, `{path}` and `{description}`, with no index, attribute or format spec;
-- an expectation is `{text, source, judged}`, with a `check` when a script can decide it (doc 11, Scoring).
+- an expectation is `{text, source, judged}`, with a `check` when a script can decide it (doc 13, Scoring).
   `source` is `"format"`, the skill's own format, or `{"contract": {"path", "line", "quote"}}`, a rule a world
   document states. `judged` is `{question, pass, fail, examples: {pass, fail}}`, a yes-or-no question for the
   graders with its two rules and at least one example of each; every expectation has one, since a check that cannot
@@ -410,7 +410,7 @@ grades an arm without the skill a question is trusted only when a pair was asked
 
 ## Script checks
 
-`checks.py` is the one way a script check decides an expectation (doc 11, Script checks). A check is a function of
+`checks.py` is the one way a script check decides an expectation (doc 13, Script checks). A check is a function of
 the full bundle and its arguments that returns `pass` or `fail` with a reason, or `undecidable`. The checks are the
 `CHECKS` of the modules in `evals/checks/`, each with an allow list of its arguments; arguments outside it, an
 unknown check, or a check that breaks raise `CheckError`, and the round stops. A check reads the bundle only through

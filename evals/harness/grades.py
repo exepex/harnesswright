@@ -1,4 +1,4 @@
-"""The grade gate of a round (doc 11, Graders): what no check decided, answered by blind panels of graders, and
+"""The grade gate of a round (doc 13, Graders): what no check decided, answered by blind panels of graders, and
 trusted only where the goldens were.
 
 One rule: every page a round grades, each kept or made run's and each golden's, goes the same way, in one blind

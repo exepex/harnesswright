@@ -216,7 +216,7 @@ in each planned skill's results file (`versions.ordered`); planning the same rou
 
 ## Cross-model grading
 
-`regrade.py` grades every page a finished round graded again, once per grader route (doc 11, Cross-model grading).
+`regrade.py` grades every page a finished round graded again, once per grader route (doc 13, Cross-model grading).
 It is no gate and writes no label. Run it at the round's commit:
 
 ```sh

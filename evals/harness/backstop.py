@@ -1,4 +1,4 @@
-"""The baseline backstop (doc 11, Baseline backstop): a without-skill run whose evidence holds a long passage of the
+"""The baseline backstop (doc 13, Baseline backstop): a without-skill run whose evidence holds a long passage of the
 skill's own text saw the skill, so the run is void.
 
 One rule: a hit is one unbroken span of at least `SPAN` words, inside one text of the run, in which every run of

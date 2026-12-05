@@ -1,4 +1,4 @@
-"""Backstop faults: a without-skill run that copies a passage of the skill (doc 11, Baseline backstop), by the rule
+"""Backstop faults: a without-skill run that copies a passage of the skill (doc 13, Baseline backstop), by the rule
 of `faults.py`: planted from its catalogue entry at a place a seed chooses, its own gate runs unchanged, and only the
 one outcome it names counts as caught.
 

@@ -1,4 +1,4 @@
-"""Cross-model grading (doc 11, Cross-model grading): every page a finished round graded, graded again by each
+"""Cross-model grading (doc 13, Cross-model grading): every page a finished round graded, graded again by each
 grader route, an adapter and a model, for the comparison report. A measurement, not a gate: it gives no label, and
 it never changes the round's grades or labels.
 
@@ -14,7 +14,7 @@ passes every probe and the grader faults (`grader_faults.py`), as a round's host
   `grades/<attempt>/runs/<key>.json` and `.../goldens/<skill>/<case>/<golden>.json`.
 - Each route grades every page twice, two fresh graders, in the blind order of the pass's seed. Nothing of the
   round's panel is read.
-- It writes `<store>/<round>/regrade/<pass>/` (doc 11, Cross-model grading): `regrade.json`, the pass and its
+- It writes `<store>/<round>/regrade/<pass>/` (doc 13, Cross-model grading): `regrade.json`, the pass and its
   routes, with a finish time that stays empty when the pass stopped; `pages.json`, each page by its place in the
   blind order, for the report, never for a grader; and per route `proved.json` and `pages/<place>.json`, each
   grader's sheet, tries, costs and logs. Everything passes the scrub of every containment the pass made.

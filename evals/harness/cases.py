@@ -16,7 +16,7 @@ case.json fields:
   Required in trigger cases, which install the full skill set with its index, as in real use.
 - `siblings`: names of other skills installed in both arms.
 - `tools`: commands the case needs on the host, such as `go`; the tools probe records their versions.
-- `expectations`: what the run must show (doc 11, Scoring). Each is `{"text", "source", "judged"}`, and `"check"`
+- `expectations`: what the run must show (doc 13, Scoring). Each is `{"text", "source", "judged"}`, and `"check"`
   when a script can decide it:
   - `text`: what it says, in plain words.
   - `source`: where the rule comes from: `"format"`, the skill's own format, or `{"contract": {"path", "line",
