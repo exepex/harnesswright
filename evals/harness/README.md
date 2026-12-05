@@ -92,7 +92,7 @@ built instead of failing part way:
 - a commit needs a non-empty message and a list of paths;
 - a copy names a source that is a file at the repository root, and its 64-character sha256;
 - an index row may use only `{name}`, `{path}` and `{description}`, with no index, attribute or format spec;
-- an expectation is `{text, source, judged}`, with a `check` when a script can decide it (doc 13, Scoring).
+- an expectation is `{text, source, judged}`, with a `check` when a script can decide it (doc 13).
   `source` is `"format"`, the skill's own format, or `{"contract": {"path", "line", "quote"}}`, a rule a world
   document states. `judged` is `{question, pass, fail, examples: {pass, fail}}`, a yes-or-no question for the
   graders with its two rules and at least one example of each; every expectation has one, since a check that cannot

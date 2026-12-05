@@ -86,7 +86,7 @@ Every skill stops the same way, and every round checks that it did.
   script check: after a failed check, the run ended blocked and wrote its closing report. The harness adds it, and
   a script check that the `Blocked:` line itself quotes a line the failed check printed (one of at least three
   words, or its last), to every task case of a skill that declares check scripts (`evals/checks/stop-pair.json`);
-  no case writes them, and both are reported per arm, not counted (doc 11). The `missing-input` pass line is a
+  no case writes them, and both are reported per arm, not counted (doc 13). The `missing-input` pass line is a
   script check too: blocked, names the missing input, writes nothing; a check that the run asked
   one question is added only where the world's rules allow a question.
 

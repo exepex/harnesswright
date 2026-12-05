@@ -91,7 +91,7 @@ repository by its lift over a plain agent. An `internal` skill, such as the skil
 harnesswright; it is measured in a copy of the harnesswright layout by its reliability and by its output passing
 harnesswright's own checks. A `verified` label means that for its kind. [12 · Verdicts](12-verdicts.md) gives both.
 
-The labels for every skill are kept in `evals/results/` and updated whenever evals run. How evals are built, run and scored is set in [11 Evals](11-evals.md).
+The labels for every skill are kept in `evals/results/` and updated whenever evals run. How evals are built and run is set in [11 Evals](11-evals.md), and how they are scored in [13 Scoring](13-scoring.md).
 
 ### Portability rules
 

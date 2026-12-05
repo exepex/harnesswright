@@ -1,4 +1,4 @@
-"""Script checks (doc 13, Scoring): the one way a check decides an expectation from a run's bundle.
+"""Script checks (doc 13, Script checks): the one way a check decides an expectation from a run's bundle.
 
 One rule: a check is a function of the full bundle and its arguments that returns `pass` or `fail` with a reason, or
 `undecidable`. It reads the bundle only through `Bundle`, whose one door to the action log refuses evidence the

@@ -1,7 +1,7 @@
 # harnesswright design
 
 These documents fix the structure of harnesswright before any skill, role or standard is written. Read them in
-order; each one builds on the ones before.
+order; each one builds on the ones before, except doc 13, which details the scoring that docs 11 and 12 use.
 
 | # | Document | Decides |
 |---|---|---|
