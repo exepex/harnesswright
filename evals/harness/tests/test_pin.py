@@ -12,7 +12,7 @@ from test_probes import JAIL, ProbeCase, acts
 from test_runs import DRIFT, Round
 
 import faults
-import gates
+import pregates
 import host
 import probes
 import rounds
@@ -76,10 +76,11 @@ class Manifest(Round):
         record = self.plan()
         old = self.git("rev-parse", "HEAD")
         round_ = types.SimpleNamespace(record=record, repo=self.repo, skills=skills.folders(self.repo))
-        self.assertEqual(gates.installed(round_), {"lines": 705, "bytes": len(long.encode())})
+        self.assertEqual(pregates.installed(round_), {"lines": 705, "bytes": len(long.encode())})
         (self.repo / "skills" / "haiku-writer" / "SKILL.md").write_text(long[:200] + "\n")
         record = self.plan(previous={"haiku-writer": old})  # the shorter version is under test, the longer previous
-        found = gates.installed(types.SimpleNamespace(record=record, repo=self.repo, skills=skills.folders(self.repo)))
+        found = pregates.installed(types.SimpleNamespace(record=record, repo=self.repo,
+                                                         skills=skills.folders(self.repo)))
         self.assertEqual(found, {"lines": 705, "bytes": len(long.encode())})
         text = probes.skill_text({"discovery": probes.new_token()}, found)
         self.assertGreaterEqual((text.count("\n"), len(text.encode())), (705, len(long.encode())))
