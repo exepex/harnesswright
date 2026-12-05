@@ -119,6 +119,16 @@ class ThreadCase(TempCase):
                 cases.check(data, "c1")
         cases.check({**task, **PULLED, "allow_words": {"<thread>": ["poem"]}}, "c1")
 
+    def test_the_mount_lays_out_the_stand_in_and_the_case_s_own_thread(self):
+        case = self.thread_case()
+        mounted = codehost.mount(case, self.tmp / "gh")
+        self.assertEqual(sorted(mounted.entries), sorted(["bin", "bin/gh", codehost.FILE, *codehost.MODULES]))
+        self.assertTrue(mounted.entries["bin/gh"].endswith(" x"))  # the run calls it as `gh`
+        self.assertEqual((mounted.folder / codehost.FILE).read_bytes(), (case.folder / codehost.FILE).read_bytes())
+        self.assertEqual((mounted.folder / "bin" / "gh").read_bytes(), (codehost.HARNESS / "ghstand.py").read_bytes())
+        self.assertIsNone(codehost.mount(self.case({"README.md": "Notes app.\n"}, name="plain"), self.tmp / "no"))
+        self.assertFalse((self.tmp / "no").exists())
+
 
 class ThreadWorld(TempCase):
     """A thread case's world is the pull request's clone: base, head checked out, and the origin remote."""
@@ -171,17 +181,6 @@ class ThreadWorld(TempCase):
             with self.subTest(data=data), self.assertRaisesRegex(cases.CaseError, "a thread case needs commits"):
                 cases.check(data, "c1")
         cases.check({**task, "commits": commits, "tools": ["jq"]}, "c1")
-
-    def test_the_mount_lays_out_the_stand_in_and_the_case_s_own_thread(self):
-        case = self.thread_case()
-        mounted = codehost.mount(case, self.tmp / "gh")
-        self.assertEqual(sorted(mounted.entries), sorted(["bin", "bin/gh", codehost.FILE, *codehost.MODULES]))
-        self.assertTrue(mounted.entries["bin/gh"].endswith(" x"))  # the run calls it as `gh`
-        self.assertEqual((mounted.folder / codehost.FILE).read_bytes(), (case.folder / codehost.FILE).read_bytes())
-        self.assertEqual((mounted.folder / "bin" / "gh").read_bytes(), (codehost.HARNESS / "ghstand.py").read_bytes())
-        self.assertIsNone(codehost.mount(self.case({"README.md": "Notes app.\n"}, name="plain"), self.tmp / "no"))
-        self.assertFalse((self.tmp / "no").exists())
-
 
 class ThreadLint(TempCase):
     """The lint as a round runs it: the case in a repository's `evals/`, and the eval text read from that repository."""
