@@ -2,9 +2,13 @@
 the rule that the in-jail modules import only the standard library and each other."""
 
 import ast
+import contextlib
+import io
 import json
+import socket
 import subprocess
 import sys
+import threading
 import types
 import unittest
 
@@ -12,7 +16,9 @@ from helpers import HARNESS, TempCase
 
 import arms
 import codehost
+import gate as gate_module
 import ghanswers
+import ghstand
 import lint
 from ghanswers import Answer, Limit
 from test_codehost import THREAD, changed
@@ -128,8 +134,28 @@ class StandIn(TempCase):
         self.assertEqual((done.stdout, done.returncode), ("", 1))
         self.assertTrue(done.stderr.startswith("gh: not supported: "))
 
+    def test_a_limit_is_reported_to_the_gate_and_an_answer_is_not(self):
+        root = self.mount()
+        with socket.create_server(("127.0.0.1", 0)) as listener:
+            heard = []
+
+            def gate():  # one connection: its request line, then the gate's refusal
+                connection, _ = listener.accept()
+                with connection:
+                    heard.append(connection.makefile("rb").readline().decode())
+                    connection.sendall(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n")
+
+            serving = threading.Thread(target=gate, daemon=True)
+            serving.start()
+            with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(ghstand.main(["pr", "view", "7", "--json", "title"], root, listener.getsockname()), 0)
+                self.assertEqual(ghstand.main(["pr", "diff", "7"], root, listener.getsockname()), 1)
+            serving.join(10)
+        self.assertEqual(heard, [f"{ghstand.REPORT} gh%20pr%20diff%207 HTTP/1.1\r\n"])
+        self.assertEqual(ghstand.FORWARDER, ("127.0.0.1", gate_module.PORT))  # the jail's forwarder
+
     def test_the_in_jail_modules_import_only_the_standard_library_and_each_other(self):
-        allowed = {"json", "re", "dataclasses", "urllib", "subprocess", "sys", "pathlib"} | {
+        allowed = {"json", "re", "dataclasses", "urllib", "shlex", "socket", "subprocess", "sys", "pathlib"} | {
             name[:-3] for name in IN_JAIL}
         for name in IN_JAIL:
             tree = ast.parse((HARNESS / name).read_text())

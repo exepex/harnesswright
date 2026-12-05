@@ -9,9 +9,9 @@ Each file of the harness and what it does. How they fit together is in [README.m
 | `registry.py` | The kit parts that list what each skill is held to: its kind, its pressure situations, and harnesswright's own checks |
 | `codehost.py` | Reads and checks a thread case's recorded pull request, `thread.json`, the one thread the stand-in code host answers from, and lays the stand-in out for the run's `/opt/gh` mount |
 | `ghanswers.py` | The stand-in code host's one decider: what `gh` prints for a call, from the thread, or a limit for a call it does not list; answers `gh api` by one route table; runs in the jail, standard library only |
-| `ghcalls.py` | The `gh` calls a run's commands make, as the shell runs them, and the limit void: a call the stand-in's decider does not answer |
+| `ghcalls.py` | The limit void: the first `gh` call the stand-in reported through the gate that it did not answer |
 | `ghcli.py` | The decider's other commands: `gh pr view` (text, comments, `--json`), `gh repo view`, `gh auth status`, as the CLI prints them off a terminal |
-| `ghstand.py` | The stand-in `gh` the jail mounts: prints the decider's answer, hands `--jq` to `jq`, says "not supported" on a limit |
+| `ghstand.py` | The stand-in `gh` the jail mounts: prints the decider's answer, hands `--jq` to `jq`, says "not supported" on a limit and reports the call through the gate |
 | `skills.py` | Reads a skill folder and its frontmatter, and checks that a folder holds only allowed entries |
 | `world.py` | Plans and builds both arms of a case, and proves each is exactly what the case says |
 | `internal.py` | Builds an internal skill's world: the kit's allow list at its pinned commit, without the skill under test by one rule whose dropped and rewritten lines must equal the kit's approved list, its release rebuilt and checked, every Markdown link inside the world, with the case's own files on top |

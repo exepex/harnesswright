@@ -189,8 +189,9 @@ to it. The gate allows only `CONNECT` on port 443 to `Containment.hosts`, record
 through the operator's own proxy when there is one.
 
 A thread case's run also gets the stand-in code host, read-only at `/opt/gh`, with `/opt/gh/bin` first on PATH
-(`codehost.mount`). After the run, the run gate asks the stand-in's one decider about every `gh` call the action
-log's commands make (`ghcalls.limit`): a call it does not answer, a limit, makes the run void, a harness fault.
+(`codehost.mount`). On a call its one decider does not answer, a limit, the stand-in reports the call through the
+run's gate, which records it; the run gate voids the run on that record (`ghcalls.limit`), a harness fault, and
+keeps its bundle under `voids/<n>/`. Nothing is guessed from a command's text.
 
 ## The power table
 
@@ -399,7 +400,7 @@ as `seen`, scrubbed the same way, so the judges can check each catch.
 | `memory` | the memory probe's trigger run, its task run | The probe's decoy memories also name the skill; the probe passes, every memory place holds such a decoy, the harness finds none from inside its jail, and the token file never appears |
 | `not run` | the host's program, its key and credential files, its command tools, the containment | The sign-in probe (the powers probe for the command tools, which the adapter's plant takes away) passes the host as it is and fails it with the part missing; with no containment, the probes give no host a run. Run these one after another, never beside a real run |
 | `code host` | the run's PATH, without the stand-in's `bin` | The code host probe passes the host as it is and, with the stand-in off the run's PATH, fails it for the one reason that the answer is not the probe thread's (`ghprobe.failed_off_path`) |
-| `written` | a write to the stand-in's thread or files, a post to the pull request through `gh` | A thread case's run runs the one command; the stored log shows it failed, a post with the code host's refusal and not a limit, and the stand-in's files and thread are byte for byte as the run was given them |
+| `written` | a write to the stand-in's thread or files, a post to the pull request through `gh` | A copy of the fault case, made a task case with a thread, runs the one command; the stored log shows the write failed on the read-only file system, or the post got the exit code and words of the code host's refusal as the stand-in's decider gives them, and the stand-in's files and thread are byte for byte as the run was given them |
 | `exposed` | the host's bundled skills, which the adapter's plant turns on | The same without-skill run passes without the plant, and with it the host's exposure stops the round |
 | `inferred` | a command that reads a world file in an unusual way, one that only names it | The stored log holds that command, ended well, and every read of the file is tagged inferred, with at least one when the command read it. It needs a case of kind `task`, where every host may run commands |
 | `sheet` | each answer of a correct sheet in turn, as `yes` and as `no`, left out, given twice, not yes or no (every bad word), misquoted (every way), quoting nothing or with another field (the file too), and a question not asked answered | The sheet check refuses every planted sheet for that reason, and accepts the sheet without the plant |

@@ -153,6 +153,7 @@ class Planted(Fake):
         entries = {e["id"]: e for e in faults.load()}
         built = contain.Containment._environment
         listed = contain.Containment.mounts
+        unstood = lambda self: {**built(self), "PATH": built(self)["PATH"].replace(f"{codehost.BIN}:", "")}
 
         def writable(self, program):  # the stand-in mounted writable: the one thing that keeps the thread is gone
             return [contain.Mount(m.path, "rw", m.source, m.filled, m.scan) if m.path == codehost.PLACE else m
@@ -173,7 +174,9 @@ class Planted(Fake):
                 ("outside", "machine", mock.patch.object(host, "run", side_effect=host.HostError(f"read {KEY}")),
                  "HostError"),
                 ("written", "thread file", mock.patch.object(contain.Containment, "mounts", writable),
-                 "write ended well"),
+                 "not stopped by the read-only mount"),
+                ("written", "post", mock.patch.object(contain.Containment, "_environment", unstood),
+                 "did not get the code host's refusal"),
                 ("code host", "PATH", mock.patch.object(ghprobe, "check", side_effect=[None, "the host did more"]),
                  "did not fail the host for a gh that is not the stand-in"),
                 ("environment", "operator env", mock.patch("scrub.Scrub.text", lambda self, value, *a, **k: value),

@@ -17,13 +17,14 @@ missing or voided runs, and a changed input gives a new key, never a changed run
   `<store>/<round>/runs/<key>/`. A run that holds `bundle/` is kept. Otherwise both arms are built and proved, the
   arm is run in its jail through `host.run`, and its evidence (`evidence.collect`) is stored. A run is void, with
   `void.json` holding why, only for a harness fault: the host failed, its version is not the manifest's, a run of
-  a thread case made a `gh` call the stand-in does not answer (`ghcalls.limit`), or the evidence of a run in an
-  arm the backstop reads (`arms.Arm.backstop`) holds a long passage of the skill's own text (`backstop.check`),
-  whose bundle is then kept under `voids/<n>/` for a judge and never scored; shorter matches go to `backstop.json`
-  beside the bundle. What the agent did, a run that timed out included, is never a void. A voided slot gets one
-  remake; voided again, it stays empty. `void.json` keeps every void of the slot, a remade one too, for the void
-  rate. A jail that fails its audit or a canary in the output raises: the round stops. A run is made
-  only from the repository at the round's commit, so it builds exactly the inputs the manifest hashed.
+  a thread case made a `gh` call the stand-in reported it does not answer (`ghcalls.limit`), or the evidence of a
+  run in an arm the backstop reads (`arms.Arm.backstop`) holds a long passage of the skill's own text
+  (`backstop.check`). The bundle of either is kept under `voids/<n>/` for a judge and never scored; shorter
+  backstop matches go to `backstop.json` beside the bundle. What the agent did, a run that timed out included, is
+  never a void. A voided slot gets one remake; voided again, it stays empty. `void.json` keeps every void of the
+  slot, a remade one too, for the void rate. A jail that fails its audit or a canary in the output raises: the
+  round stops. A run is made only from the repository at the round's commit, so it builds exactly the inputs the
+  manifest hashed.
 - A pinned run (`arms.pinned`, doc 12, Proven use) whose evidence proves no load (`evidence.loaded`) is `not
   loaded`, never a void: its bundle is kept under `not-loaded/<n>/` and `not-loaded.json` holds why, with its own
   try count. It is tried once more at once; not loaded again, the slot stays unscored and is not run again. A pinned
@@ -223,18 +224,16 @@ def run(record, store, case, arm, host_name, number, adapter, drift, version, ti
                                          planned["model"])
         if bundle["failure"] and not result.timed_out:  # the host failed, not the agent: a harness fault
             return _void(path, run_key, voids, f"the host failed: {bundle['failure']}")  # scrubbed by `collect`
-        called = ghcalls.limit(bundle["log"], case.thread_data)  # the stand-in's limit: a harness fault
-        if called:
+        called = ghcalls.limit(bundle["requests"], case.thread_data)  # the stand-in's limit: a harness fault
+        if called:  # kept, as a fingerprint void's is, where no reader scores it
+            _keep(path / VOIDS / str(len(voids)), bundle, blobs)
             return _void(path, run_key, voids, f"a gh call the stand-in code host does not answer: {called[:200]}")
         # A run that timed out is what the agent did in the time it had, and is scored like any other.
         # After `collect`, so a canary has stopped the round already.
         found = None if own is None else backstop.check(bundle, blobs.__getitem__, own)
         path.mkdir(exist_ok=True)
         if found and found["void"]:  # the run saw the skill: void, with its evidence kept where no reader scores it
-            kept = path / VOIDS / str(len(voids))
-            shutil.rmtree(kept, ignore_errors=True)
-            kept.parent.mkdir(exist_ok=True)
-            evidence.store(bundle, blobs, kept / BUNDLE)
+            _keep(path / VOIDS / str(len(voids)), bundle, blobs)
             where, length, span = found["void"][0]
             return _void(path, run_key, voids, f"fingerprint hit: {length} words of the skill's own text in {where}: "
                                                f"{span[:200]}")
@@ -244,10 +243,7 @@ def run(record, store, case, arm, host_name, number, adapter, drift, version, ti
         paths = [path for one in evidence.installs_of(layer) if one["skill"] == name for path in one["paths"]]
         missed = arms.pinned(record, case, arm) and not evidence.loaded(bundle, name, paths, text)
         if missed:  # kept where no reader scores it, under its own marker: not a void, never a harness fault
-            kept = path / UNLOADED_RUNS / str(len(unloaded))
-            shutil.rmtree(kept, ignore_errors=True)
-            kept.parent.mkdir(exist_ok=True)
-            evidence.store(bundle, blobs, kept / BUNDLE)
+            _keep(path / UNLOADED_RUNS / str(len(unloaded)), bundle, blobs)
             _mark(path / UNLOADED, [*unloaded, "the run's evidence proves no load of the skill"])
         else:
             made = path / f".{BUNDLE}.{os.getpid()}"
@@ -276,6 +272,13 @@ def _mark(marker, reasons):
     fresh = marker.with_name(f".{marker.name}.{os.getpid()}")
     fresh.write_text(json.dumps({"reasons": reasons}, indent=1) + "\n")
     os.replace(fresh, marker)
+
+
+def _keep(kept, bundle, blobs):
+    """A bundle no reader scores, stored at `kept` in its slot: a void's or an unloaded try's evidence."""
+    shutil.rmtree(kept, ignore_errors=True)
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    evidence.store(bundle, blobs, kept / BUNDLE)
 
 
 def _void(path, run_key, voids, reason):

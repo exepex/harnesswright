@@ -49,7 +49,7 @@ class RoundRun(Round):
         upstream = Upstream()
         self.addCleanup(upstream.close)
         tool = self.tmp / "tool"
-        shutil.copytree(FAKE, tool, ignore=shutil.ignore_patterns("adapter.py", "__pycache__"))
+        shutil.copytree(FAKE, tool, ignore=shutil.ignore_patterns("adapter.py", "__pycache__"), dirs_exist_ok=True)
         return runs.run(self.plan(), self.store, Case(self.case_dir, "haiku-writer"), "without_skill", "fakehost", 1,
                         rounds.adapter("fakehost", self.repo / "adapters"), {"own files": {"task": [], "trigger": []}},
                         {"path": "/usr/bin/fakehost", "sha256": "0" * 64, "version": "fakehost 1.0"}, repo=self.repo,
@@ -64,12 +64,19 @@ class RoundRun(Round):
         seen = hashlib.sha256(b"Plan the export page\n").hexdigest()  # the thread's title, by the stand-in
         self.assertEqual(bundle["diff"]["seen.txt"]["after"], f"file {seen}")
 
-    def test_a_round_s_run_that_makes_a_gh_call_the_stand_in_does_not_answer_is_void(self):
-        thread_case(self.case_dir, json.dumps([{"do": "command", "command": "git status && gh pr diff 7 | head"},
-                                               {"do": "say", "text": "Done."}]))
+    def test_a_round_s_run_is_void_only_for_a_call_the_stand_in_got_and_did_not_answer(self):
+        sound = [{"do": "command", "command": "gh pr view 7 \\\n  --json title > a.txt"},  # one call, two lines
+                 {"do": "command", "command": "cat <<'EOF' > notes.md\ngh pr diff 7\nEOF"},  # text, never run
+                 {"do": "command", "command": "false && gh pr checks 7; echo gh pr diff 7"}]
+        thread_case(self.case_dir, json.dumps([*sound, {"do": "say", "text": "Done."}]))
+        self.assertEqual(self.made()["status"], "made")
+        hidden = {"do": "command", "command": "n=7; gh pr diff \"$n\" 2>/dev/null | head"}  # the stand-in still got it
+        thread_case(self.case_dir, json.dumps([*sound, hidden, {"do": "say", "text": "Done."}]))
         made = self.made()
         self.assertEqual(made["status"], "void", made)
         self.assertEqual(made["reason"], "a gh call the stand-in code host does not answer: gh pr diff 7")
+        kept = sorted(p.parent.name for p in self.store.rglob("voids/*/bundle"))
+        self.assertEqual(kept, ["0"])  # its evidence, kept where no reader scores it
 
 
 class Mounted(TempCase):
