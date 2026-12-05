@@ -12,5 +12,5 @@ findings: [<finding ID>]    # [] when none
 
 ## Approvals
 
-<!-- item ID form: AC-1, NFR-2, Q-1, or with its story ID for a waiver or an open proof item, S02 OP-1 -->
+<!-- item ID: a gap or range AC-1, NFR-2; with its story ID, a waiver's rule ID or an open proof item, S02 OP-1 -->
 - <item ID>: <approval>  <!-- a link to the review or comment | not approved | not verified -->

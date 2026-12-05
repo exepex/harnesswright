@@ -14,7 +14,7 @@ Triage gives every change one type. The type chooses the shape of the pipeline.
 | `bugfix` | Wrong behaviour | Reproduce with a failing test first, then implement, review, judge |
 | `refactor` | Same behaviour, better structure | Prove behaviour unchanged (tests pass before and after), review, judge |
 | `dependency` | Version upgrade | Read migration notes, implement, full test suite, security scan, judge |
-| `feature` | New behaviour | Plan (tier 3), stories, implement, review, judge |
+| `feature` | New behaviour | Plan (tiers 2 and 3), stories, implement, review, judge |
 | `incident` | Production problem | Diagnose from evidence, smallest safe fix, review, judge, follow-up story |
 
 ## Risk tiers
@@ -25,8 +25,8 @@ Triage also gives every change a tier. The tier sets how many agents take part.
 |---|---|---|---|---|---|
 | **T0** | Text only, no behaviour | None; triage writes one story from the request | None | 1 | None |
 | **T1** | Small, isolated code or configuration | None; triage writes one story from the request | 1 code | 1 | None |
-| **T2** | A feature or fix inside one module | Short plan by the functional planner, no panel; story writer splits it | Code, tests, security | Panel of 3 | Integration tests |
-| **T3** | Several modules, public API, security, data, performance-critical paths | Plan panel of 3, human gate | Code, tests, security, release | Panel of 3 | Alignment judges, feature judges, QA testers, performance tests |
+| **T2** | A feature or fix inside one module | Short plan by the functional planner, no panel, human gate; story writer splits it | Code, tests, security | Panel of 3 | Integration tests |
+| **T3** | Several modules, public API, security, data, performance-critical paths | Plan panel of 3, human gate after the plan and after the design | Code, tests, security, release | Panel of 3 | Alignment judges, feature judges, QA testers, performance tests |
 
 Rules for triage:
 
@@ -34,6 +34,25 @@ Rules for triage:
 - Any change to authentication, authorisation, cryptography, secrets handling, personal data or a public API is at
   least T2.
 - A human may raise a tier at any time. Lowering a tier needs a human.
+
+## Plans and approval
+
+A person approves each plan, outside the roles. The runtime starts the next step only after that approval.
+
+| Tier | Step | Written and checked by | Then |
+|---|---|---|---|
+| T2 | Short functional plan | Functional planner; no panel | A person approves it; then the story writer |
+| T3 | Functional plan | Functional planner; plan reviewer panel, on the plan alone (no design exists yet) | A person approves it; then the technical designer |
+| T3 | Technical design | Technical designer, from the approved plan; plan reviewer panel, which checks coverage both ways against the plan (CORE-PLAN-20) | A person approves it; then the story writer |
+| T0, T1 | No plan | Triage writes one story | Unchanged |
+
+- **Status.** A role writes only `status: draft` in a plan or a design. Only a person, through the runtime, sets
+  `approved` or `rejected`. The technical designer and the story writer stop when their input is not `approved`
+  ([12 · Verdicts](12-verdicts.md), Stop and prerequisites). This keeps the order; it does not check who approved.
+- **A change after approval.** A role that changes an approved plan or design sets `status: draft` again, and it
+  goes through its row of the table again. A changed plan also returns the design to `draft`.
+- **Writing and publishing.** A plan is always written first as a file in the run folder. The planner's closing
+  report gives its path and offers to publish it for review where the person names ([04 · Roles](04-roles.md)).
 
 ## Facts are checked; judgments are voted on
 
@@ -108,5 +127,5 @@ Merge conflicts go back to the implementer of the later story.
 ## Defaults a repository can change
 
 Panel sizes, model classes per role, tier thresholds, round limits, budgets, extra human gates and which optional
-roles run. A repository cannot remove the merge gate, the escalation gate, the veto of a confirmed blocker, or the
-toolchain checks.
+roles run. A repository cannot remove the plan approval gate at tiers 2 and 3, the merge gate, the escalation gate,
+the veto of a confirmed blocker, or the toolchain checks.

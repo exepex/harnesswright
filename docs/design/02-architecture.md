@@ -65,8 +65,8 @@ request ──► triage ──► picks change type + risk tier ──► pipel
                                     │
      ┌──────────────────────────────┴──────────────────────────────┐
      ▼                                                             ▼
- (tier 3) functional planner, technical designer              (tiers 0–2) skip planning
-     ─► plan vote ─► human gate
+ (tiers 2–3) functional planner ─► (tier 3) plan vote ─► human gate     (tiers 0–1) skip planning
+ (tier 3) technical designer ─► plan vote ─► human gate
      ▼
  story writer ─► alignment judges: do the stories cover the plan?
      ▼

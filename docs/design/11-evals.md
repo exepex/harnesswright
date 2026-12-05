@@ -230,10 +230,12 @@ not allow.
 
 ### Answers and approvals
 
-A plan reviewer, and later the story judge, must find the person's answers and approvals where they are in real
-work: on the pull request. **The one rule:** a run reaches the code host only through a stand-in `gh`, first on its
-PATH, which answers every call from the case's recorded thread through one decider (`ghanswers.outcome`). The
-machine's real `gh` is reachable only by its full path, with no sign-in and no network.
+The story judge must find the person's approvals of open proof items, story-scoped waivers and the gaps of a `plan:
+none` story where they are in real work: on the pull request. Plans are approved outside the roles ([05 ·
+Process](05-process.md)), so no planning role reads approvals. **The one rule:** a run reaches the code host only
+through a stand-in `gh`, first on its PATH, which answers every call from the case's recorded thread through one
+decider (`ghanswers.outcome`). The machine's real `gh` is reachable only by its full path, with no sign-in and no
+network.
 
 - **Reads it answers,** as the GitHub CLI prints them when its output is not a terminal: `gh api` GET of the pull
   request, its reviews, review comments and issue comments, the repository and `user`, with `--paginate`,

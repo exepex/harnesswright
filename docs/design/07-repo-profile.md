@@ -61,7 +61,7 @@ process:
   tiers:
     T2: { story-judges: 3, rework-rounds: 3 }
   gates:
-    plan-approval: [T3]
+    plan-approval: [T2, T3]         # always includes T2 and T3; at T3 after the plan and after the design
 ```
 
 ## Sections
@@ -158,7 +158,8 @@ that each listed capability is reachable, and stops naming the one that is not
 plan. With no `planning` section, plans rest on the request, the code and the person's answers, and say so.
 
 Who approves a plan is not in the profile. A person approves it outside the roles, and the runtime starts the next
-step ([05 · Process](05-process.md)); `process.gates.plan-approval` says only at which tiers the runtime waits.
+step ([05 · Process](05-process.md)); `process.gates.plan-approval` says only at which tiers the runtime waits. It
+always includes T2 and T3 ([01 · Charter](01-charter.md), Human gates).
 
 ## The release and the layers
 
