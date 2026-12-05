@@ -13,6 +13,7 @@ from test_runs import DRIFT, FAKE, JAIL, VERSION, Round, Upstream
 from test_world import AGENTS, INDEX, Adapter
 
 import arms
+import backstop
 import borrowed
 import evidence
 import lint
@@ -92,6 +93,22 @@ class Worlds(TempCase):
         _, own = lint.protected(case, places, set(), self.skills / "haiku-writer")
         self.assertEqual(both, own | held)
 
+
+    def test_a_borrowed_passage_the_skill_shares_is_not_the_skill_s_to_protect_in_the_borrowed_arm(self):
+        shared = ("Count the syllables of every line twice before you answer, five then seven then five, and never "
+                  "rhyme the last word")
+        folder = self.mapped["pin-writer"]
+        (folder / "SKILL.md").write_text(PIN + f"\n{shared}.\n")  # an adapted skill keeps borrowed words
+        self.track(folder.parent)
+        case = self.case({"README.md": "Notes app.\n"})
+        base = world.build(case, Adapter, self.tmp / "base", self.skills)
+        side = world.build(case, Adapter, self.tmp / "side", self.skills, borrowed=self.mapped)
+        texts = [("final message", f"I read the skill: {shared}.")]
+        skill = self.skills / "haiku-writer"
+        longest = [max([n for _, n, _ in backstop.matches(backstop.protected(case, arm, skill, self.tmp), texts)],
+                       default=0) for arm in (base, side)]
+        self.assertGreaterEqual(longest[0], backstop.SPAN)  # a void in the arm that does not show it
+        self.assertEqual(longest[1], 0)
 
 def against(task, before, mapped, absent=False):
     """The measures of a skill whose round ran its previous version and a borrowed skill, and each arm's false-done

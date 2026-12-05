@@ -205,8 +205,9 @@ def run(record, store, case, arm, host_name, number, adapter, drift, version, ti
             if installs == arms.MAPPED else None
         world.prove(case, adapter, base, other, skills_root, skill_dir, side, folders)  # each differs by its installs
         chosen = side if installs == arms.MAPPED else base if installs is None else other
-        # The skill's own runs, read from the proved arm before the host can change it (`backstop.protected`).
-        own = backstop.protected(case, base, skill_dir, repo) if arms.BY_NAME[arm].backstop else None
+        # The skill's own runs, read from the proved arm the run gets before the host can change it
+        # (`backstop.protected`): what that arm installs, such as a borrowed skill, is text the run may show.
+        own = backstop.protected(case, chosen, skill_dir, repo) if arms.BY_NAME[arm].backstop else None
         contained = contain.Containment(adapter, case.kind, chosen.path, manifest.manifest(chosen.path),
                                         root=scratch / "run", **containment)
         prompt = case.prompt if line is None else f"{line}\n\n{case.prompt}"

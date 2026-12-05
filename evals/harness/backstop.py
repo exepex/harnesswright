@@ -7,15 +7,17 @@ One rule: a hit is one unbroken span of at least `SPAN` words, inside one text o
 found again, never add up. A shorter match is a phrase an honest agent reaches by itself, such as a common script
 header, so it is listed, never a void.
 
-- `protected(case, arm, skill_dir, repo)`: the skill's own runs for the built without-skill `arm` of `case`.
+- `protected(case, arm, skill_dir, repo)`: the skill's own runs for the built `arm` of `case` a backstop run gets,
+  less the text it shows, such as a borrowed skill it installs.
 - `texts(record, blob)`: the texts of a stored run: its final message, each file it changed, the string values of
   each transcript line, and the string values of each action log entry (a host such as Codex reports sub-agents
   only there), so words never run together across lines or values.
 - `matches(protected, texts)`: every distinct span of the skill's own runs, long or short, in order.
 - `check(record, blob, protected)`: {"void": the spans of at least `SPAN` words, "short": the others}.
 
-`runs.run` checks every without-skill run through `check`, after its evidence is collected (so a canary stops the
-round first); the backstop fault checks its plant through the same function. Standard library only.
+`runs.run` checks every run of an arm the table backstops (`arms.Arm.backstop`) through `check`, after its evidence
+is collected (so a canary stops the round first); the backstop fault checks its plant through the same function.
+Standard library only.
 """
 
 import json
@@ -29,7 +31,8 @@ SPAN = 16  # words: a span this long has 9 of the skill's own runs in a row
 
 
 def protected(case, arm, skill_dir, repo):
-    """The skill's own runs for the built without-skill `arm` of `case`, as the lint protects them."""
+    """The skill's own runs for the built `arm` of `case` a backstop run gets, as the lint protects them: text the
+    arm shows, such as a borrowed skill it installs, is not the skill's to protect."""
     repo = Path(repo)
     copied, _ = lint.verified_copies(case, repo)
     upstream = lint.texts(repo / "evals" / "skills" / case.skill / "upstream")
