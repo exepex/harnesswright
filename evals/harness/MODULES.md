@@ -44,6 +44,7 @@ Each file of the harness and what it does. How they fit together is in [README.m
 | `extras.py` | The extra runs gate: 3 more runs of each split case a too-close measure or floor reads, capped by the plan's `extra_runs` |
 | `agreement.py` | Grader agreement per judged question over every page and answer, and the questions to rewrite |
 | `grades.py` | The grade gate: what no check decided, answered by blind panels with the goldens mixed in, trusted only where the goldens were |
+| `borrowed.py` | The borrowed skills a skill is compared with: the one reader of `evals/borrowed.json`, each folder pinned by hash and held to its `borrowed/README.md` row |
 | `arms.py` | The arm table: what each arm of a round installs, whether its task runs pin a load, whether the backstop reads it, and how a label compares it; every reader takes arms from it |
 | `runs.py` | One run of a round, named by the hash of its inputs, stored once, kept on resume, and void only for a harness fault |
 | `backstop.py` | The baseline backstop: a without-skill run holding a long passage of the skill's own text is void |

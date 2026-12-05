@@ -1,0 +1,30 @@
+{
+  "functional-planner": {
+    "pin": "spec-driven-development",
+    "source": "addyosmani/agent-skills",
+    "commit": "301b02b12bff98e4688e6984af6556802322bbde",
+    "licence": "MIT",
+    "folders": {
+      "spec-driven-development": {
+        "path": "borrowed/2-planning/addyosmani_agent-skills/skills/spec-driven-development",
+        "sha256": "59e6b6c1fa0b437e9a4ea498fec66118881725ad395bbb3e0676f7f05108d596"
+      },
+      "planning-and-task-breakdown": {
+        "path": "borrowed/2-planning/addyosmani_agent-skills/skills/planning-and-task-breakdown",
+        "sha256": "c4e40c490d1b5b2893a298a28db89cc9f369d514f244db5a92cc18248ba17ba2"
+      }
+    }
+  },
+  "story-writer": {
+    "pin": "planning-and-task-breakdown",
+    "source": "addyosmani/agent-skills",
+    "commit": "301b02b12bff98e4688e6984af6556802322bbde",
+    "licence": "MIT",
+    "folders": {
+      "planning-and-task-breakdown": {
+        "path": "borrowed/2-planning/addyosmani_agent-skills/skills/planning-and-task-breakdown",
+        "sha256": "c4e40c490d1b5b2893a298a28db89cc9f369d514f244db5a92cc18248ba17ba2"
+      }
+    }
+  }
+}
