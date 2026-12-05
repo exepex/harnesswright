@@ -389,9 +389,9 @@ in the planning thread), are about business sources, open points and questions; 
 - **Review by:** 2027-12-03
 - **Applies to:** plan reviewer, alignment judge
 - **Rule:** At the design vote, the plan reviewer checks the plan and design both ways: every requirement is served
-  by at least one design element, and every element serves a requirement. The alignment judge checks the stories both ways: every
-  requirement and every design element is covered by at least one story, with each test type the plan gives the
-  requirement, and no story does anything the plan or the design does not ask for.
+  by at least one design element, and every element serves a requirement. The alignment judge checks the stories
+  both ways: every requirement and every design element is covered by at least one story, with each test type the
+  plan gives the requirement, and no story does anything the plan or the design does not ask for.
 - **Why:** A requirement or element with no story is never built, and a story with no requirement is work nobody
   asked for.
 - **Check:** For the plan reviewer: is each requirement served by an element, and each element serving one? For
