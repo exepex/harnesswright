@@ -19,6 +19,7 @@ import evidence
 import gates
 import goldens
 import grades
+import pregates
 import relabel
 import rounds
 import runs
@@ -59,7 +60,7 @@ class Copied(Gated):
         """The copy's round as its gates see it, with one host that passed its probes, and no fault catalogue."""
         r = gates.Round(self.record, self.copy, self.repo, self.repo / "adapters", version=lambda m, **c: VERSION)
         r.hosts["fakehost"] = {"drift": DRIFT}
-        self.enterContext(mock.patch.object(gates.faults, "load", return_value=[]))  # the catalogue is not tested
+        self.enterContext(mock.patch.object(pregates.faults, "load", return_value=[]))  # the catalogue is not tested
         return r
 
     def commit_all(self):
@@ -116,7 +117,7 @@ class Relabel(Copied):
         self.assertEqual(relabel.fault_case(r), None)
         self.assertEqual([case.id for case in relabel.held(r)[0]], ["c1"])
         relabel.same(r)
-        with mock.patch.object(gates.faults, "Setup", side_effect=LookupError("planted")) as setup, \
+        with mock.patch.object(pregates.faults, "Setup", side_effect=LookupError("planted")) as setup, \
                 self.assertRaisesRegex(LookupError, "planted"):
             relabel.faults_gate(r)  # the round's own gate, which chooses among the round's cases
         self.assertEqual(setup.call_args.args[1].id, "c1")
@@ -138,12 +139,12 @@ class FaultCase(Copied):
         r = self.round()
         self.assertEqual([case.id for case in relabel.held(r)[0]], ["c1", "c2"])
         with self.assertRaisesRegex(gates.Stop, "fault_case haiku-writer/c2 changed since the round was planned"):
-            gates.faults_gate(r)  # a round's own check is as it was
+            pregates.faults_gate(r)  # a round's own check is as it was
         with self.assertRaisesRegex(relabel.RelabelError, "c2/case.json"):
             relabel.same(r)
         with mock.patch.object(relabel, "GRADING_ONLY", ("prompt",)):  # a change in a grading-only field only
             relabel.same(r)
-            with mock.patch.object(gates.faults, "Setup", side_effect=LookupError("planted")), \
+            with mock.patch.object(pregates.faults, "Setup", side_effect=LookupError("planted")), \
                     self.assertRaisesRegex(LookupError, "planted"):
                 relabel.faults_gate(r)  # past the hash, to the planting
             self.assertEqual(json.loads((self.copy / "r1" / rounds.MANIFEST).read_text()), self.record)

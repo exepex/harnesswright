@@ -43,6 +43,7 @@ import endings  # noqa: E402
 import evidence  # noqa: E402
 import faults  # noqa: E402
 import gates  # noqa: E402
+import pregates  # noqa: E402
 import goldens  # noqa: E402
 import grader  # noqa: E402
 import grader_faults  # noqa: E402
@@ -101,7 +102,7 @@ def source(r, attempt=None):
 def same(r, adapters):
     """Raise unless the kit is the approved one the manifest hashed, and every case and adapter of the round is as
     the manifest hashed it."""
-    gates.kit_check(r)
+    pregates.kit_check(r)
     changed = [f"{skill}/{case_id}" for (skill, case_id), case in r.cases.items()
                if case.sha256 != r.record["cases"][skill][case_id]]
     changed += [f"adapter {name}" for name, digest in r.record["adapters"].items()

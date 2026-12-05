@@ -21,6 +21,7 @@ import evidence
 import faults
 import gates
 import kit
+import pregates
 import rounds
 from runs import ARMS, PREVIOUS
 
@@ -243,8 +244,8 @@ class Gates(Gated):
 
     def test_a_hosts_drift_record_is_the_round_s_once_written(self):
         path = self.tmp / "round" / "drift" / "fakehost.json"
-        self.assertEqual(gates._pin(path, DRIFT), DRIFT)
-        self.assertEqual(gates._pin(path, {"own files": {"task": ["home/other"], "trigger": []}}), DRIFT)
+        self.assertEqual(pregates._pin(path, DRIFT), DRIFT)
+        self.assertEqual(pregates._pin(path, {"own files": {"task": ["home/other"], "trigger": []}}), DRIFT)
         self.assertEqual(sorted(p.name for p in path.parent.iterdir()), ["fakehost.json"])
 
 

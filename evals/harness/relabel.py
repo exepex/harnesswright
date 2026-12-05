@@ -37,6 +37,7 @@ sys.dont_write_bytecode = True  # its imports leave no bytecode in the kit's fol
 
 import evidence  # noqa: E402
 import gates  # noqa: E402
+import pregates  # noqa: E402
 import grades  # noqa: E402
 import kit  # noqa: E402
 import labels  # noqa: E402
@@ -135,7 +136,7 @@ def faults_gate(r):
     if fault is not None:
         r = copying.copy(r)  # the gate reads the record alone; the manifest is never written
         r.record = {**r.record, "fault_case": {**r.record["fault_case"], "sha256": fault.sha256}}
-    return gates.faults_gate(r)
+    return pregates.faults_gate(r)
 
 
 def found_gate(r):
@@ -150,7 +151,7 @@ def found_gate(r):
             except (evidence.EvidenceError, OSError, ValueError):  # a bundle a blob or its record is missing from
                 found = None
             if not found or found[0] != "kept":
-                raise gates.Stop(f"run {made['key']}: its bundle is not in the store", reported)
+                raise pregates.Stop(f"run {made['key']}: its bundle is not in the store", reported)
             made, bundle = {**made, "status": "kept"}, str(found[1])
         reported.append(made)
         r.runs.append({**made, "bundle": bundle})
@@ -165,7 +166,7 @@ def label_gate(r):
     return labels.label_gate(r)
 
 
-GATES = (("kit check", kit_check), ("lint", gates.lint_gate), ("probe", gates.probe_gate),
+GATES = (("kit check", kit_check), ("lint", pregates.lint_gate), ("probe", pregates.probe_gate),
          ("faults", faults_gate), ("run", found_gate), ("check", gates.check_gate),
          ("grade", grades.grade_gate), ("label", label_gate))
 

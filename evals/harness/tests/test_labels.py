@@ -15,6 +15,7 @@ from test_runs import DRIFT
 import cases
 import evidence
 import gates
+import pregates
 import grader
 import goldens
 import grades
@@ -74,7 +75,7 @@ class Gate(Pages):
     def stored(self, poems):
         """A probe and run gate that give the fake host and one made run per (arm, poem) of `poems`."""
         def probe(r):  # as the probe gate pins it, with the tools the cases declare
-            r.hosts["fakehost"] = {"drift": gates._pin(r.folder / "drift" / "fakehost.json", {"tools": {}, **DRIFT})}
+            r.hosts["fakehost"] = {"drift": pregates._pin(r.folder / "drift" / "fakehost.json", {"tools": {}, **DRIFT})}
             return {"passed": ["fakehost"], "not run": {}, "drift": {}}
 
         def run(r):
