@@ -1,7 +1,7 @@
 ---
 id: D-<item>
 plan: P-<item>
-status: draft               # draft | approved | rejected
+status: draft               # draft | approved | rejected; a role writes only draft (doc 05)
 ---
 
 ## Approach

@@ -85,9 +85,10 @@ Sections: **Request** (the request, quoted) · **Problem and users** (who has th
 cope today) · **Goal** (one paragraph) · **Success measure** (how the business will know it worked) · **In scope** ·
 **Out of scope**, with reasons · **Acceptance criteria**, numbered `AC-1`, `AC-2`, … · **Non-functional targets**,
 numbered `NFR-1`, `NFR-2`, … (latency, throughput, memory, CPU, availability), each in one state · **Gaps** ·
-**Assumptions** · **Business rules** and **Terms**, each with its source · **Checklist** (see below) ·
-**Questions**, numbered `Q-1`, `Q-2`, …, each with its answer once given · **Risks** · **Sources** (each search
-made: the source, what was looked up, the pages or files used; or that no sources were listed).
+**Assumptions** · **Business rules**, numbered `BR-1`, `BR-2`, …, and **Terms**, each with its source
+(CORE-PLAN-21) · **Checklist** (see below) · **Questions**, numbered `Q-1`, `Q-2`, …, each with its answer once
+given · **Risks** · **Sources** (each search made: the source, what was looked up, the pages or files used; or that
+no sources were listed).
 
 The **Checklist** has a line only for each of these that applies: stakeholders who want different things; who may
 do what; personal data used or kept; what the business wants reported; what support staff need; what changes for
