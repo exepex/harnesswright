@@ -29,6 +29,10 @@ missing or voided runs, and a changed input gives a new key, never a changed run
   run's prompt starts with its lead line (`lead`: the adapter's `pin` of the skill at its declared path, through
   `host.lead`), never written in the case; every other run's prompt is the case's own. The grader page keeps the
   case's prompt as its request.
+- An arm that installs the borrowed skills (`arms.MAPPED`) installs the folders the manifest's `borrowed` entry
+  names, each hashed again first (`borrowed.problems`), so a changed folder stops the round. Its lead line and its
+  load proof name the entry's `pin`, where the host discovers it (`world.discovery`). Every run of a case with that
+  arm records the borrowed installs in its overlay, so every arm's view hides the same.
 
 Standard library only.
 """
@@ -44,6 +48,7 @@ import contextlib
 
 import arms
 import backstop
+import borrowed
 import contain
 import evidence
 import host
@@ -57,8 +62,9 @@ from cases import REPO
 
 HARNESS = Path(__file__).resolve().parent
 # The runner code that affects a run: its jail and gate, the host contract, the world builder and the evidence.
-RUNNER = ("arms.py", "audit.py", "backstop.py", "cases.py", "contain.py", "evidence.py", "gate.py", "host.py", "lint.py",
-          "manifest.py", "powers.py", "runs.py", "scrub.py", "skills.py", "textruns.py", "world.py")
+RUNNER = ("arms.py", "audit.py", "backstop.py", "borrowed.py", "cases.py", "contain.py", "evidence.py", "gate.py",
+          "host.py", "lint.py", "manifest.py", "powers.py", "runs.py", "scrub.py", "skills.py", "textruns.py",
+          "world.py")
 BUNDLE, VOID, VOIDS, SHORT = "bundle", "void.json", "voids", "backstop.json"
 UNLOADED, UNLOADED_RUNS = "not-loaded.json", "not-loaded"
 TIMEOUT = 900  # seconds a run may take, unless the caller names another
@@ -76,8 +82,30 @@ def runner(folder=HARNESS):
 
 
 def lead(record, case, arm, adapter):
-    """The lead line of a pinned run (`pinned`): the skill's load at its declared `SKILL.md`; None for any other."""
-    return host.lead(adapter, case.skill, f"{case.skill_rel}/SKILL.md") if arms.pinned(record, case, arm) else None
+    """The lead line of a pinned run (`pinned`): the load of the skill it pins at its `SKILL.md`; None for any
+    other."""
+    return host.lead(adapter, *pin(record, case, arm, adapter)) if arms.pinned(record, case, arm) else None
+
+
+def pin(record, case, arm, adapter):
+    """(name, `SKILL.md` path) of the skill a run of `arm` pins: the skill at its declared folder, or for the
+    borrowed arm the entry's `pin` where the host discovers it."""
+    if arms.ours(arm) == arms.MAPPED:
+        name = record["borrowed"][case.skill]["pin"]
+        return name, f"{world.discovery(case, adapter, name)}/SKILL.md"
+    return case.skill, f"{case.skill_rel}/SKILL.md"
+
+
+def mapped(record, case, repo):
+    """{name: folder} of the borrowed folders the manifest maps `case`'s skill to when the case runs in an arm that
+    installs them, each hashed again and held to its README row first (`borrowed.problems`); None otherwise."""
+    entry = record.get("borrowed", {}).get(case.skill)
+    if entry is None or arms.MAPPED not in map(arms.ours, arms.of(record, case)):
+        return None
+    wrong = borrowed.problems(repo, {case.skill: entry})
+    if wrong:
+        raise RunError("; ".join(wrong))
+    return {name: Path(repo) / one["path"] for name, one in entry["folders"].items()}
 
 
 def extra(record):
@@ -103,6 +131,8 @@ def key(record, skill, case_id, arm, host_name, number, drift, timeout=TIMEOUT, 
         inputs["lead"] = lead
     if arms.ours(arm) == arms.EARLIER:
         inputs["previous"] = record["previous"][skill]
+    if arms.ours(arm) == arms.MAPPED:
+        inputs["borrowed"] = record["borrowed"][skill]
     return hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
 
 
@@ -165,11 +195,16 @@ def run(record, store, case, arm, host_name, number, adapter, drift, version, ti
             except rounds.RoundError as error:
                 raise RunError(str(error)) from None
         scratch = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="r-")))
-        absent = case.skill in record.get("absent", [])  # no folder yet: only the without-skill arm is built
+        absent = case.skill in record.get("absent", [])  # no folder yet: no arm with it is built
+        folders = mapped(record, case, repo)
+        installs = arms.ours(arm)
         base = world.build(case, adapter, scratch / "a", skills_root)
-        other = None if absent else world.build(case, adapter, scratch / "b", skills_root, True, skill_dir)
-        world.prove(case, adapter, base, other, skills_root, skill_dir)  # the arms differ only by the skill
-        chosen = base if arms.ours(arm) is None else other
+        other = None if absent or installs == arms.MAPPED else world.build(case, adapter, scratch / "b",
+                                                                            skills_root, True, skill_dir)
+        side = world.build(case, adapter, scratch / "c", skills_root, borrowed=folders) \
+            if installs == arms.MAPPED else None
+        world.prove(case, adapter, base, other, skills_root, skill_dir, side, folders)  # each differs by its installs
+        chosen = side if installs == arms.MAPPED else base if installs is None else other
         # The skill's own runs, read from the proved arm before the host can change it (`backstop.protected`).
         own = backstop.protected(case, base, skill_dir, repo) if arms.BY_NAME[arm].backstop else None
         contained = contain.Containment(adapter, case.kind, chosen.path, manifest.manifest(chosen.path),
@@ -177,7 +212,7 @@ def run(record, store, case, arm, host_name, number, adapter, drift, version, ti
         prompt = case.prompt if line is None else f"{line}\n\n{case.prompt}"
         result = host.run(contained, prompt, skills=[i.name for i in chosen.installs],
                           model=planned["model"], timeout=timeout)
-        layer = evidence.overlay(case, adapter, skills_root, skill_dir)
+        layer = evidence.overlay(case, adapter, skills_root, skill_dir, folders)
         # Collected first, failed or not, so a canary in any output stops the round (`scrub.Leak`).
         bundle, blobs = evidence.collect(contained, result, case, arm, layer, drift, version["version"],
                                          planned["model"])
@@ -195,8 +230,11 @@ def run(record, store, case, arm, host_name, number, adapter, drift, version, ti
             where, length, span = found["void"][0]
             return _void(path, run_key, voids, f"fingerprint hit: {length} words of the skill's own text in {where}: "
                                                f"{span[:200]}")
-        text = (Path(skill_dir) / "SKILL.md").read_text(errors="replace") if skill_dir else ""
-        missed = arms.pinned(record, case, arm) and not evidence.loaded(bundle, case.skill, layer["paths"], text)
+        name = pin(record, case, arm, adapter)[0]
+        source = folders[name] if installs == arms.MAPPED else skill_dir
+        text = (Path(source) / "SKILL.md").read_text(errors="replace") if source else ""
+        paths = [path for one in evidence.installs_of(layer) if one["skill"] == name for path in one["paths"]]
+        missed = arms.pinned(record, case, arm) and not evidence.loaded(bundle, name, paths, text)
         if missed:  # kept where no reader scores it, under its own marker: not a void, never a harness fault
             kept = path / UNLOADED_RUNS / str(len(unloaded))
             shutil.rmtree(kept, ignore_errors=True)

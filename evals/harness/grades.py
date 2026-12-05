@@ -105,7 +105,7 @@ def grade(r, made_runs, folder):
     trusted = {}
     for (skill, case_id), (case, found) in calibrated.items():
         names = {golden.name: f"golden {skill}/{case_id}/{golden.name}" for golden in found}
-        paired = None in map(arms.ours, arms.of(r.record, case))  # it grades an arm without the skill: pairs guard it
+        paired = not all(map(arms.mine, arms.of(r.record, case)))  # an arm without the skill: pairs guard it
         gate = goldens.gate(case, found, {golden.name: _graded(asked, sheets, names[golden.name])
                                           for golden in found}, paired)
         trusted[(skill, case_id)] = gate

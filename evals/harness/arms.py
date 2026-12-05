@@ -5,20 +5,23 @@ One rule: no reader tests an arm by its name. Each asks the table what the arm i
 load, whether the baseline backstop reads its runs, and how the label compares it, so a new arm is one new row.
 
 - `TABLE`: each arm, in order, as an `Arm`:
-  - `installs`: what of the skill under test the arm installs: None (nothing), `CURRENT` (the skill at the round's
-    commit) or `EARLIER` (the skill as the plan's `previous` commit holds it, `sources.previous`);
+  - `installs`: what the arm installs in place of the skill under test: None (nothing), `CURRENT` (the skill at the
+    round's commit), `EARLIER` (the skill as the plan's `previous` commit holds it, `sources.previous`) or `MAPPED`
+    (the borrowed folders `evals/borrowed.json` maps the skill to, as the manifest records them, `borrowed.py`).
+    Only `CURRENT` and `EARLIER` are the skill itself (`mine`);
   - `pins`: True when its task runs start with the lead line that pins the skill's load (`pinned`);
   - `backstop`: True when its runs must not hold the skill's own text (`backstop.py`), as for an arm without it;
-  - `compare`: how a label reads it: `BASE`, the base of the lift; `TESTED`, the arm under test; or `NOT_WORSE`, an
-    arm the one under test must be at least as good as;
+  - `compare`: how a label reads it: `BASE`, the base of the lift; `TESTED`, the arm under test; or a comparison
+    rule of `RULES`, the one allow list of them (`verdicts._compare`): `NOT_WORSE`, an arm the one under test must be
+    at least as good as. A row with any other value stops the harness when it loads;
   - `triggers`: True when trigger cases run in it too, not task cases only;
-  - `needs`: what the round must name for the arm to run: None, or `PREVIOUS_NAMED` (the plan's `previous` names
-    the skill);
+  - `needs`: what the round must name for the arm to run: None, `PREVIOUS_NAMED` (the plan's `previous` names
+    the skill) or `BORROWED_MAPPED` (the manifest's `borrowed` maps the skill);
   - `called`: for an arm the label compares the arm under test with (`compared`), the word its measures are named
     by, as in `previous pass rate`; None for the others.
 - `NAMES`: every arm's name. A grader must never learn its run's arm, so no world, prompt or page may hold one.
 - `of(record, case)`: the arms a case runs in, in round `record`; `allowed(record, skill, case_id)`: every arm a run
-  of that case may be keyed in.
+  of that case may be keyed in. A skill with no folder yet runs in each arm that installs nothing of it.
 - `pinned(record, case, arm)`: the one test of whether a run pins its skill's load (doc 12, Proven use).
 - `compared(record, skill)`: the arms a skill's label compares the arm under test with, in round `record`.
 
@@ -29,18 +32,22 @@ from collections import namedtuple
 
 from cases import SKILL_ONLY
 
-WITHOUT, WITH, PREVIOUS = "without_skill", "with_skill", "previous_version"
-CURRENT, EARLIER = "current", "earlier"  # what of the skill an arm installs
+WITHOUT, WITH, PREVIOUS, BORROWED = "without_skill", "with_skill", "previous_version", "borrowed_skill"
+CURRENT, EARLIER, MAPPED = "current", "earlier", "mapped"  # what an arm installs in place of the skill
 BASE, TESTED, NOT_WORSE = "base", "tested", "not_worse"  # how a label compares an arm
+RULES = (NOT_WORSE,)  # the comparison rules, the one allow list of them
 
-PREVIOUS_NAMED = "previous named"  # what an arm may need the round to name
+PREVIOUS_NAMED, BORROWED_MAPPED = "previous named", "borrowed mapped"  # what an arm may need the round to name
 
 Arm = namedtuple("Arm", "name installs pins backstop compare triggers needs called")
 TABLE = (Arm(WITHOUT, None, False, True, BASE, True, None, None),
          Arm(WITH, CURRENT, True, False, TESTED, True, None, None),
-         Arm(PREVIOUS, EARLIER, True, False, NOT_WORSE, False, PREVIOUS_NAMED, "previous"))
+         Arm(PREVIOUS, EARLIER, True, False, NOT_WORSE, False, PREVIOUS_NAMED, "previous"),
+         Arm(BORROWED, MAPPED, True, True, NOT_WORSE, False, BORROWED_MAPPED, "borrowed"))
 BY_NAME = {arm.name: arm for arm in TABLE}
 NAMES = tuple(BY_NAME)
+if any(arm.compare not in (BASE, TESTED, *RULES) for arm in TABLE):
+    raise ValueError(f"arms.TABLE: a row compares by a rule that is not one of {RULES}")
 
 
 def skill_only(record, skill, case_id):
@@ -55,23 +62,34 @@ def internal(record, skill):
     return record.get("kinds", {}).get(skill) == "internal"
 
 
+def mine(arm):
+    """True for an arm that installs the skill under test itself (`CURRENT` or `EARLIER`), not nothing or what is
+    borrowed in its place."""
+    return BY_NAME[arm].installs in (CURRENT, EARLIER)
+
+
+def _named(record, skill, arm):
+    """Whether round `record` names what `arm` needs to run for `skill` (`Arm.needs`)."""
+    return {None: True, PREVIOUS_NAMED: skill in record.get("previous", {}),
+            BORROWED_MAPPED: skill in record.get("borrowed", {})}[arm.needs]
+
+
 def _arms(record, skill, case_id, task):
     """The arms of the table a run of `skill`'s case `case_id` may be in: `task` is True for a task case, False for
     a trigger case, and None when its kind is not known (every arm its skill could run then)."""
-    if skill in record.get("absent", []):  # no folder yet: a baseline round runs the arms with nothing of the skill
-        return tuple(arm.name for arm in TABLE if arm.installs is None)
-    if skill_only(record, skill, case_id):  # a plain agent cannot fail it: the arm under test only
+    absent = skill in record.get("absent", [])  # no folder yet: a baseline round runs the arms with nothing of it
+    if skill_only(record, skill, case_id) and not absent:  # a plain agent cannot fail it: the arm under test only
         return tuple(arm.name for arm in TABLE if arm.compare == TESTED)
     return tuple(arm.name for arm in TABLE
                  if not (arm.compare == BASE and internal(record, skill))  # an internal skill has no baseline
-                 and (task is not False or arm.triggers)
-                 and (arm.needs != PREVIOUS_NAMED or skill in record.get("previous", {})))
+                 and not (absent and mine(arm.name))
+                 and (task is not False or arm.triggers) and _named(record, skill, arm))
 
 
 def of(record, case):
     """The arms `case` runs in, in round `record`: without and with the skill (with it only for an internal skill),
-    and the previous version for a task case of a skill the plan gives one. Trigger cases measure the description
-    that triggers the skill under test only."""
+    and for a task case the previous version of a skill the plan gives one and the borrowed skill of one the
+    manifest maps. Trigger cases measure the description that triggers the skill under test only."""
     return _arms(record, case.skill, case.id, case.kind == "task")
 
 
@@ -87,7 +105,8 @@ def pinned(record, case, arm):
 
 
 def ours(arm):
-    """What of the skill under test `arm` installs (`Arm.installs`): None, `CURRENT` or `EARLIER`."""
+    """What `arm` installs in place of the skill under test (`Arm.installs`): None, `CURRENT`, `EARLIER` or
+    `MAPPED`."""
     return BY_NAME[arm].installs
 
 

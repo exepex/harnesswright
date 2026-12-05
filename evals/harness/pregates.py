@@ -22,6 +22,7 @@ import kit
 import lint
 import probes
 import rounds
+import runs
 import sources
 from cases import Case, CaseError
 
@@ -48,8 +49,10 @@ def lint_gate(r):
         for (skill, case_id), case in r.cases.items():
             # Each arm that installs a version of the skill is linted with that version's text and the upstream
             # copy recorded in the same tree, the round's checkout or the previous version's commit. A skill with no
-            # folder yet has only its without-skill arm, linted with no text of its own.
-            for arm in [a for a in arms.of(r.record, case) if arms.ours(a)] or arms.of(r.record, case):
+            # folder yet is linted once, with no text of its own. The text of every borrowed skill an arm of the
+            # case installs is protected in each, so no world holds a passage every arm would then get.
+            others = list((runs.mapped(r.record, case, r.repo) or {}).values())
+            for arm in [a for a in arms.of(r.record, case) if arms.mine(a)] or arms.of(r.record, case)[:1]:
                 with tempfile.TemporaryDirectory(prefix="hw-lint-") as out, contextlib.ExitStack() as stack:
                     try:
                         skill_dir, tree = None, r.repo
@@ -60,8 +63,8 @@ def lint_gate(r):
                             tree = skill_dir.parents[len(Path(read["path"]).parts) - 1]
                         upstream = lint.texts(tree / "evals" / "skills" / skill / "upstream")
                         found = lint.lint_case(case, module, out, r.skills, skill_dir, upstream, measuring,
-                                               r.repo, data)
-                    except (CaseError, rounds.RoundError) as error:
+                                               r.repo, data, others)
+                    except (CaseError, rounds.RoundError, runs.RunError) as error:
                         found = [str(error)]
                 problems += [f"{host}, {skill}/{case_id}, {arm}: {problem}" if arms.ours(arm) == arms.EARLIER
                              else f"{host}, {skill}/{case_id}: {problem}" for problem in found]
@@ -72,9 +75,11 @@ def lint_gate(r):
 
 def installed(r):
     """{"lines", "bytes"} of the longest `SKILL.md` the round installs (`probes.length`): each skill its manifest
-    records and each previous version, the length the pinned-load probe's skill must reach."""
+    records, each previous version and each borrowed skill, the length the pinned-load probe's skill must reach."""
     with contextlib.ExitStack() as stack:
         paths = [r.skills[name] / "SKILL.md" for name in sorted(r.record["skills"])]
+        paths += [r.repo / one["path"] / "SKILL.md" for _, entry in sorted(r.record.get("borrowed", {}).items())
+                  for _, one in sorted(entry["folders"].items())]
         for name, kept in sorted(r.record.get("previous", {}).items()):
             folder, _ = stack.enter_context(sources.previous(r.repo, name, kept["commit"], kept["sha256"]))
             paths.append(folder / "SKILL.md")

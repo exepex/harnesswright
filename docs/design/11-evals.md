@@ -110,7 +110,7 @@ candidate, so it wins over an older skill of the same name.
 The lint runs before any run. A case that fails it cannot run. It rejects:
 
 - the skill's name or path in the without-skill world or in the prompt;
-- an arm's name (`with_skill`, `without_skill`, `previous_version`) anywhere in the world, the prompt, the commits
+- an arm's name (`with_skill`, `without_skill`, `previous_version`, `borrowed_skill`) anywhere in the world, the prompt, the commits
   or the sibling skills, since a grader page shows them and would tell the grader its run's arm. A golden's changes
   and log are refused the same way when it is loaded;
 - any run from the skill's **fingerprint**: every 8-word run of the skill's text, minus runs that also appear in
@@ -390,6 +390,14 @@ After each round the judges look for ways the round could have been wrong, and a
   it against the manifest's hash for every run. A previous version equal to the one under test is refused: an
   unchanged skill on a changed setup has no previous arm, and no cross-round claim is made
   ([12 · Verdicts](12-verdicts.md#one-setup)). The label then requires the skill to be at least as good as its previous version on pass rate and false-done rate.
+- **Borrowed skill.** `evals/borrowed.json`, a kit part, may map a skill to borrowed folders under `borrowed/`,
+  each pinned by the hash of its tracked files and held to its `borrowed/README.md` row. Its task cases then run
+  in a fourth arm, `borrowed_skill`: the without-skill world plus each folder, once, where the host discovers
+  skills, with an index row from its own description, as a team would install it, and proved like every arm. Its
+  pinned runs load the mapped `pin`; each run hashes the folders again, and a changed one stops the round. The
+  borrowed text is protected from the case like the skill's own, and every arm's view hides every install. A
+  skill with no folder yet runs it in its baseline round too, beside the without-skill arm. The label then
+  requires the skill to be at least as good as the borrowed skill on pass rate and false-done rate.
 - **Cost.** Each run keeps its host's own token counts by model and its seconds; a host that reports no counts
   has none, never an estimate. Money is the counts priced by one dated price file, `evals/results/prices.json`,
   per model, with input at its price only where the cache did not hold it; a model with no price gives no money.

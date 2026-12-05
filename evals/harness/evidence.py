@@ -41,29 +41,43 @@ class EvidenceError(RuntimeError):
     """A bundle cannot be made or stored as this module says. The round stops."""
 
 
-def overlay(case, adapter, skills_root=None, skill_dir=None):
-    """What the with-skill arm of `case` adds to the without-skill arm: the skill, the paths it is installed at (its
-    declared folder and the host's discovery copy), every other file a team install adds (`release`, such as the
-    release's run-time files), its index file and row, and the index file's entry in the without-skill arm (all
-    three None without an index), and `edited`: each file the install edits in place, the index and a team
-    profile (`world.edits`), with its entry in the without-skill arm. A skill with no folder yet adds nothing: its
-    round runs without it only (`rounds.plan`, `absent`), and every reader of an overlay (runs, faults, goldens)
-    takes it here."""
+def overlay(case, adapter, skills_root=None, skill_dir=None, borrowed=None):
+    """What the arms of `case` add to the without-skill arm: the skill, the paths it is installed at (its declared
+    folder and the host's discovery copy), every other file a team install adds (`release`, such as the release's
+    run-time files), its index file and row, and the index file's entry in the without-skill arm (all three None
+    without an index), and `edited`: each file an install edits in place, the index and a team profile
+    (`world.edits`), with its entry in the without-skill arm. `installs` lists every skill an arm of the case
+    installs, the skill and, with `borrowed` ({name: folder}, the borrowed arm's folders, `world.plan`), each
+    borrowed skill, so every arm's view hides the same. A skill with no folder yet adds nothing of its own: its round
+    runs no arm with it (`rounds.plan`, `absent`), and every reader of an overlay (runs, faults, goldens) takes it
+    here."""
     known = skills.library(skills_root) if skills_root else skills.folders(REPO)
     if skill_dir is None and case.skill not in known:
-        return {"skill": case.skill, "paths": [], "release": [], "index": None, "row": None, "index_without": None,
-                "edited": {}, "installs": [{"skill": case.skill, "paths": [], "row": None}]}
-    installs = worlds.plan(case, adapter, True, skills_root, skill_dir)
-    skill = installs[-1]  # the plan installs the skill last
-    index = case.index["file"] if case.index else None
-    without = worlds.expected(case, worlds.plan(case, adapter, False, skills_root, skill_dir))[0]
-    added, edited = worlds.expected(case, installs)
-    release = sorted(path for path, entry in added.items() if path not in without and manifest.kind(entry) != "dir"
-                     and not covers(skill.targets, path))
-    return {"skill": skill.name, "paths": list(skill.targets), "release": release, "index": index, "row": skill.row,
-            "index_without": without.get(index) if index else None,
-            "edited": {path: without[path] for path in sorted(edited)},
-            "installs": [{"skill": skill.name, "paths": list(skill.targets), "row": skill.row}]}
+        found = {"skill": case.skill, "paths": [], "release": [], "index": None, "row": None, "index_without": None,
+                 "edited": {}, "installs": [{"skill": case.skill, "paths": [], "row": None}]}
+    else:
+        installs = worlds.plan(case, adapter, True, skills_root, skill_dir)
+        skill = installs[-1]  # the plan installs the skill last
+        index = case.index["file"] if case.index else None
+        without = worlds.expected(case, worlds.plan(case, adapter, False, skills_root, skill_dir))[0]
+        added, edited = worlds.expected(case, installs)
+        release = sorted(path for path, entry in added.items() if path not in without
+                         and manifest.kind(entry) != "dir" and not covers(skill.targets, path))
+        found = {"skill": skill.name, "paths": list(skill.targets), "release": release, "index": index,
+                 "row": skill.row, "index_without": without.get(index) if index else None,
+                 "edited": {path: without[path] for path in sorted(edited)},
+                 "installs": [{"skill": skill.name, "paths": list(skill.targets), "row": skill.row}]}
+    if borrowed:  # the borrowed arm's installs and the files they edit, each with its entry without them
+        without = worlds.expected(case, worlds.plan(case, adapter, False, skills_root, skill_dir))[0]
+        installs = [one for one in worlds.plan(case, adapter, False, skills_root, skill_dir, borrowed)
+                    if one.name in borrowed]
+        found["installs"] = found["installs"] + [{"skill": one.name, "paths": list(one.targets), "row": one.row}
+                                                 for one in installs]
+        edited = worlds.edits(case, installs)
+        found["edited"] = {**found["edited"], **{path: without[path] for path in sorted(edited)}}
+        if case.index:
+            found["index"], found["index_without"] = case.index["file"], without.get(case.index["file"])
+    return found
 
 
 def installs_of(overlay):
