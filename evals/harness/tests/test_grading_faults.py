@@ -247,7 +247,8 @@ class Missed(Fake):
 
     def test_a_view_that_keeps_the_index_row_on_an_internal_case_is_a_miss(self):
         setup, entry = self.setup_of(), next(e for e in faults.load() if e["id"] == "view")
-        kept = lambda record, blob: VIEW({**record, "overlay": {**record["overlay"], "row": None}}, blob)
+        kept = lambda record, blob: VIEW({**record, "overlay": {**record["overlay"], "row": None, "installs": [
+            {**one, "row": None} for one in evidence.installs_of(record["overlay"])]}}, blob)
         with mock.patch.object(grading_faults, "_pages", internal):  # the index row in the internal world's AGENTS.md
             self.assertEqual(faults.run(entry, setup, seed=0, place="file")["caught"], True)
             with mock.patch.object(view, "view", kept):  # a view that no longer strips the row
