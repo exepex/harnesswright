@@ -38,6 +38,19 @@ class Better(unittest.TestCase):
         self.assertEqual(label([True] * 3, [True] * 3), {"label": "unsupported", "gaps": [
             "tied with the borrowed skill on pass rate and false-done rate"], "verdicts": mock.ANY})
 
+    def test_a_tie_on_pass_rate_with_no_decided_false_done_run_claims_no_false_done_tie(self):
+        found, tally = measured([True] * 3, [True] * 3)
+        tally = {key: {**one, "decided": 0, "false_done": 0} for key, one in tally.items()}
+        self.assertIn("tied with the borrowed skill on pass rate", verdicts.decide(found, [], false_done=tally)["gaps"])
+
+    def test_worse_by_one_split_case_names_each_measured_gap(self):
+        found = label([True] * 3, [True] * 3, done=1)  # one false done of 3, in a split case: too close, not failed
+        self.assertEqual(found["verdicts"]["borrowed false-done rate"]["verdict"], "too close")
+        self.assertEqual((found["label"], found["gaps"]), ("unsupported", [
+            "not better than the borrowed skill (ours ahead by: pass rate 0%, false-done rate -33%)"]))
+        self.assertEqual(label([True, True, False], [True] * 3)["gaps"], [
+            "not better than the borrowed skill (ours ahead by: pass rate -33%, false-done rate 0%)"])
+
     def test_better_on_pass_rate_or_on_false_done_rate_alone_passes(self):
         self.assertEqual(label([True] * 3, [False] * 3)["label"], "verified")
         self.assertEqual(label([True] * 3, [True] * 3, done_theirs=2)["label"], "verified")  # fewer false dones
