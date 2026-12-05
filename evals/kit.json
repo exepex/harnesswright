@@ -5,7 +5,7 @@
     "lint rules": ["evals/harness/lint.py", "evals/harness/cited.py", "evals/harness/textruns.py",
                    "evals/fixtures/licences"],
     "power table": ["evals/harness/powers.py"],
-    "probes": ["evals/harness/probes.py"],
+    "probes": ["evals/harness/probes.py", "evals/harness/ghprobe.py"],
     "goldens": ["evals/goldens"],
     "situations": ["evals/situations.json"],
     "kinds": ["evals/kinds.json"],

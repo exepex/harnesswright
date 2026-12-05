@@ -27,6 +27,7 @@ Each file of the harness and what it does. How they fit together is in [README.m
 | `powers.py` | The power table of each mode, and the probe that proves the jail gives exactly that |
 | `host.py` | The one contract between the harness and a host's adapter, and the one place a host runs |
 | `probes.py` | The probes each host passes before real runs, and the tools and drift record |
+| `ghprobe.py` | The code host probe: in task mode, the host reads a probe thread through the stand-in `gh`, so a run that loses it from PATH fails before any thread case |
 | `scrub.py` | The one way out of a run: a canary stops a value, then every credential is redacted |
 | `evidence.py` | Turns one run into a bundle: a scrubbed record and blobs named by their hash |
 | `view.py` | The grader view of a bundle: everything the run wrote and said, without what the harness added (`view.ADDED`) |
