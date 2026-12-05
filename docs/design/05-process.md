@@ -49,8 +49,8 @@ A person approves each plan, outside the roles. The runtime starts the next step
 - **Status.** A role writes only `status: draft` in a plan or a design. Only a person, through the runtime, sets
   `approved` or `rejected`. The technical designer and the story writer stop when their input is not `approved`
   ([12 · Verdicts](12-verdicts.md), Stop and prerequisites). This keeps the order; it does not check who approved.
-- **A change after approval.** A role that changes an approved plan or design sets `status: draft` again, and the
-  person approves it again.
+- **A change after approval.** A role that changes an approved plan or design sets `status: draft` again, and it
+  goes through its row of the table again. A changed plan also returns the design to `draft`.
 - **Writing and publishing.** A plan is always written first as a file in the run folder. The planner's closing
   report gives its path and offers to publish it for review where the person names ([04 · Roles](04-roles.md)).
 
@@ -127,5 +127,5 @@ Merge conflicts go back to the implementer of the later story.
 ## Defaults a repository can change
 
 Panel sizes, model classes per role, tier thresholds, round limits, budgets, extra human gates and which optional
-roles run. A repository cannot remove the merge gate, the escalation gate, the veto of a confirmed blocker, or the
-toolchain checks.
+roles run. A repository cannot remove the plan approval gate at tiers 2 and 3, the merge gate, the escalation gate,
+the veto of a confirmed blocker, or the toolchain checks.

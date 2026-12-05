@@ -31,8 +31,8 @@ harnesswright writes those instructions once, in layers, and makes every role ap
    by the tool, not voted on.
 5. **Spend effort in proportion to risk.** A typo gets one judge; a change to a public API or security code gets the
    full pipeline.
-6. **Keep the human in charge with little effort.** A human approves the plan for large changes and the final merge,
-   and answers clear questions when agents cannot agree.
+6. **Keep the human in charge with little effort.** A human approves the plan for planned changes (tiers 2 and 3) and
+   the final merge, and answers clear questions when agents cannot agree.
 7. **Measure the harness itself.** Every change to a skill or standard is checked against a fixed set of tasks before
    release.
 8. **Run with any frontier model.** The same skills, roles and standards work in every agent host that reads the
@@ -79,9 +79,9 @@ harnesswright writes those instructions once, in layers, and makes every role ap
 
 | Gate | When | Default |
 |---|---|---|
-| Plan approval | Tiers 2 and 3: after the functional plan; at tier 3 again after the design ([05 · Process](05-process.md), Plans and approval) | On |
+| Plan approval | Tiers 2 and 3: after the functional plan; at tier 3 again after the design ([05 · Process](05-process.md), Plans and approval) | On, always |
 | Merge | Every change, after the final judges pass it | On, always |
 | Escalation | When a panel deadlocks, a budget runs out or a round limit is reached | On, always |
 | Standards change | When the learning loop proposes a new or changed rule | On, always |
 
-Process configuration can add gates. It cannot remove the merge, escalation or standards-change gates.
+Process configuration can add gates. It cannot remove the plan approval, merge, escalation or standards-change gates.
