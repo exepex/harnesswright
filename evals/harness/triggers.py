@@ -19,6 +19,7 @@ met (doc 12, Proven use).
 Standard library only.
 """
 
+import arms
 from verdicts import EPSILON
 
 
@@ -33,7 +34,7 @@ def passing(cases, scored):
     """(ids, passed) of the test trigger cases among `cases` (by id): their ids, and whether each case with a scored
     with-skill run passed, from `scored`, the outcomes of the scored runs by (case id, arm)."""
     triggers = [i for i, case in cases.items() if case.kind == "trigger" and case.split == "test"]
-    passed = [_passes(cases[i], scored[(i, "with_skill")]) for i in triggers if scored.get((i, "with_skill"))]
+    passed = [_passes(cases[i], scored[(i, arms.WITH)]) for i in triggers if scored.get((i, arms.WITH))]
     return triggers, passed
 
 
@@ -42,7 +43,7 @@ def misses(cases, scored):
     of `passing`, named with how many runs loaded the skill. A list only: no label reads it."""
     found = []
     for i, case in sorted(cases.items()):
-        right = scored.get((i, "with_skill"), [])
+        right = scored.get((i, arms.WITH), [])
         if case.kind == "trigger" and case.split == "train" and right and not _passes(case, right):
             loads = sum(right) if case.should_trigger else len(right) - sum(right)
             found.append(f"{i}: loaded in {loads} of {len(right)} run(s), should{'' if case.should_trigger else ' not'}"
@@ -61,7 +62,7 @@ def label(cases, scored, unsettled, inferred, thresholds):
     (case id, arm), `unsettled` the named trigger runs not scored, `inferred` how many scored ones rest on an inferred
     load only, and `thresholds` the label's (`verdicts.THRESHOLDS`)."""
     ids, passed = passing(cases, scored)
-    runs = {f"{i}, with_skill": len(scored.get((i, "with_skill"), [])) for i in ids}
+    runs = {f"{i}, {arms.WITH}": len(scored.get((i, arms.WITH), [])) for i in ids}
     accuracy = round(sum(passed) / len(passed), 4) if passed else None
     least, floor = thresholds["min_runs"], thresholds["trigger_accuracy"]
     gaps = ["test trigger cases: none"] * (not ids) + [

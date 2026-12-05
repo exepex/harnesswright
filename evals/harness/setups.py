@@ -33,6 +33,7 @@ import hashlib
 import json
 from pathlib import Path
 
+import arms
 import kit
 import manifest
 import runs
@@ -48,7 +49,7 @@ def setup(record, skill, cases, drift, folder=HARNESS):
     each of its files is read at its path in that repository, such as the resolver's names the view reads."""
     siblings = sorted({name for case in cases.values() for name in case.siblings or ()} - {skill})
     tools = sorted({tool for case in cases.values() for tool in case.tools or ()})
-    release = teamrelease.installed(record, skill, "with_skill")["run_time"]
+    release = teamrelease.installed(record, skill, arms.WITH)["run_time"]
     parts = {"kit": record["kit"], "cases": record["cases"][skill],
              "situations": record.get("situations", {}).get(skill),
              "siblings": {name: record["skills"][name] for name in siblings},

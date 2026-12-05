@@ -35,13 +35,12 @@ Standard library only.
 import json
 import tempfile
 
-import cases
+import arms
 import checks
 import evidence
 import goldens
 import grader
 import grading
-import runs
 import view
 
 REFERENCE = "claude-code"  # the reference host (doc 10, Hosts)
@@ -106,7 +105,7 @@ def grade(r, made_runs, folder):
     trusted = {}
     for (skill, case_id), (case, found) in calibrated.items():
         names = {golden.name: f"golden {skill}/{case_id}/{golden.name}" for golden in found}
-        paired = cases.ARMS[0] in runs.arms(r.record, case)  # it grades an arm without the skill: pairs guard it
+        paired = None in map(arms.ours, arms.of(r.record, case))  # it grades an arm without the skill: pairs guard it
         gate = goldens.gate(case, found, {golden.name: _graded(asked, sheets, names[golden.name])
                                           for golden in found}, paired)
         trusted[(skill, case_id)] = gate

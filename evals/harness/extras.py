@@ -18,6 +18,7 @@ Standard library only.
 
 import json
 
+import arms
 import grades
 import labels
 import prices
@@ -31,7 +32,7 @@ BOUND = ("incomplete", "inconclusive")  # labels no extra run can change
 def wanted(found, record, cases):
     """({(host, skill, case id, arm)} to extend, {"host, skill": why none}) from the label file `found`
     (`labels.labels`): for each measure or floor that is `too close`, each case split in an arm it reads, in each arm
-    it reads that the case runs in (`runs.arms`, from `cases` by (skill, case id)), on the host whose arm it is: the
+    it reads that the case runs in (`arms.of`, from `cases` by (skill, case id)), on the host whose arm it is: the
     gap to the reference host reads the reference host's with-skill arm too, so it extends there. A label already bound to be
     `incomplete` or `inconclusive` by something else, such as an unscored or not-loaded run, a missing kind or an
     own-checks gap, gets none, as no run can change it: its gaps say why."""
@@ -46,7 +47,7 @@ def wanted(found, record, cases):
                     continue
                 read = [_owner(key, host, found.get("reference")) for key in verdict["split"]]
                 for case_id in {i for listed in verdict["split"].values() for i in listed}:
-                    allowed = runs.arms(record, cases[(skill, case_id)])
+                    allowed = arms.of(record, cases[(skill, case_id)])
                     slots.update((owner, skill, case_id, arm) for owner, arm in read if arm in allowed)
     return slots, skipped
 

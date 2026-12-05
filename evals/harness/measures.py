@@ -6,7 +6,7 @@ out; nothing is estimated. A share is `{"rate", ...its counts}`, the rate None w
 Each skill on each host gets (`measures`):
 
 - `void_rate`, per arm: `voids` of `tries`, every void that `void.json` keeps counting, a remade one too.
-- `pinned_load`, per arm with pinned runs (`runs.pinned`, marked by the run gate): the tries that loaded the skill
+- `pinned_load`, per arm with pinned runs (`arms.pinned`, marked by the run gate): the tries that loaded the skill
   (`loaded`, the runs kept or made) of the pinned tries (`tries`), every try not loaded counting too (`runs.misses`).
 - `golden_accuracy`: the questions of the skill's graded goldens that the panel answered as settled (`right`) of
   those asked (`asked`), read from each golden's grade record, an extra pass's too, the list trust is read from

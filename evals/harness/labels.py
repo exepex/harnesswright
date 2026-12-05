@@ -33,6 +33,7 @@ Standard library only.
 import json
 
 import agreement
+import arms
 import endings
 import evidence
 import grades
@@ -41,7 +42,6 @@ import prices
 import setups
 import triggers
 import verdicts
-from cases import SKILL_ONLY
 
 def labels(folder, attempt, record, cases, price_file, gates=None):
     """The label file of attempt `attempt` of the round in `folder` (`<store>/<round>`), whose manifest is
@@ -66,7 +66,7 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
     scored, unsettled, inferred, by_case, pins = {}, {}, {}, {}, {}
     for made in gates["run"]["outcome"]:
         case = cases[(made["skill"], made["case"])]
-        if case.kind == "trigger" and made["arm"] != "with_skill":
+        if case.kind == "trigger" and made["arm"] != arms.WITH:
             continue
         name = f"{made['case']}, {made['arm']}, run {made['number']}"
         if made.get("pinned"):  # the statuses of each case and arm's pinned runs
@@ -107,7 +107,8 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
     for slot, statuses in pins.items():
         unsettled.setdefault(slot, []).extend(f"{where}: no loaded run" for where, seen in sorted(statuses.items())
                                               if "not loaded" in seen and not seen & {"kept", "made"})
-    can_fail = {slot: {(i, arm): tally for (i, arm), tally in per_case.items() if not _skill_only(record, slot[1], i)}
+    can_fail = {slot: {(i, arm): tally for (i, arm), tally in per_case.items()
+                       if not arms.skill_only(record, slot[1], i)}
                 for slot, per_case in by_case.items()}  # each case and arm's tally, of the cases a plain agent can fail
     false_done = {slot: _tally(per_case, lambda i: True) for slot, per_case in can_fail.items()}  # per arm
     found = {"round": record["round"], "attempt": attempt, "commit": record["commit"],
@@ -200,10 +201,6 @@ def _added(gates, host, skill):
             if (made["host"], made["skill"]) == (host, skill):
                 added.setdefault((made["case"], made["arm"]), [made, 0])[1] += 1
     return [tuple(pair) for _, pair in sorted(added.items())]
-
-
-def _skill_only(record, skill, case_id):
-    return record.get("situations", {}).get(skill, {}).get("cases", {}).get(case_id) in SKILL_ONLY
 
 
 def _tally(per_case, keep):

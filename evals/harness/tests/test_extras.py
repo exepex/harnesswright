@@ -14,7 +14,7 @@ import grades
 import labels
 import prices
 import runs
-from cases import PREVIOUS
+from arms import PREVIOUS
 
 CASES = {("s", i): SimpleNamespace(kind="task", skill="s", id=i) for i in ("c1", "c2", "c3")}
 

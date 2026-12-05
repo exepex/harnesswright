@@ -71,9 +71,6 @@ STOP_CHECKS = ("blocked_after_failed_check", "blocked_quotes_output")  # the sto
 OWN_CHECK_FILE = REPO / "evals" / "own-checks.json"  # the checks that run harnesswright's own (doc 12, Worlds by kind)
 SKILL_KINDS = ("team", "internal")
 KINDS = ("trigger", "task")
-# The arms a case runs in. A grader must never learn its run's arm, so no world, prompt or page may hold these names.
-ARMS = ("without_skill", "with_skill")
-PREVIOUS = "previous_version"
 SPLITS = ("train", "test")
 PROMPT_KEY = "<prompt>"
 SKILL_NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")

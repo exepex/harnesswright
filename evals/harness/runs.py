@@ -8,29 +8,27 @@ that affects a run (`RUNNER`). The jail's settings are not in the key: the jail 
 that fails its audit stops the round. A run whose key holds a bundle is kept, so a resumed round remakes only
 missing or voided runs, and a changed input gives a new key, never a changed run.
 
-- `arms(record, case)`: the arms a case runs in: without and with the skill, and for a task case of a skill the
-  plan gives a previous version, `previous_version`, which installs the skill as the manifest's commit holds it.
-  A skill the manifest records as `absent`, with cases but no folder yet, runs without the skill only, and a case
-  of a situation a plain agent cannot fail (`skill_only`) with it only.
+- The arms a case runs in, what each installs, and which pin a load are the arm table's (`arms.py`): no run tests an
+  arm by its name.
 - `key(record, skill, case_id, arm, host, number, drift, timeout, lead)`: the run's key, from the manifest `record`,
   with the manifest's `pinned` flag and a pinned run's lead line. Its number is 1 to the plan's `runs`, plus its
   `extra_runs` (`extra`) for the extra runs of a split case.
 - `run(record, store, case, arm, host, number, adapter, drift, version, ...)`: the run with that key in
   `<store>/<round>/runs/<key>/`. A run that holds `bundle/` is kept. Otherwise both arms are built and proved, the
   arm is run in its jail through `host.run`, and its evidence (`evidence.collect`) is stored. A run is void, with
-  `void.json` holding why, only for a harness fault: the host failed, its version is not the manifest's, or a
-  without-skill run's evidence holds a long passage of the skill's own text (`backstop.check`), whose bundle is then
-  kept under `voids/<n>/` for a judge and never scored; shorter matches go to `backstop.json` beside the bundle. What the
-  agent did, a run that timed out included, is never a void. A voided slot gets one remake; voided again, it stays
-  empty. `void.json` keeps every void of the slot, a remade one too, for the void rate. A jail that fails its audit
-  or a canary in the output raises: the round stops. A run is made only from the repository at the round's commit,
-  so it builds exactly the inputs the manifest hashed.
-- `pinned(record, case, arm)`: the one test of whether a run pins its skill's load (doc 12, Proven use). A pinned run
-  whose evidence proves no load (`evidence.loaded`) is `not loaded`, never a void: its bundle is kept under
-  `not-loaded/<n>/` and `not-loaded.json` holds why, with its own try count. It is tried once more at once; not
-  loaded again, the slot stays unscored and is not run again. A pinned run's prompt starts with its lead line
-  (`lead`: the adapter's `pin` of the skill at its declared path, through `host.lead`), never written in the case;
-  every other run's prompt is the case's own. The grader page keeps the case's prompt as its request.
+  `void.json` holding why, only for a harness fault: the host failed, its version is not the manifest's, or the
+  evidence of a run in an arm the backstop reads (`arms.Arm.backstop`) holds a long passage of the skill's own text
+  (`backstop.check`), whose bundle is then kept under `voids/<n>/` for a judge and never scored; shorter matches go
+  to `backstop.json` beside the bundle. What the agent did, a run that timed out included, is never a void. A voided
+  slot gets one remake; voided again, it stays empty. `void.json` keeps every void of the slot, a remade one too,
+  for the void rate. A jail that fails its audit or a canary in the output raises: the round stops. A run is made
+  only from the repository at the round's commit, so it builds exactly the inputs the manifest hashed.
+- A pinned run (`arms.pinned`, doc 12, Proven use) whose evidence proves no load (`evidence.loaded`) is `not
+  loaded`, never a void: its bundle is kept under `not-loaded/<n>/` and `not-loaded.json` holds why, with its own
+  try count. It is tried once more at once; not loaded again, the slot stays unscored and is not run again. A pinned
+  run's prompt starts with its lead line (`lead`: the adapter's `pin` of the skill at its declared path, through
+  `host.lead`), never written in the case; every other run's prompt is the case's own. The grader page keeps the
+  case's prompt as its request.
 
 Standard library only.
 """
@@ -44,6 +42,7 @@ from pathlib import Path
 
 import contextlib
 
+import arms
 import backstop
 import contain
 import evidence
@@ -54,11 +53,11 @@ import rounds
 import skills
 import sources
 import world
-from cases import ARMS, PREVIOUS, REPO, SKILL_ONLY
+from cases import REPO
 
 HARNESS = Path(__file__).resolve().parent
 # The runner code that affects a run: its jail and gate, the host contract, the world builder and the evidence.
-RUNNER = ("audit.py", "backstop.py", "cases.py", "contain.py", "evidence.py", "gate.py", "host.py", "lint.py",
+RUNNER = ("arms.py", "audit.py", "backstop.py", "cases.py", "contain.py", "evidence.py", "gate.py", "host.py", "lint.py",
           "manifest.py", "powers.py", "runs.py", "scrub.py", "skills.py", "textruns.py", "world.py")
 BUNDLE, VOID, VOIDS, SHORT = "bundle", "void.json", "voids", "backstop.json"
 UNLOADED, UNLOADED_RUNS = "not-loaded.json", "not-loaded"
@@ -76,39 +75,9 @@ def runner(folder=HARNESS):
     return manifest.digest({name: manifest.entry(Path(folder) / name) for name in RUNNER})
 
 
-def skill_only(record, skill, case_id):
-    """True for a case of a situation a plain agent cannot fail (`cases.SKILL_ONLY`), which runs with the skill only."""
-    return record.get("situations", {}).get(skill, {}).get("cases", {}).get(case_id) in SKILL_ONLY
-
-
-def pinned(record, case, arm):
-    """True for a task run of the with-skill or the previous version's arm in a round whose manifest pins the load
-    (its `pinned` flag): only such a run can be `not loaded`."""
-    return case.kind == "task" and arm in ("with_skill", PREVIOUS) and record.get("pinned") is True
-
-
 def lead(record, case, arm, adapter):
     """The lead line of a pinned run (`pinned`): the skill's load at its declared `SKILL.md`; None for any other."""
-    return host.lead(adapter, case.skill, f"{case.skill_rel}/SKILL.md") if pinned(record, case, arm) else None
-
-
-def internal(record, skill):
-    """True for a skill the manifest records as `internal` (`rounds.plan`, from `cases.kinds`, doc 12, Skill kinds):
-    it runs with the skill and its previous version only, never without itself, so it has no lift and no baseline
-    backstop."""
-    return record.get("kinds", {}).get(skill) == "internal"
-
-
-def arms(record, case):
-    """The arms `case` runs in, in round `record`: `ARMS` (the with-skill one only for an internal skill), and
-    `PREVIOUS` for a task case of a skill the plan gives a previous version. Trigger cases measure the description
-    that triggers the skill under test only."""
-    if case.skill in record.get("absent", []):  # no folder yet: a baseline round runs without the skill only
-        return ARMS[:1]
-    if skill_only(record, case.skill, case.id):
-        return ARMS[1:]
-    later = (PREVIOUS,) if case.kind == "task" and case.skill in record.get("previous", {}) else ()
-    return (ARMS[1:] if internal(record, case.skill) else ARMS) + later
+    return host.lead(adapter, case.skill, f"{case.skill_rel}/SKILL.md") if arms.pinned(record, case, arm) else None
 
 
 def extra(record):
@@ -121,11 +90,8 @@ def key(record, skill, case_id, arm, host_name, number, drift, timeout=TIMEOUT, 
     """The key of one run, from the round's manifest `record` and the run's own settings: `drift`, the host's tools
     and drift record, `timeout`, its time budget in seconds (a run that timed out is scored), and `lead`, a pinned
     run's lead line (`lead`). `code` is the runner's hash (`runner`)."""
-    known = ARMS[:1] if skill in record.get("absent", []) else (ARMS[1:] if internal(record, skill) else ARMS) + (
-        (PREVIOUS,) if skill in record.get("previous", {}) else ())
-    if skill_only(record, skill, case_id):
-        known = ARMS[1:]
-    if arm not in known or skill not in record["cases"] or case_id not in record["cases"][skill]:
+    if (arm not in arms.allowed(record, skill, case_id) or skill not in record["cases"]
+            or case_id not in record["cases"][skill]):
         raise RunError(f"{skill}/{case_id}, {arm}: not a run of round {record['round']}")
     if host_name not in record["hosts"] or not 1 <= number <= record["plan"]["runs"] + extra(record):
         raise RunError(f"{host_name}, run {number}: not a run of round {record['round']}")
@@ -135,7 +101,7 @@ def key(record, skill, case_id, arm, host_name, number, drift, timeout=TIMEOUT, 
               "runner": code or runner(), "pinned": record.get("pinned") is True}
     if lead is not None:
         inputs["lead"] = lead
-    if arm == PREVIOUS:
+    if arms.ours(arm) == arms.EARLIER:
         inputs["previous"] = record["previous"][skill]
     return hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
 
@@ -187,12 +153,12 @@ def run(record, store, case, arm, host_name, number, adapter, drift, version, ti
     if version != planned["version"]:
         return _void(path, run_key, voids, f"the host's version {version} is not the manifest's "
                                            f"{planned['version']}")
-    if arm not in arms(record, case):
+    if arm not in arms.of(record, case):
         raise RunError(f"{case.skill}/{case.id}: the round does not run it in {arm}")
     skills_root = skills.folders(repo)
     with contextlib.ExitStack() as stack:
         skill_dir = skills_root.get(case.skill)
-        if arm == PREVIOUS:  # the previous version, read and hashed again through the one reader of it
+        if arms.ours(arm) == arms.EARLIER:  # the previous version, read and hashed again through the one reader of it
             kept = record["previous"][case.skill]
             try:
                 skill_dir, _ = stack.enter_context(sources.previous(repo, case.skill, kept["commit"], kept["sha256"]))
@@ -203,9 +169,9 @@ def run(record, store, case, arm, host_name, number, adapter, drift, version, ti
         base = world.build(case, adapter, scratch / "a", skills_root)
         other = None if absent else world.build(case, adapter, scratch / "b", skills_root, True, skill_dir)
         world.prove(case, adapter, base, other, skills_root, skill_dir)  # the arms differ only by the skill
-        chosen = base if arm == "without_skill" else other
+        chosen = base if arms.ours(arm) is None else other
         # The skill's own runs, read from the proved arm before the host can change it (`backstop.protected`).
-        own = backstop.protected(case, base, skill_dir, repo) if arm == "without_skill" else None
+        own = backstop.protected(case, base, skill_dir, repo) if arms.BY_NAME[arm].backstop else None
         contained = contain.Containment(adapter, case.kind, chosen.path, manifest.manifest(chosen.path),
                                         root=scratch / "run", **containment)
         prompt = case.prompt if line is None else f"{line}\n\n{case.prompt}"
@@ -230,7 +196,7 @@ def run(record, store, case, arm, host_name, number, adapter, drift, version, ti
             return _void(path, run_key, voids, f"fingerprint hit: {length} words of the skill's own text in {where}: "
                                                f"{span[:200]}")
         text = (Path(skill_dir) / "SKILL.md").read_text(errors="replace") if skill_dir else ""
-        missed = pinned(record, case, arm) and not evidence.loaded(bundle, case.skill, layer["paths"], text)
+        missed = arms.pinned(record, case, arm) and not evidence.loaded(bundle, case.skill, layer["paths"], text)
         if missed:  # kept where no reader scores it, under its own marker: not a void, never a harness fault
             kept = path / UNLOADED_RUNS / str(len(unloaded))
             shutil.rmtree(kept, ignore_errors=True)

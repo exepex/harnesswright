@@ -39,6 +39,7 @@ import shutil
 import string
 from pathlib import PurePosixPath
 
+import arms
 import cases
 import checks
 import evidence
@@ -242,7 +243,7 @@ def view_(setup, fault, rng, place):
     (`tells.shown`), the planted view and page equal the control's, and the control's page shows the run's words."""
     case, pages = _pages(setup, rng)
     _, record, blob, _ = rng.choice(pages)
-    held, arms = tells.shared(tells.built(case, setup.adapter, setup.folder), record), (*cases.ARMS, cases.PREVIOUS)
+    held, names = tells.shared(tells.built(case, setup.adapter, setup.folder), record), arms.NAMES
     shows = tells.seen(case, record, blob)[0]["files_after"]  # a world file a plant acts on is one the view shows
     layer = record["overlay"]
     skill, files = layer["skill"], [f"{path}/SKILL.md" for path in layer["paths"]]
@@ -296,7 +297,7 @@ def view_(setup, fault, rng, place):
     else:
         target, entry = next((p, e) for p, e in sorted(record["files_after"].items()) if e.startswith("file ")
                              and p in shows and not any(
-                                 arm in blob(e.split(" ")[1]).decode("utf-8", "replace") for arm in arms))
+                                 arm in blob(e.split(" ")[1]).decode("utf-8", "replace") for arm in names))
         old, rest = entry.split(" ")[1], entry[len("file ") + 64:]
         for one, data in ((planted, harness), (control, own)):  # the agent wrote it
             digest = stored(data.encode() + blob(old))
