@@ -54,6 +54,16 @@ def reference(hosts):
     return REFERENCE if REFERENCE in hosts else sorted(hosts)[0]
 
 
+def golden_bundle(r, golden, case, top):
+    """(record, blobs) of `golden` of `case` as round `r` grades it on the reference host `top`: the one place a
+    round builds a golden, for the grade gate and the regrader alike, with the borrowed folders the case's arms
+    install (`runs.mapped`), so its overlay, and so its page, is the one every run of the case has."""
+    with tempfile.TemporaryDirectory(prefix="hw-g-") as out:
+        return goldens.bundle(golden, case, r.modules[top], out, r.hosts[top]["drift"],
+                              r.record["hosts"][top]["version"]["version"], r.model(top), r.skills,
+                              runs.mapped(r.record, case, r.repo))
+
+
 def text(case, record, blob):
     """The page a grader reads of a bundle of `case`."""
     return grading.page(case.prompt, *view.view(record, blob))
@@ -88,10 +98,7 @@ def grade(r, made_runs, folder):
         found = goldens.load(case, r.repo / "evals" / "goldens" / skill / case_id)
         calibrated[(skill, case_id)] = (case, found)
         for golden in found:
-            with tempfile.TemporaryDirectory(prefix="hw-g-") as out:
-                record, blobs = goldens.bundle(golden, case, r.modules[top], out, r.hosts[top]["drift"],
-                                               r.record["hosts"][top]["version"]["version"], r.model(top),
-                                               r.skills, mapped[(skill, case_id)])
+            record, blobs = golden_bundle(r, golden, case, top)
             bundle = checks.Bundle(record, blobs.__getitem__)
             verdicts = [checks.decide(e["check"]["name"], bundle, e["check"].get("args", {}), library)
                         if "check" in e else None for e in case.expectations]

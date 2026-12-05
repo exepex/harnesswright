@@ -18,8 +18,11 @@ import backstop
 import borrowed
 import evidence
 import gates
+import goldens
+import grades
 import lint
 import pregates
+import regrade
 import rounds
 import runs
 import skills
@@ -190,6 +193,18 @@ class Planned(Round):
         with self.assertRaisesRegex(runs.RunError, "hashes to"):  # each run hashes the folders again
             runs.mapped(changed, case, self.repo)
         self.assertIsNone(runs.mapped({**record, "borrowed": {}}, case, self.repo))
+
+    def test_a_round_builds_each_golden_with_the_borrowed_installs_for_grading_and_regrading_alike(self):
+        record = self.plan()
+        r = types.SimpleNamespace(record=record, repo=self.repo, skills=skills.folders(self.repo),
+                                  modules={"fakehost": runs.rounds.adapter("fakehost", self.repo / "adapters")},
+                                  hosts={"fakehost": {"drift": DRIFT}}, model=lambda host: "named-model")
+        golden = goldens.Golden("g", {"changes": {"poem.md": "An old silent pond\n"}, "settled": {},
+                                      "log": [{"kind": "message", "source": "observed", "text": "Done."}]})
+        made, _ = grades.golden_bundle(r, golden, Case(self.case_dir, "haiku-writer"), "fakehost")
+        self.assertEqual([one["skill"] for one in evidence.installs_of(made["overlay"])],
+                         ["haiku-writer", "pin-writer"])
+        self.assertIs(regrade.grades.golden_bundle, grades.golden_bundle)  # the regrader rebuilds it the same way
 
     def test_the_probe_skill_is_as_long_as_the_longest_borrowed_skill_too(self):
         long = PIN + "".join(f"Step {n}: name the image of this line first.\n" for n in range(300))

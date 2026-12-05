@@ -142,9 +142,7 @@ def pages(r, attempt, outcome):
     expected = set()  # the golden records the grade gate wrote: one for each golden with a question to grade
     for (skill, case_id), case in r.cases.items():
         for golden in goldens.load(case, r.repo / "evals" / "goldens" / skill / case_id):
-            with tempfile.TemporaryDirectory(prefix="hw-g-") as out:
-                record, blobs = goldens.bundle(golden, case, r.modules[top], out, r.hosts[top]["drift"],
-                                               r.record["hosts"][top]["version"]["version"], r.model(top), r.skills)
+            record, blobs = grades.golden_bundle(r, golden, case, top)  # as the grade gate built it
             bundle = checks.Bundle(record, blobs.__getitem__)
             verdicts = [checks.decide(e["check"]["name"], bundle, e["check"].get("args", {}), library)
                         if "check" in e else None for e in case.expectations]
