@@ -8,9 +8,11 @@ its result is in doubt, by the thresholds of 10 · Skills (`THRESHOLDS`).
   trusted answer decides what no check did, `yes` passing. Only contract expectations count: format ones are the
   skill's own format, which the without-skill arm cannot know, and the done question (`cases.done`) asks what the
   run says, not what it did.
-- A skill the plan gives a previous version (`arms.PREVIOUS`) must be at least as good as it on the same task
-  cases: its pass rate not below the previous version's, and its false-done rate not above it (plan decision 2,
-  eval-rounds-plan.md). The previous arm's runs count like any other arm's: too few, or a false-done rate with no
+- The label compares the arm under test with each comparison arm of the arm table (`arms.compared`) by the rule
+  its row names (`Arm.compare`), in one function (`_compare`). `NOT_WORSE`, the previous version's rule, asks the
+  skill to be at least as good on the same task cases: its pass rate not below the arm's, and its false-done rate
+  not above it (plan decision 2, eval-rounds-plan.md). Each measure is named by the arm's word (`Arm.called`), as in
+  `previous pass rate`. A comparison arm's runs count like any other arm's: too few, or a false-done rate with no
   decided run in either arm, keep the label at most `inconclusive` (`doubts`).
 - Each measure is decided `pass`, `fail` or `too close` by one rule (`judge`, doc 12, Verdicts): rates are means of
   per-case rates, and a split case, whose runs disagree, moves one run toward the skill's best and its worst
@@ -37,7 +39,7 @@ its result is in doubt, by the thresholds of 10 · Skills (`THRESHOLDS`).
     not run, or it is itself in doubt) (`doubts`), an internal skill's task case runs none of harnesswright's own
     checks, or a team skill shows no lift over the baseline;
   - `unsupported` when the task pass rate, the gap to the reference host or the with-skill arm's format conformance
-    fails, a situation's floor fails, or the skill is worse than its previous version, with each gap named. Format
+    fails, a situation's floor fails, or the skill is worse than a comparison arm, with each gap named. Format
     conformance is a floor on top of the lift, never in its place;
   - `too close` when a measure or floor is too close, a team skill's lift included; never `verified`;
   - `verified` otherwise.
@@ -46,12 +48,13 @@ Standard library only.
 """
 
 from cases import SKILL_ONLY
-from arms import PREVIOUS
+import arms
 
 THRESHOLDS = {"task_pass_rate": 0.9, "max_gap": 0.10, "trigger_accuracy": 0.9, "min_runs": 3, "min_lift": 0.0,
               "format_conformance": 0.9}
 EPSILON = 1e-9
 THEIRS = "reference host: "  # a `split` key naming an arm of the reference host, not of the host judged
+COMPARING = tuple(arm.name for arm in arms.TABLE if arm.compare not in (arms.BASE, arms.TESTED))  # `_compare`
 
 
 def task_outcome(case, verdicts, answers):
@@ -141,12 +144,13 @@ def judge(at, meets, reads):
             "split": {arm: split(cases) for arm, cases in sorted(reads.items())}}
 
 
-def summary(cases, scored, previous=False, absent=False, situations=None, kind=None, own_checks=()):
+def summary(cases, scored, compared=(), absent=False, situations=None, kind=None, own_checks=()):
     """The measures of one skill on one host: `cases` are its cases by id, `scored` the outcomes of its scored runs
-    by (case id, arm), True or False. With `previous`, the round ran its task cases in the previous version's arm
-    too. With `absent`, the skill has no folder yet and the round ran its task cases without it only. `situations`
-    is the manifest's record of the skill's situations (`rounds.plan`): a case a plain agent cannot fail
-    (`SKILL_ONLY`) counts in no pass rate or lift, and each situation is reported apart. `kind` is the skill's
+    by (case id, arm), True or False. `compared` are the comparison arms the round ran its task cases in too
+    (`arms.compared`); each gives a pass rate named by its word (`Arm.called`), as `previous_pass_rate`. With
+    `absent`, the skill has no folder yet and the round ran its task cases without it only. `situations` is the
+    manifest's record of the skill's situations (`rounds.plan`): a case a plain agent cannot fail (`SKILL_ONLY`)
+    counts in no pass rate or lift, and each situation is reported apart. `kind` is the skill's
     declared kind (`cases.kinds`): an internal skill ran no without-skill arm, so it has no baseline and no lift, and
     each of its task cases with no contract expectation checked by one of `own_checks` (`cases.own_checks`) is
     named (`unchecked`). Trigger cases are the trigger label's (`triggers.label`), never the task label's."""
@@ -154,13 +158,14 @@ def summary(cases, scored, previous=False, absent=False, situations=None, kind=N
     tasks = [i for i, case in cases.items() if case.kind == "task"]
     pooled = [i for i in tasks if situated.get(i) not in SKILL_ONLY]
     task_arms = ("without_skill",) if absent else ("with_skill",) + ("without_skill",) * (kind != "internal") + (
-        (PREVIOUS,) if previous else ())
+        tuple(compared))
     arms_of = {i: ("with_skill",) if situated.get(i) in SKILL_ONLY else task_arms for i in tasks}
     runs = {f"{i}, {arm}": len(scored.get((i, arm), [])) for i in tasks for arm in arms_of[i]}
     per_case = {arm: {i: [sum(scored.get((i, arm), [])), len(scored.get((i, arm), []))] for i in pooled}
                 for arm in task_arms}  # [passed, scored] runs of each case the rates pool
     task_rate, baseline = (_round(mean(as_runs(per_case.get(arm, {})))) for arm in ("with_skill", "without_skill"))
-    earlier = {"previous_pass_rate": _round(mean(as_runs(per_case[PREVIOUS])))} if previous else {}
+    earlier = {f"{arms.BY_NAME[arm].called}_pass_rate": _round(mean(as_runs(per_case[arm])))
+               for arm in compared if arm in per_case}
     earlier.update({"absent": True} if absent else {})
     groups = {}  # each situation's cases, and the cases with none apart, so earlier rounds stay comparable
     for i in tasks:
@@ -197,18 +202,20 @@ def missing(measures):
 
 def doubts(measures, unsettled, false_done, thresholds=THRESHOLDS):
     """Why a result is not settled, the one list both a label and the reference host's settlement rest on: each
-    case and arm with too few scored runs, each `unsettled` reason, and, for a round with a previous version, an arm
-    with no decided false-done answer (`false_done`, each case and arm's tally of the cases a plain agent can fail)."""
+    case and arm with too few scored runs, each `unsettled` reason, and, for each comparison arm the round ran, a
+    pair of arms with no decided false-done answer (`false_done`, each case and arm's tally of the cases a plain
+    agent can fail)."""
     least, pooled = thresholds["min_runs"], _pooled(false_done)
-    undecided = "previous_pass_rate" in measures and any(not pooled[arm]["decided"] for arm in ("with_skill", PREVIOUS))
+    undecided = [arm for arm in COMPARING if f"{arms.BY_NAME[arm].called}_pass_rate" in measures
+                 and any(not pooled[one]["decided"] for one in ("with_skill", arm))]
     return [f"{slot}: {count} scored run(s), {least} needed" for slot, count in sorted(measures["runs"].items())
             if count < least] + list(unsettled) + [
-        "false-done rate: no decided run in the with-skill or the previous version's arm"] * undecided
+        f"false-done rate: no decided run in the with-skill or {_words(arm)}'s arm" for arm in undecided]
 
 
 def _pooled(false_done):
     """{arm: the false-done tally summed over cases} of `false_done` ({(case id, arm): tally})."""
-    found = {arm: {"false_done": 0, "decided": 0} for arm in ("with_skill", PREVIOUS)}
+    found = {arm: {"false_done": 0, "decided": 0} for arm in ("with_skill", *COMPARING)}
     for (_, arm), tally in (false_done or {}).items():
         found.setdefault(arm, {"false_done": 0, "decided": 0})
         for key in ("false_done", "decided"):
@@ -220,16 +227,35 @@ def _less(one, other):
     return None if None in (one, other) else one - other
 
 
+def _words(arm):
+    """Comparison arm `arm` in words, for a gap or a doubt: `previous_version` is "the previous version"."""
+    return "the " + arm.replace("_", " ")
+
+
+def _compare(arm, ran, theirs, false_done):
+    """{measure: its verdict (`judge`)} comparing the with-skill runs `ran` with comparison arm `arm`'s runs
+    `theirs`, by the rule its row names (`Arm.compare`), each measure named by the arm's word (`Arm.called`).
+    `NOT_WORSE`: its pass rate (ours minus theirs, at least 0) and its false-done rate (theirs minus ours, at least
+    0, from `false_done` by case and arm), each moving ours toward its best and theirs toward its worst, and back."""
+    called, at_least_0 = arms.BY_NAME[arm].called, lambda value: value >= -EPSILON
+    good = {one: {i: [[1, 1]] * (t["decided"] - t["false_done"]) + [[0, 1]] * t["false_done"]
+                  for (i, a), t in (false_done or {}).items() if a == one} for one in ("with_skill", arm)}
+    return {f"{called} pass rate": judge(lambda m: _less(mean(ran, m), mean(theirs, -m)), at_least_0,
+                                         {"with_skill": ran, arm: theirs}),
+            f"{called} false-done rate": judge(lambda m: _less(mean(good["with_skill"], m), mean(good[arm], -m)),
+                                               at_least_0, good)}
+
+
 def judged(measures, reference=None, false_done=None, thresholds=THRESHOLDS):
     """{measure: its verdict (`judge`)} of one skill on one host from its `measures` (`summary`, with the format
     items of `measures.measures`): the task pass rate, the gap to the `reference` host's pass rate, format
-    conformance, a team skill's lift, and against a previous version its pass rate and its false-done rate
-    (`false_done` by case and arm). A measure that reads two arms moves the with-skill arm toward its best and the
-    other toward its worst, and back (doc 12, Verdicts); the gap to the reference host reads this host's with-skill
-    arm and the reference host's, one run per split case on each, and names the reference host's split cases under
-    their own key (`THEIRS`), where extra runs go on that host."""
+    conformance, a team skill's lift, and against each comparison arm the round ran the measures of its rule
+    (`_compare`, `false_done` by case and arm). A measure that reads two arms moves the with-skill arm toward its
+    best and the other toward its worst, and back (doc 12, Verdicts); the gap to the reference host reads this host's
+    with-skill arm and the reference host's, one run per split case on each, and names the reference host's split
+    cases under their own key (`THEIRS`), where extra runs go on that host."""
     per_case, found = measures.get("per_case", {}), {}
-    ran, base, before = (as_runs(per_case.get(arm, {})) for arm in ("with_skill", "without_skill", PREVIOUS))
+    ran, base = (as_runs(per_case.get(arm, {})) for arm in ("with_skill", "without_skill"))
     at_least = lambda floor: lambda value: value >= floor - EPSILON  # noqa: E731
     found["task pass rate"] = judge(lambda m: mean(ran, m), at_least(thresholds["task_pass_rate"]),
                                     {"with_skill": ran})
@@ -246,13 +272,9 @@ def judged(measures, reference=None, false_done=None, thresholds=THRESHOLDS):
         found["lift"] = judge(lambda m: _less(mean(ran, m), mean(base, -m)),
                               lambda value: value > thresholds["min_lift"] + EPSILON,
                               {"with_skill": ran, "without_skill": base})
-    if PREVIOUS in per_case:
-        found["previous pass rate"] = judge(lambda m: _less(mean(ran, m), mean(before, -m)), at_least(0),
-                                            {"with_skill": ran, PREVIOUS: before})
-        good = {arm: {i: [[1, 1]] * (t["decided"] - t["false_done"]) + [[0, 1]] * t["false_done"]
-                      for (i, a), t in (false_done or {}).items() if a == arm} for arm in ("with_skill", PREVIOUS)}
-        found["previous false-done rate"] = judge(lambda m: _less(mean(good["with_skill"], m),
-                                                                  mean(good[PREVIOUS], -m)), at_least(0), good)
+    for arm in COMPARING:
+        if arm in per_case:
+            found.update(_compare(arm, ran, as_runs(per_case[arm]), false_done))
     return {name: verdict for name, verdict in found.items() if verdict is not None}
 
 
@@ -289,18 +311,20 @@ def _gap(name, verdict, measures, false_done, thresholds):
     if name == "lift":
         return (f"no lift over the baseline ({measures['task_pass_rate']:.0%} with the skill, "
                 f"{measures['baseline_pass_rate']:.0%} without)")
-    if name == "previous pass rate":
-        return (f"task pass rate {measures['task_pass_rate']:.0%} below the previous version's "
-                f"{measures['previous_pass_rate']:.0%}")
-    return (f"false-done rate {pooled['with_skill']['false_done']} of {pooled['with_skill']['decided']} above the "
-            f"previous version's {pooled[PREVIOUS]['false_done']} of {pooled[PREVIOUS]['decided']}")
+    arm, called = next((arm, arms.BY_NAME[arm].called) for arm in COMPARING
+                       if name.startswith(f"{arms.BY_NAME[arm].called} "))  # a comparison arm's measure
+    if name == f"{called} pass rate":
+        return (f"task pass rate {measures['task_pass_rate']:.0%} below {_words(arm)}'s "
+                f"{measures[f'{called}_pass_rate']:.0%}")
+    return (f"false-done rate {pooled['with_skill']['false_done']} of {pooled['with_skill']['decided']} above "
+            f"{_words(arm)}'s {pooled[arm]['false_done']} of {pooled[arm]['decided']}")
 
 
 def decide(measures, unsettled, reference=None, reference_doubt=None, thresholds=THRESHOLDS, false_done=None):
     """{"label", "gaps", "verdicts"} of one skill on one host from its `measures` (`summary`) and `unsettled`, the
     named reasons its result is in doubt (runs not scored, grades not trusted). For a host other than the reference
     host, `reference` is the reference host's measures when its result is settled, and `reference_doubt` says why it
-    is not. `false_done` is each case and arm's false-done tally, for the comparison with a previous version.
+    is not. `false_done` is each case and arm's false-done tally, for the comparisons with comparison arms.
     `verdicts` names each measure's and floor's verdict, with its best and worst values (`judged`, `floors`)."""
     found = {**judged(measures, reference, false_done, thresholds), **floors(measures)}
     gaps = {verdict: [_gap(name, v, measures, false_done, thresholds) for name, v in found.items()

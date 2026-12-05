@@ -121,7 +121,7 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
         own = {i: case for (s, i), case in cases.items() if s == skill}
         unreliable = {f"{name} {question}": why for name, doubts in trust.items() if name.split("/")[0] == skill
                       for question, why in doubts.items()}  # name: "<skill>/<case>"
-        measured = {host: verdicts.summary(own, scored.get((host, skill), {}), skill in record.get("previous", {}),
+        measured = {host: verdicts.summary(own, scored.get((host, skill), {}), arms.compared(record, skill),
                                            skill in record.get("absent", []), record.get("situations", {}).get(skill),
                                            record.get("kinds", {}).get(skill), record.get("own_checks", []))
                     for host in passed}

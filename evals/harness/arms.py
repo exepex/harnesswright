@@ -13,11 +13,14 @@ load, whether the baseline backstop reads its runs, and how the label compares i
     arm the one under test must be at least as good as;
   - `triggers`: True when trigger cases run in it too, not task cases only;
   - `needs`: what the round must name for the arm to run: None, or `PREVIOUS_NAMED` (the plan's `previous` names
-    the skill).
+    the skill);
+  - `called`: for an arm the label compares the arm under test with (`compared`), the word its measures are named
+    by, as in `previous pass rate`; None for the others.
 - `NAMES`: every arm's name. A grader must never learn its run's arm, so no world, prompt or page may hold one.
 - `of(record, case)`: the arms a case runs in, in round `record`; `allowed(record, skill, case_id)`: every arm a run
   of that case may be keyed in.
 - `pinned(record, case, arm)`: the one test of whether a run pins its skill's load (doc 12, Proven use).
+- `compared(record, skill)`: the arms a skill's label compares the arm under test with, in round `record`.
 
 Standard library only.
 """
@@ -32,10 +35,10 @@ BASE, TESTED, NOT_WORSE = "base", "tested", "not_worse"  # how a label compares 
 
 PREVIOUS_NAMED = "previous named"  # what an arm may need the round to name
 
-Arm = namedtuple("Arm", "name installs pins backstop compare triggers needs")
-TABLE = (Arm(WITHOUT, None, False, True, BASE, True, None),
-         Arm(WITH, CURRENT, True, False, TESTED, True, None),
-         Arm(PREVIOUS, EARLIER, True, False, NOT_WORSE, False, PREVIOUS_NAMED))
+Arm = namedtuple("Arm", "name installs pins backstop compare triggers needs called")
+TABLE = (Arm(WITHOUT, None, False, True, BASE, True, None, None),
+         Arm(WITH, CURRENT, True, False, TESTED, True, None, None),
+         Arm(PREVIOUS, EARLIER, True, False, NOT_WORSE, False, PREVIOUS_NAMED, "previous"))
 BY_NAME = {arm.name: arm for arm in TABLE}
 NAMES = tuple(BY_NAME)
 
@@ -86,3 +89,9 @@ def pinned(record, case, arm):
 def ours(arm):
     """What of the skill under test `arm` installs (`Arm.installs`): None, `CURRENT` or `EARLIER`."""
     return BY_NAME[arm].installs
+
+
+def compared(record, skill):
+    """The arms `skill`'s label compares the arm under test with in round `record` (`verdicts.judged`): every arm a
+    task case of it runs in that is neither the base of the lift nor the arm under test."""
+    return tuple(name for name in _arms(record, skill, None, True) if BY_NAME[name].compare not in (BASE, TESTED))
