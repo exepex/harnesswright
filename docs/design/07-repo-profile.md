@@ -51,6 +51,11 @@ capabilities:
   issue-tracker: { via: mcp, server: linear }
   observability: { via: none }
 
+planning:                           # optional; read by the planning roles only
+  sources:                          # business sources the planners search before writing a plan
+    - { what: business docs, capability: docs, place: "space PAY" }
+    - { what: glossary, capability: docs, place: "page Payments glossary" }
+
 process:
   tiers:
     T2: { story-judges: 3, rework-rounds: 3 }
@@ -74,11 +79,12 @@ process:
 | `scripts` | No | `allowed` (default) or `forbidden`: whether skills may run the scripts they bundle. See below. |
 | `capabilities` | No | How roles reach outside systems. Missing means not available. |
 | `process` | No | Changes to process defaults, within the limits in [05 · Process](05-process.md) |
+| `planning` | No | `sources`: the business sources the planning roles search. See below. |
 
 ## Format
 
 The profile and each `layer.yaml` use a small part of YAML, and the standards reader stops on anything else, naming
-the file and line. The sections it skips (`toolchain`, `scripts`, `models`, `capabilities`, `process`) are not
+the file and line. The sections it skips (`toolchain`, `scripts`, `models`, `capabilities`, `process`, `planning`) are not
 checked past their first line, but their lines must be indented with spaces; any section not in the table
 above stops the run.
 
@@ -125,10 +131,11 @@ provided in this repository.
 | `ci` | Pipeline results and logs | The code host, a CI CLI |
 | `observability` | Logs, metrics and traces, read-only | A Datadog or Grafana MCP server |
 | `incident` | Incident records | A ServiceNow or PagerDuty MCP server |
-| `docs` | Team wiki pages, read-only | A Confluence or Notion MCP server |
+| `docs` | Team wiki pages: read; and publishing a plan for review, for the planners only | A Confluence or Notion MCP server |
 | `chat` | Post a summary or an escalation | A Slack MCP server |
 
-A provider is `mcp` (with a server name), `cli` (with a tool name) or `none`.
+A provider is `mcp` (with a server name), `cli` (with a tool name), `files` (with a `folder` in the repository,
+for a `docs` capability whose pages are files there) or `none`.
 
 Why capabilities instead of naming MCP servers in roles:
 
@@ -139,6 +146,18 @@ Why capabilities instead of naming MCP servers in roles:
   found in an issue, a comment, a log line or a tool result.
 - **Cost.** Every connected MCP server adds its tool definitions to an agent's context. A CLI is often cheaper, and
   a role loads only the capabilities its work needs.
+
+## Planning sources
+
+`planning.sources` lists where the team's business knowledge lives: functional docs, a glossary, past decisions.
+Each entry gives `what` (a label), `capability` (one the profile binds, such as `docs` or `issue-tracker`) and
+`place` (what to search there, such as a space, a page or a folder). The functional planner checks at its start
+that each listed capability is reachable, and stops naming the one that is not
+([12 · Verdicts](12-verdicts.md), Stop and prerequisites). It searches each source and records its searches in the
+plan. With no `planning` section, plans rest on the request, the code and the person's answers, and say so.
+
+Approving a plan is not in the profile. A person approves it outside the roles, and the runtime starts the next step
+([05 · Process](05-process.md)).
 
 ## The release and the layers
 
