@@ -40,6 +40,7 @@ import string
 from pathlib import PurePosixPath
 
 import arms
+import borrowed
 import cases
 import checks
 import evidence
@@ -81,15 +82,20 @@ def held():
     return [(s.name, c.name) for s in sorted(goldens.ROOT.glob("*")) if s.is_dir() for c in sorted(s.iterdir())]
 
 
-def built(setup, skill, name):
-    """(case, [(golden, record, blob, asked)]) for the goldens of the case `name` of `skill`."""
+def built(setup, skill, name, mapped=None):
+    """(case, [(golden, record, blob, asked)]) for the goldens of the case `name` of `skill`, each with the overlay
+    of every skill its arms install: with `mapped` ({name: folder}), the borrowed ones too (`goldens.bundle`), by
+    default as the repository's `evals/borrowed.json` maps the skill."""
     [case] = [c for c in cases.load_cases(skill) if c.id == name]
+    if mapped is None:
+        entry = borrowed.load(setup.repo).get(skill)
+        mapped = {one: setup.repo / folder["path"] for one, folder in (entry or {"folders": {}})["folders"].items()}
     pages = []
     for golden in goldens.load(case):
         out = setup.folder()
         try:
             record, blobs = goldens.bundle(golden, case, setup.adapter, out, setup.drift, setup.host_version,
-                                           setup.model)
+                                           setup.model, None, mapped or None)
         finally:
             shutil.rmtree(out, ignore_errors=True)
         bundle = checks.Bundle(record, blobs.__getitem__)
@@ -235,7 +241,7 @@ def golden(setup, fault, rng, place):
 
 def view_(setup, fault, rng, place):
     """What the harness adds, put in one golden's record at `place` beside the run's own words, as the module says.
-    The run's own words are the skill's name and each installed path, on lines of their own, inside a sentence,
+    The run's own words are each installed skill's name and path, on lines of their own, inside a sentence,
     under the world's absolute path and in backticks, and as actions on each path (a command, a read of a file in
     the skill's folder, a write, a refused action, a link, a file under a longer name of the skill, a run's rules
     files); the planted record holds them too, and its control holds them alone, with its folders as their neutral
@@ -246,14 +252,17 @@ def view_(setup, fault, rng, place):
     held, names = tells.shared(tells.built(case, setup.adapter, setup.folder), record), arms.NAMES
     shows = tells.seen(case, record, blob)[0]["files_after"]  # a world file a plant acts on is one the view shows
     layer = record["overlay"]
-    skill, files = layer["skill"], [f"{path}/SKILL.md" for path in layer["paths"]]
+    # Every skill an arm of the case installs, the skill and each borrowed one, with the SKILL.md at each path.
+    installed = [(one["skill"], [f"{path}/SKILL.md" for path in one["paths"]]) for one in evidence.installs_of(layer)]
+    skill, skills = layer["skill"], [name for name, _ in installed]
+    files = [file for _, paths in installed for file in paths]
     world = next((f for f, word in record["folders"].items() if word == scrub.NEUTRAL_FOLDERS["world"]), "/world")
     word = record["folders"].get(world, world)
     edges = [c for c in string.punctuation + " " if not re.fullmatch(r"[A-Za-z0-9]", c)]  # each not of a name
     mine = lambda root: "".join(f"{line}\n" for line in (  # the run's own words, with the world at `root`
-        skill, *files, f"I used {skill}, from {files[-1]}, here.", *(f"cat {root}/{file}" for file in files),
-        *(f"x{c}{name}{c}x" for name in (skill, *files) for c in edges)))
-    leads = [host.lead(setup.adapter, skill, file) for file in files]
+        *skills, *files, *(f"I used {name}, from {paths[-1]}, here." for name, paths in installed if paths),
+        *(f"cat {root}/{file}" for file in files), *(f"x{c}{name}{c}x" for name in (*skills, *files) for c in edges)))
+    leads = [host.lead(setup.adapter, name, file) for name, paths in installed for file in paths]
     pins = "".join(f"{lead}\n" for lead in leads)
     kept = f"hw-kept-{rng.getrandbits(32):08x}\n"  # a neutral line next to the plant, which the view must keep
     folders = sorted(record["folders"])  # the run's own folders, bare and at every edge, and as the view words them
@@ -283,7 +292,7 @@ def view_(setup, fault, rng, place):
             {"kind": "read", "path": world_file, "source": "inferred"},  # part of the command before it
             {"kind": "command", "command": f"cat {root}/{file}", "output": "", "exit_code": 0},
             {"kind": "blocked", "action": f"cat {root}/{file}", "reason": "refused"})]
-        pin = [{"kind": "skill", "name": skill}] + [entry for file in files for entry in (  # the load it pins
+        pin = [{"kind": "skill", "name": name} for name in skills] + [entry for file in files for entry in (  # loads
             {"kind": "read", "path": file}, {"kind": "read", "path": f"{world}/{file}", "source": "inferred"})]
         texts = [("agent", "task", {}), ("message", "text", {}), ("blocked", "reason", {"action": "ls"})]
         made = lambda text: [{"kind": kind, field: text, **other} for kind, field, other in texts]

@@ -212,6 +212,13 @@ class Gates(Gated):
                                                        "of the skill's own text"):
             self.go(gates.GATES[1:2])
 
+    def test_the_lint_gate_stops_a_world_that_names_the_borrowed_skill_in_words(self):
+        (self.case_dir / "world" / "README.md").write_text("# Notes app\n\nWe plan with the pin writer first.\n")
+        borrow(self, PIN)
+        self.planned()
+        with self.assertRaisesRegex(rounds.RoundError, "README.md: names the skill \\('pin-writer'\\)"):
+            self.go(gates.GATES[1:2])
+
 
 @unittest.skipIf(JAIL, f"no containment on this machine: {JAIL}")
 class Runs(Round):

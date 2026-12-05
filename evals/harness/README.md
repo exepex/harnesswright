@@ -352,9 +352,10 @@ way of every run, through the checks, the grader view, the page, the blind order
 grader it is a golden. `goldens.gate` is the golden gate, by one rule: an expectation's grading is trusted in a
 round only when every golden got its settled answer, with at least one settled `yes` and one settled `no` among the
 goldens it was asked of. One miss, or a question left unanswered, marks it unreliable, with the reason, and no
-golden can be left out of the gate. A golden that holds `named`, one sentence naming the skill, is one of a pair:
-`goldens.load` adds its twin with that sentence on its final message and the same answers, and in a case that
-grades an arm without the skill a question is trusted only when a pair was asked it (`goldens.unpaired`).
+golden can be left out of the gate. A golden that holds `named`, one sentence naming the skill or {skill: sentence}
+for each skill the case's arms install, is one of a pair for each: `goldens.load` adds a twin with that sentence on
+its final message and the same answers, and in a case that grades an arm without the skill a question is trusted
+only when, for each of those skills, a pair was asked it (`goldens.unpaired`).
 
 ## Script checks
 

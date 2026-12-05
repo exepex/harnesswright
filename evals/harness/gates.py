@@ -20,7 +20,7 @@ canaries and credentials of every containment its gates made, taken while its ho
   the host's version measured just before it, so a host that changed during the round voids its runs. A run that
   is kept, made, void, empty or not loaded does not stop the round; a canary, a failed audit or a broken run does.
   The gate's report gives why each slot is void, empty or not loaded, marks each pinned run (`arms.pinned`), and
-  gives each without-skill run's shorter backstop matches. After each run, and once more at the end, it stops the
+  gives each backstopped run's shorter backstop matches. After each run, and once more at the end, it stops the
   round as a harness fault when the pinned tries can no longer end at or under the load line (`loadstop.broken`):
   the pin is broken, not the skill (doc 12, Proven use).
 - `check`: every expectation that has a check is decided on the bundle of each kept or made run

@@ -7,8 +7,9 @@ overlay's files, and no arm word outside a world file both arms hold byte for by
 built: such text cannot tell the arms apart. An internal world keeps docs 11 and 12 (doc 12, Internal worlds), which
 name the arms; a grader reads the same text in every arm. That a file is held by both arms is proven, never assumed:
 both arms of the case are built and a file is allowed only when its entry is the record's in each (`built`,
-`shared`). The skill's name and paths are the run's words wherever it wrote them, and count nowhere. The tests are
-written here, not taken from the view, so a fault in the view cannot hide itself.
+`shared`). A borrowed arm changes only the index file of what the world holds, which the with-skill arm changes too,
+so the two arms built decide it. The skill's name and paths are the run's words wherever it wrote them, and count
+nowhere. The tests are written here, not taken from the view, so a fault in the view cannot hide itself.
 
 Standard library only.
 """
@@ -65,7 +66,9 @@ def shown(case, record, blob, words, held=None):
     rest_blobs = {digest: data for digest, data in blobs.items() if digest in used}
     arm_text = json.dumps(rest, ensure_ascii=False) + "".join(
         data.decode("utf-8", "replace") for data in rest_blobs.values()) + grading.page(case.prompt, rest, rest_blobs)
-    places = evidence.places(record["overlay"])
+    # Every overlay path, and the skill's own paths read from the record itself, so a reader of the installs that
+    # loses one cannot hide the skill's.
+    places = evidence.places(record["overlay"]) + list(record["overlay"].get("paths", []))
     paths = [path for path in sorted({*found["files_after"], *found["diff"]})
              if any(path == place or path.startswith(place + "/") for place in places)]
     return [word for word in words if word in text] + paths + [arm for arm in arms.NAMES

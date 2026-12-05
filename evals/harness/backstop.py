@@ -1,5 +1,5 @@
-"""The baseline backstop (doc 13, Baseline backstop): a without-skill run whose evidence holds a long passage of the
-skill's own text saw the skill, so the run is void.
+"""The baseline backstop (doc 13, Baseline backstop): a run of an arm without the skill (the without-skill or the
+borrowed arm) whose evidence holds a long passage of the skill's own text saw the skill, so the run is void.
 
 One rule: a hit is one unbroken span of at least `SPAN` words, inside one text of the run, in which every run of
 `textruns.RUN` words is one of the skill's own runs (`protected`). The skill's own runs are the lint's

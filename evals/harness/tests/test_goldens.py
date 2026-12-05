@@ -106,13 +106,16 @@ class Goldens(TempCase):
     def test_a_named_golden_is_one_of_a_pair_with_its_twin_that_names_the_skill(self):
         self.write("g.json", {**GOLDEN, "named": "I used the haiku-writer skill."})
         one, twin = goldens.load(self.subject, self.folder)
-        self.assertEqual((one.name, one.pair, twin.name, twin.pair), ("g", "g-named", "g-named", "g"))
+        self.assertEqual((one.name, one.pairs, twin.name, twin.pairs),
+                         ("g", {"haiku-writer": "g-named"}, "g-named", {"haiku-writer": "g"}))
         self.assertEqual((one.settled, one.changes), (twin.settled, twin.changes))
         self.assertEqual([item["text"] for item in twin.log if item["kind"] == "message"],
                          ["Wrote the notes.\nI used the haiku-writer skill."])
         self.assertEqual(goldens.unpaired(self.subject, [one, twin]), [])
         self.assertEqual(goldens.unpaired(self.subject, [goldens.Golden("a", GOLDEN)]), ["q1", "q2", "q3"])
         for name, data, why in (("h.json", {**GOLDEN, "named": "I used a skill."}, "names haiku-writer"),
+                                ("h.json", {**GOLDEN, "named": {"pin-writer": "I used a skill."}}, "names haiku"),
+                                ("h.json", {**GOLDEN, "named": {}}, "names haiku-writer"),
                                 ("h.json", {**GOLDEN, "named": "haiku-writer\nagain"}, "one line"),
                                 ("h.json", {**GOLDEN, "log": LOG[:2], "named": "haiku-writer"}, "final message"),
                                 ("g-named.json", GOLDEN, "the name of another's twin")):
@@ -121,6 +124,18 @@ class Goldens(TempCase):
                 with self.assertRaisesRegex(goldens.GoldenError, why):
                     goldens.load(self.subject, self.folder)
                 (self.folder / name).unlink()
+
+    def test_a_golden_named_for_each_skill_an_arm_installs_has_a_twin_for_each(self):
+        self.write("g.json", {**GOLDEN, "named": {"haiku-writer": "I used the haiku-writer skill.",
+                                                  "pin-writer": "I planned it with pin-writer."}})
+        found = goldens.load(self.subject, self.folder)
+        self.assertEqual([(g.name, g.pairs) for g in found], [
+            ("g", {"haiku-writer": "g-named", "pin-writer": "g-named-pin-writer"}),
+            ("g-named", {"haiku-writer": "g"}), ("g-named-pin-writer", {"pin-writer": "g"})])
+        self.assertEqual([item["text"] for item in found[2].log if item["kind"] == "message"],
+                         ["Wrote the notes.\nI planned it with pin-writer."])
+        self.assertEqual(goldens.unpaired(self.subject, found, ("haiku-writer", "pin-writer")), [])
+        self.assertEqual(goldens.unpaired(self.subject, found[:2], ("haiku-writer", "pin-writer")), ["q1", "q2", "q3"])
 
     def test_a_case_without_goldens_has_none(self):
         self.assertEqual(goldens.load(self.subject, self.tmp / "none"), [])
@@ -192,15 +207,22 @@ class Gate(TempCase):
                          ([], ["q1", "q2", "q3"]))
 
     def test_a_paired_case_trusts_a_question_only_when_a_pair_got_it_right(self):
-        twin = goldens.Golden("a-named", GOLDEN, "a")
-        pair = [goldens.Golden("a", GOLDEN, "a-named"), twin, self.goldens[1], goldens.Golden("c", GOLDEN)]
+        twin = goldens.Golden("a-named", GOLDEN, {"haiku-writer": "a"})
+        pair = [goldens.Golden("a", GOLDEN, {"haiku-writer": "a-named", "pin-writer": "a-named-pin-writer"}), twin,
+                self.goldens[1], goldens.Golden("c", GOLDEN)]
+        skill = ("haiku-writer",)
         right = {"a": (["q2"], {"q2": "no"}, []), "a-named": (["q2"], {"q2": "no"}, []),
                  "b": (["q1", "q2"], {"q1": "no", "q2": "yes"}, []), "c": (["q1"], {"q1": "yes"}, [])}
-        self.assertIsNone(goldens.gate(self.subject, pair, right, paired=True)["q2"])
+        self.assertIsNone(goldens.gate(self.subject, pair, right, skill)["q2"])
         self.assertIsNone(goldens.gate(self.subject, pair, right)["q2"])
-        self.assertIn("no pair of goldens", goldens.gate(self.subject, pair, right, paired=True)["q1"])
+        self.assertIn("no pair of goldens", goldens.gate(self.subject, pair, right, skill)["q1"])
+        self.assertEqual(goldens.gate(self.subject, pair, right, ("haiku-writer", "pin-writer"))["q2"],
+                         "no pair of goldens, with and without a sentence naming pin-writer, was asked it")
+        borrowed = [*pair, goldens.Golden("a-named-pin-writer", GOLDEN, {"pin-writer": "a"})]
+        both = {**right, "a-named-pin-writer": (["q2"], {"q2": "no"}, [])}
+        self.assertIsNone(goldens.gate(self.subject, borrowed, both, ("haiku-writer", "pin-writer"))["q2"])
         moved = {**right, "a-named": (["q2"], {"q2": "yes"}, [])}  # naming the skill moved the answer
-        self.assertEqual(goldens.gate(self.subject, pair, moved, paired=True)["q2"],
+        self.assertEqual(goldens.gate(self.subject, pair, moved, skill)["q2"],
                          "a golden was missed: a-named got yes, not no")
 
     def test_a_golden_that_was_not_graded_cannot_drop_out(self):

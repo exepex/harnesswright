@@ -4,8 +4,8 @@ trusted only where the goldens were.
 One rule: every page a round grades, each kept or made run's and each golden's, goes the same way, in one blind
 order: the grader view, the page, a panel of two graders and a tie-breaker. A question is answered for a run only
 when its expectation's goldens got their settled answers this round (`goldens.gate`), and, in a case that grades an
-arm without the skill, a pair of its goldens with and without a sentence naming the skill was asked it; otherwise
-it stays ungraded on that question, with why.
+arm without the skill, for each skill its arms install (the skill and each borrowed one) a pair of its goldens with
+and without a sentence naming it was asked it; otherwise it stays ungraded on that question, with why.
 
 - Goldens: each case's goldens (`evals/goldens/<skill>/<case>/`, at the round's commit) are built as runs of the
   reference host (`reference`), checked with the round's check library, and asked what no check decided, as a run
@@ -41,6 +41,7 @@ import evidence
 import goldens
 import grader
 import grading
+import runs
 import view
 
 REFERENCE = "claude-code"  # the reference host (doc 10, Hosts)
@@ -82,6 +83,7 @@ def grade(r, made_runs, folder):
                 if {name: kept[made["key"]].get(name) for name in digest} != digest:
                     raise ValueError(f"{path}: the kept grade is not of run {made['key']}'s page and questions")
     calibrated = {}  # (skill, case id): (case, its goldens)
+    mapped = {key: runs.mapped(r.record, case, r.repo) for key, case in r.cases.items()}  # the borrowed folders
     for (skill, case_id), case in r.cases.items():
         found = goldens.load(case, r.repo / "evals" / "goldens" / skill / case_id)
         calibrated[(skill, case_id)] = (case, found)
@@ -89,7 +91,7 @@ def grade(r, made_runs, folder):
             with tempfile.TemporaryDirectory(prefix="hw-g-") as out:
                 record, blobs = goldens.bundle(golden, case, r.modules[top], out, r.hosts[top]["drift"],
                                                r.record["hosts"][top]["version"]["version"], r.model(top),
-                                               r.skills)
+                                               r.skills, mapped[(skill, case_id)])
             bundle = checks.Bundle(record, blobs.__getitem__)
             verdicts = [checks.decide(e["check"]["name"], bundle, e["check"].get("args", {}), library)
                         if "check" in e else None for e in case.expectations]
@@ -105,9 +107,11 @@ def grade(r, made_runs, folder):
     trusted = {}
     for (skill, case_id), (case, found) in calibrated.items():
         names = {golden.name: f"golden {skill}/{case_id}/{golden.name}" for golden in found}
-        paired = not all(map(arms.mine, arms.of(r.record, case)))  # an arm without the skill: pairs guard it
+        # An arm without the skill: a pair guards each skill the case's arms install, it and each borrowed one.
+        paired = not all(map(arms.mine, arms.of(r.record, case)))
+        named = (case.skill, *sorted(mapped[(skill, case_id)] or ())) if paired else ()
         gate = goldens.gate(case, found, {golden.name: _graded(asked, sheets, names[golden.name])
-                                          for golden in found}, paired)
+                                          for golden in found}, named)
         trusted[(skill, case_id)] = gate
         for golden in found:
             if names[golden.name] in sheets:

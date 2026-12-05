@@ -37,10 +37,12 @@ failing example.
   accuracy for each expectation across the round is the gate. An expectation whose goldens are missed is marked
   unreliable, its runs stay ungraded, and the label is `inconclusive` and names it. Goldens are settled by an
   independent judge; the owner breaks ties.
-- **Paired goldens guard a tell.** A golden may name one sentence that names the skill; it is then one of a pair,
-  graded with its twin, the same golden with that sentence added to its final message and the same settled answers.
-  In a case that grades an arm without the skill, a question is trusted only when a pair was asked it and graders
-  gave both its settled answer: graders who answer the two differently miss one, and the question is unreliable.
+- **Paired goldens guard a tell.** A golden may name one sentence that names the skill, or one for each skill the
+  case's arms install (the skill and each borrowed skill); it is then one of a pair for each, graded with a twin,
+  the same golden with that sentence added to its final message and the same settled answers. In a case that grades
+  an arm without the skill, a question is trusted only when, for every skill its arms install, a pair was asked it
+  and graders gave both its settled answer: graders who answer the two differently miss one, and the question is
+  unreliable.
 - **Every grading file is validated** against its schema: every expectation answered, with evidence quoted.
 
 ## Baseline backstop

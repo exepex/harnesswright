@@ -109,7 +109,8 @@ candidate, so it wins over an older skill of the same name.
 
 The lint runs before any run. A case that fails it cannot run. It rejects:
 
-- the skill's name or path in the without-skill world or in the prompt;
+- the skill's name or path, or the name of a borrowed skill an arm installs, in the without-skill world or in the
+  prompt, as words, so `pin writer` names `pin-writer`;
 - an arm's name (`with_skill`, `without_skill`, `previous_version`, `borrowed_skill`) anywhere in the world, the prompt, the commits
   or the sibling skills, since a grader page shows them and would tell the grader its run's arm. A golden's changes
   and log are refused the same way when it is loaded;
