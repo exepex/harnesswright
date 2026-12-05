@@ -28,10 +28,14 @@ Whether the run folder stays in the repository after merge is an open question (
 
 ## Approvals
 
-Gaps, estimated ranges, answers to planning questions, story-scoped waivers and open proof items each need a
-person's approval. Each has an ID: a gap or an estimated range has its requirement's ID (`AC-1`, `NFR-2`), a
-question its own (`Q-1`, `Q-2`, … across the plan and the design), a story-scoped waiver its rule ID, and an open
-proof item its own (`OP-1`, `OP-2`, … in the claims). For a question, the review or comment gives the answer. An
+**Plans.** A person approves each functional plan and technical design as a whole, outside the roles, and the
+runtime starts the next step only after it ([05 · Process](05-process.md), Plans and approval). The plan's gaps,
+estimated ranges and answers are approved with it. No role checks or records who approved a plan. Answers to
+planning questions reach the planner through the runtime, and the planner writes each on its Answer line.
+
+**Stories.** A story-scoped waiver, an open proof item, and a gap or an estimated range of a story with `plan:
+none` each need a person's approval. Each has an ID: a gap or an estimated range has its requirement's ID (`AC-1`,
+`NFR-2`), a story-scoped waiver its rule ID, and an open proof item its own (`OP-1`, `OP-2`, … in the claims). An
 approval counts only when the person gave it from their own account: a review or a comment in the pull request,
 naming the IDs it covers, with the story ID for a waiver or an open proof item (`S02 OP-1`). A name typed into a
 contract does not count.
@@ -41,10 +45,9 @@ or `not approved`, or `not verified` when the role cannot look the approval up. 
 missing. A vote cannot approve, and a verdict cannot pass, while an item it relies on is missing. A part with no
 item says `none`.
 
-- A plan reviewer's vote relies on the plan's gaps and estimated ranges, and on each question in the plan and the
-  design.
 - A story judge's verdict relies on every open proof item in the claims, each story-scoped waiver the claims cite,
-  and the gaps and estimated ranges of the criteria and targets the story covers, from its plan or its own.
+  and, for a story with `plan: none`, its own gaps and estimated ranges. A story with a plan relies on no item from
+  it: the plan's approval covered them.
 
 ## Triage
 
@@ -68,26 +71,35 @@ hash of `rules.md` and quote each read-back block, as the claims contract says.
 
 ## Functional plan
 
-Written by the functional planner for a planned item (an epic or a feature).
+Written by the functional planner for a planned item (an epic or a feature), from the user's, the product
+owner's and the business analyst's point of view. It names no technology (CORE-PLAN-02).
 
 ```yaml
 ---
 id: P-order-retry
-status: draft               # draft | approved | rejected
+status: draft               # draft | approved | rejected; a role writes only draft (doc 05)
 ---
 ```
 
-Sections: **Request** (the request, quoted) · **Goal** (one paragraph) · **In scope** · **Out of scope**, with
-reasons · **Acceptance criteria**, numbered `AC-1`, `AC-2`, … · **Non-functional targets**, numbered `NFR-1`,
-`NFR-2`, … (latency, throughput, memory, CPU, availability), each in one state · **Gaps** · **Assumptions** ·
-**Questions**, numbered `Q-1`, `Q-2`, …, each with its answer once given · **Risks**. What makes each part good
-is area `PLAN` ([CORE-PLAN](../../v2/rules/core/plan.md)), such as CORE-PLAN-01 for criteria and CORE-PLAN-05 for
-questions.
+Sections: **Request** (the request, quoted) · **Problem and users** (who has the problem, how often, and how they
+cope today) · **Goal** (one paragraph) · **Success measure** (how the business will know it worked) · **In scope** ·
+**Out of scope**, with reasons · **Acceptance criteria**, numbered `AC-1`, `AC-2`, … · **Non-functional targets**,
+numbered `NFR-1`, `NFR-2`, … (latency, throughput, memory, CPU, availability), each in one state · **Gaps** ·
+**Assumptions** · **Business rules** and **Terms**, each with its source · **Checklist** (see below) ·
+**Questions**, numbered `Q-1`, `Q-2`, …, each with its answer once given · **Risks** · **Sources** (each search
+made: the source, what was looked up, the pages or files used; or that no sources were listed).
+
+The **Checklist** has a line only for each of these that applies: stakeholders who want different things; who may
+do what; personal data used or kept; what the business wants reported; what support staff need; what changes for
+existing users; clashes with other features or processes; outside partners, contracts and dates.
+
+What makes each part good is area `PLAN` ([CORE-PLAN](../../v2/rules/core/plan.md)), such as CORE-PLAN-01 for
+criteria and CORE-PLAN-05 for questions.
 
 | Target state | Holds | Requirement |
 |---|---|---|
 | `exact` | A number, such as "p95 under 200 ms" | Yes. Its test must pass. |
-| `estimated` | A range the person gave or confirmed, approved | Yes. A missed range is a `minor` finding. |
+| `estimated` | A range the person gave or confirmed in an answer | Yes. A missed range is a `minor` finding. |
 | `unknown` | No measured figure. A target relative to a figure nobody measured is unknown. | Yes, as a baseline benchmark: the test writer measures the figure in the test environment and saves it, and the test fails when a later change makes it worse by more than the process setting `baseline-tolerance`, a percentage |
 | `not applicable` | Nothing | No |
 | `not testable here` | Nothing: the team has no performance test type | No |
@@ -102,22 +114,23 @@ Each acceptance criterion gives its statement and its test types. Each target gi
 its number (`exact`) or range (`estimated`), and its test types.
 
 **Gaps** lists, each with its reason: every target that is `unknown`, `not applicable` or `not testable here`, and
-every acceptance criterion with no test type. A person approves each gap, at every tier, even where the tier has
-no human plan gate. The plan reviewer checks that each gap is listed with its reason and approved.
+every acceptance criterion with no test type. The person who approves the plan approves its gaps with it. The plan
+reviewer checks that each gap is listed with its reason.
 
 Performance and load tests are written against the non-functional targets. A T3 plan whose team has a performance
 test type cannot be approved without at least one performance requirement; a baseline benchmark counts.
 
 ## Technical design
 
-Written by the technical designer for the same planned item, after the functional plan is written. The plan
-reviewer reviews both together.
+Written by the technical designer for the same planned item, after a person approves the functional plan. It
+stops when the plan's `status` is not `approved` (doc 05). The plan reviewer reviews it against the approved
+plan.
 
 ```yaml
 ---
 id: D-order-retry
 plan: P-order-retry
-status: draft               # draft | approved | rejected
+status: draft               # draft | approved | rejected; a role writes only draft (doc 05)
 ---
 ```
 
@@ -161,7 +174,8 @@ A story may be tests only, such as "add contract tests for API X". A story-scope
 before work starts, approved as [03 · Standards](03-standards.md) says, and cited in the claims. It lives only in
 the story, never in `rules.md`, so the story judge checks each waiver the claims cite against the story.
 
-Where a story comes from depends on the tier. For T2 and T3 the story writer splits the plan. For T0 and T1 there
+Where a story comes from depends on the tier. For T2 and T3 the story writer splits the plan, once the plan, and
+at T3 the design, is approved; it stops otherwise (doc 05). For T0 and T1 there
 is no plan: triage writes a single story, with `plan: none`, straight from the request, and the story judge checks
 the change against that story's own acceptance criteria.
 

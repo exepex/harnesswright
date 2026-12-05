@@ -27,7 +27,7 @@ independence rules and each role's access are in [04 · Roles](../docs/design/04
 | toolchain check | run | Runs the build, tests, linters and scanners | Build, test, lint and scan results as facts | Judge | fast | no |
 | functional planner | planning | Writes the functional plan of a planned item | Functional plan | Design | deep | no |
 | technical designer | planning | Makes and records the design of a planned item | Technical design and decision records | Write stories | deep | no |
-| plan reviewer | planning | Reviews both plans and votes on them | Findings and a vote: both plans are sound and match | Judge stories | deep | yes |
+| plan reviewer | planning | Reviews the functional plan, then the design, and votes on each | Findings and a vote: the plan is sound; the design is sound and matches the approved plan | Judge stories | deep | yes |
 | story writer | planning | Splits the plans into small, independent, testable stories with an order | Stories with what they cover, test types and order | Judge | standard | no |
 | alignment judge | planning | Checks that the stories cover the plans, with nothing missing and nothing extra | Verdict: each story is clear, testable and small; together they cover every requirement and design element, with nothing extra | Judge plans | deep | yes |
 | implementer | delivery | Builds one story | The change | Judge its own work | standard | no |

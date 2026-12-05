@@ -79,7 +79,7 @@ harnesswright writes those instructions once, in layers, and makes every role ap
 
 | Gate | When | Default |
 |---|---|---|
-| Plan approval | Tier 3 changes, after the plan panel approves | On |
+| Plan approval | Tiers 2 and 3: after the functional plan; at tier 3 again after the design ([05 · Process](05-process.md), Plans and approval) | On |
 | Merge | Every change, after the final judges pass it | On, always |
 | Escalation | When a panel deadlocks, a budget runs out or a round limit is reached | On, always |
 | Standards change | When the learning loop proposes a new or changed rule | On, always |

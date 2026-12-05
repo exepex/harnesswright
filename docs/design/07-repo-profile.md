@@ -60,7 +60,7 @@ process:
   tiers:
     T2: { story-judges: 3, rework-rounds: 3 }
   gates:
-    plan-approval: [T3]
+    plan-approval: [T2, T3]         # at T3 both: after the plan and after the design
 ```
 
 ## Sections
