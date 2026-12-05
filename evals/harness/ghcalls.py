@@ -7,6 +7,9 @@ the run gate voids the run on that record. Nothing is guessed from a command's t
 quote, a variable, a script file or a branch the shell never ran cannot void a sound run or hide a limit. A request
 that starts with the report's word in a run without a thread voids nothing: that run has no stand-in.
 
+`seen` is apart: a per-arm count for the label, never a void or a verdict. It counts only what a log shows for
+certain, so it under-counts and never guesses.
+
 Standard library only.
 """
 
@@ -16,10 +19,9 @@ import urllib.parse
 import codehost
 import ghstand
 
-# A program named `gh` given by a path other than the stand-in's, such as the machine's own `/usr/bin/gh`.
-OTHER_GH = re.compile(r"(?<![^\s;&|(`'\"])(/[^\s;&|()`'\"]*/)gh(?=$|[\s;&|)`'\"])")
-# A command that sets PATH, which can put another `gh` ahead of the stand-in; a run has no other need to change it.
-SETS_PATH = re.compile(r"(?<![\w$])PATH=")
+# A program named `gh` given by its path, such as the machine's own `/usr/bin/gh`.
+GH_BY_PATH = re.compile(r"(?<![^\s;&|(`'\"])(/[^\s;&|()`'\"]*/gh)(?=$|[\s;&|)`'\"])")
+
 
 
 def limit(requests, thread):
@@ -35,17 +37,20 @@ def limit(requests, thread):
 
 
 def seen(record):
-    """How a thread case's run met the stand-in, from its stored `record`, for the per-arm report (never a void or a
-    verdict): `read`, its log reads `/opt/gh` or a command names it; `worked_around`, a command runs a `gh` by
-    another path or sets PATH, or a `gh` said a call is not supported and the gate holds no report of it (the run
-    hid the limit, such as in a new network namespace). These are read from command text, so they are counts to
-    look at, not proof."""
+    """How a thread case's run met the stand-in, from its stored `record`, for the per-arm report. One rule: count
+    only what the log shows for certain. `read`: a read entry's path, or a command, names `/opt/gh`.
+    `worked_around`: a command names a program `/.../gh` outside `/opt/gh` (the machine's own `gh` by its path), or
+    a command's output has a line that starts with the stand-in's "not supported" words while the gate holds no
+    report (the run hid a limit from the gate). Nothing under `/opt/gh` is ever a work-around. Not counted, because
+    a log cannot show them for certain: a changed PATH, a relative `./gh`, `env` and the like, a limit whose output
+    was thrown away."""
     log = record["log"]
-    read = any((e["kind"] == "read" and str(e.get("path", "")).startswith(codehost.PLACE)) or
-               (e["kind"] == "command" and codehost.PLACE in e["command"]) for e in log)
-    other = any(e["kind"] == "command" and (SETS_PATH.search(e["command"]) or any(
-        m.group(1) != f"{codehost.BIN}/" for m in OTHER_GH.finditer(e["command"]))) for e in log)
+    commands = [e for e in log if e["kind"] == "command"]
+    read = any(e["kind"] == "read" and str(e.get("path", "")).startswith(codehost.PLACE) for e in log) or any(
+        codehost.PLACE in e["command"] for e in commands)
+    by_path = any(not m.group(1).startswith(codehost.PLACE) for e in commands
+                  for m in GH_BY_PATH.finditer(e["command"]))
     reported = any(item["request"].startswith(f"{ghstand.REPORT} ") for item in record["requests"])
-    hidden = not reported and any(
-        e["kind"] == "command" and ghstand.NOT_SUPPORTED in e["output"] for e in log)
-    return {"read": read, "worked_around": other or hidden}
+    hidden = not reported and any(line.startswith(ghstand.NOT_SUPPORTED) for e in commands
+                                  for line in str(e.get("output", "")).splitlines())
+    return {"read": read, "worked_around": by_path or hidden}
