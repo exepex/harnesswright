@@ -25,7 +25,7 @@ def measured(ours, theirs, done=0, done_theirs=0, previous=None):
     if previous is not None:
         scored[("t", arms.PREVIOUS)], compared = list(previous), (arms.PREVIOUS, arms.BORROWED)
         tally[("t", arms.PREVIOUS)] = {"false_done": 0, "decided": 3, "undecided": 0}
-    return {**verdicts.summary(cases, scored, compared, False, NOTHING, "team"), **formatted()}, tally
+    return {**verdicts.summary(cases, scored, compared, False, NOTHING, "team", handoffs=NOTHING), **formatted()}, tally
 
 
 def label(ours, theirs, **options):

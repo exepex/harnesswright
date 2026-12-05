@@ -123,7 +123,8 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
                       for question, why in doubts.items()}  # name: "<skill>/<case>"
         measured = {host: verdicts.summary(own, scored.get((host, skill), {}), arms.compared(record, skill),
                                            skill in record.get("absent", []), record.get("situations", {}).get(skill),
-                                           record.get("kinds", {}).get(skill), record.get("own_checks", []))
+                                           record.get("kinds", {}).get(skill), record.get("own_checks", []),
+                                           record.get("handoffs", {}).get(skill))
                     for host in passed}
         for host in passed:  # each situation's false dones, per arm
             for group in measured[host]["situations"].values():
