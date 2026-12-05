@@ -30,6 +30,9 @@ needs a skill's files, and that runs in both arms.
 The manifest records, for each skill, the situations `evals/situations.json` says its cases must cover (`listed`,
 null when the file does not list the skill) and the situation of each of its cases (doc 11, Pressure situations).
 A `check-cannot-run` case runs with the skill only (`arms.of`), so a skill with no folder yet cannot run one.
+It records the same of hand-offs (`handoffs`): the skills `evals/handoffs.json` lists the skill as taking files
+from, and each hand-off case's source and soundness. A plan whose hand-off cases break the twin rule is refused
+(`handoffs.problems`).
 
 Every manifest records `pinned: true`: task runs of the with-skill and previous-version arms start with the lead
 line that pins the skill's load (`arms.pinned`, doc 12, Proven use). A manifest without the flag, written before
@@ -84,6 +87,7 @@ sys.dont_write_bytecode = True  # its imports leave no bytecode in the kit's fol
 import borrowed  # noqa: E402
 import cases  # noqa: E402
 import contain  # noqa: E402
+import handoffs  # noqa: E402
 import host  # noqa: E402
 import kit  # noqa: E402
 import manifest  # noqa: E402
@@ -200,6 +204,12 @@ def plan(path, repo=REPO, adapters=ADAPTERS, version=host_version, at=commit, **
         listed = registry.situations(Path(repo) / "evals" / "situations.json")  # a kit part, hashed with the kit
         found["situations"] = {name: {"listed": listed.get(name), "cases": {
             i: c.situation for i, c in sorted(known.items()) if c.situation}} for name, known in known_cases.items()}
+        offered = registry.handoffs(Path(repo) / "evals" / "handoffs.json")  # a kit part, hashed with the kit
+        broken = [f"{name}: {why}" for name, known in known_cases.items()
+                  for why in handoffs.problems(known, offered.get(name))]
+        if broken:  # the twin rule: a faulty hand-off case changes its file only (doc 12, Hand-offs)
+            raise RoundError(f"{path}: " + "; ".join(broken))
+        found["handoffs"] = {name: handoffs.record(known, offered.get(name)) for name, known in known_cases.items()}
         installed = set(data["skills"]) - set(found["absent"]) | siblings  # a sibling must be held
         if "fault_case" in data:  # the fault gate installs its skill too
             chosen = data["fault_case"]

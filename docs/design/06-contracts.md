@@ -72,7 +72,8 @@ hash of `rules.md` and quote each read-back block, as the claims contract says.
 ## Functional plan
 
 Written by the functional planner for a planned item (an epic or a feature), from the user's, the product
-owner's and the business analyst's point of view. It names no technology (CORE-PLAN-02).
+owner's and the business analyst's point of view. It leaves technical choices to the technical design; where it may
+name a technology, such as an endpoint the request names or a measure in a target, is CORE-PLAN-02.
 
 ```yaml
 ---

@@ -1,0 +1,8 @@
+{
+  "claims-writer": {
+    "none": "It reads a story and a finished change, which no skill of harnesswright writes yet; its pairs are listed when the story writer and implementer skills exist."
+  },
+  "skill-designer": {
+    "none": "It takes a request from a person, not a file another skill writes."
+  }
+}

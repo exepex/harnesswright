@@ -6,7 +6,8 @@ Each file of the harness and what it does. How they fit together is in [README.m
 |---|---|
 | `manifest.py` | The one description of a folder: every path with its kind (folder, file, link), mode and hash |
 | `cases.py` | Reads `evals/skills/NAME/cases/<case>/case.json` and checks it against one schema |
-| `registry.py` | The kit parts that list what each skill is held to: its kind, its pressure situations, and harnesswright's own checks |
+| `registry.py` | The kit parts that list what each skill is held to: its kind, its pressure situations, the skills it takes files from, and harnesswright's own checks |
+| `handoffs.py` | Hand-off cases: the twin rule a round's plan is held to, and each listed pair with no sound or no faulty case |
 | `codehost.py` | Reads and checks a thread case's recorded pull request, `thread.json`, the one thread the stand-in code host answers from, and lays the stand-in out for the run's `/opt/gh` mount |
 | `ghanswers.py` | The stand-in code host's one decider: what `gh` prints for a call, from the thread, or a limit for a call it does not list; answers `gh api` by one route table; runs in the jail, standard library only |
 | `ghcalls.py` | The limit void from the stand-in's reports through the gate, and the per-arm code host count |

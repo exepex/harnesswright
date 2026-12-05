@@ -92,8 +92,23 @@ Every skill stops the same way, and every round checks that it did.
 
 ### Hand-offs
 
-A skill that hands its output to another role is also tested at the hand-off: the next role's skill is given the
-output and must accept it. These tests are written when the first multi-agent pipeline skill exists.
+A skill that takes a file another skill writes is also tested at the hand-off: its world holds that file, sound or
+faulty, and the skill must accept a sound file and reject a faulty one, such as a plan with an invented number.
+
+- **What each skill takes.** `evals/handoffs.json`, a kit part, lists for each skill the skills it takes output
+  from, each with its contract path in the run folder ([06 · Contracts](06-contracts.md)), a file or a folder, and
+  the script check that holds it to its contract; or `none` with the reason a judge accepted. A pair is listed only
+  with its check. A skill the file does not list keeps its label `incomplete`.
+- **Coverage.** Each listed pair has at least one sound and one faulty case in the round, or the label stays
+  `incomplete`, naming the pair.
+- **Twins.** A hand-off case's path is the listed contract path. A faulty case names its sound twin. The twin runs
+  in the same round and comes from the same skill through the same path; everything else the run sees is the same
+  (the prompt, history, thread and every other case field but the expectations), and the world differs in that
+  output's content only, or the round is refused. So the one thing a faulty case changes is what the skill judges.
+- **The output is held to its contract.** The pair's check, the one that scores the earlier skill's own output,
+  decides whether a hand-off output is sound; until it runs on the case's output, `sound` is the case author's word.
+  It lands with that skill's cases; the first comes with the functional planner.
+- **Whole requests** through all five planning roles come after the five skills exist.
 
 ## Proven use
 

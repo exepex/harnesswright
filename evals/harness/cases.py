@@ -36,6 +36,9 @@ case.json fields:
 - `thread`: in a task case only, `"thread.json"`: the recorded pull request in the case folder, outside `world/`,
   which the run reaches only through the stand-in code host (`codehost.py`). It is hashed with the case. A thread
   case declares `commits`, the last on the pull request's head branch (`world.py`), and lists `jq` in `tools`.
+- `handoff`: in a task case only, `{"from", "file", "sound"}`, and `"twin"` when `sound` is false: the skill whose
+  output the world holds, that output's world path (a file or a folder), whether it is sound, and a faulty case's
+  sound twin, the case it differs from in that output only (`handoffs.py`, doc 12, Hand-offs).
 - `internal_world`: in a case of an internal skill only, `{"remove": [paths], "jobs": [rows]}`, `jobs` optional:
   the world is the skill's internal world (`internal.py`, doc 12, Internal worlds) with `world/` copied on top,
   when the case has one, the `jobs` rows added to the Jobs table of `v2/roles.md`, its release rebuilt and checked,
@@ -177,6 +180,17 @@ CHECK = record(name=lambda v: isinstance(v, str) and CHECK_NAME.fullmatch(v) is 
                args=lambda v: isinstance(v, dict))
 
 
+def is_handoff(value):
+    """{from, file, sound}, and twin, a case id, exactly when sound is false: a faulty case names its sound twin."""
+    shaped = record(**{"from": is_name, "file": is_path, "sound": lambda v: isinstance(v, bool)})
+    if not isinstance(value, dict):
+        return False
+    if value.get("sound") is False:
+        return set(value) == {"from", "file", "sound", "twin"} and is_name(value["twin"]) and shaped(
+            {k: v for k, v in value.items() if k != "twin"})
+    return shaped(value)
+
+
 def is_expectation(value):
     """{text, source, judged}, and a check when a script can decide it, each of its shape."""
     return (isinstance(value, dict) and set(EXPECTATION) <= set(value) <= set(EXPECTATION) | {"check"}
@@ -211,6 +225,7 @@ SCHEMA = {
                "and its 64-character lower-case hex sha256"),
     "allow_words": (is_allow_words, "an object mapping a place to a list of words"),
     "situation": (lambda v: v in SITUATIONS, f"one of {SITUATIONS}"),
+    "handoff": (is_handoff, "{from, file, sound}, and twin, the sound case it differs from, when sound is false"),
     "thread": (lambda v: v == "thread.json", "\"thread.json\", the recorded pull request in the case folder"),
     "profile_version": (lambda v: isinstance(v, str) and re.fullmatch(r"\d+\.\d+\.\d+", v) is not None,
                         "a version of three numbers, such as 0.7.1"),
@@ -220,7 +235,7 @@ SCHEMA = {
 }
 REQUIRED = {"task": ("prompt", "kind"), "trigger": ("prompt", "kind", "should_trigger", "split", "index")}
 TRIGGER_ONLY = ("should_trigger", "split")
-TASK_ONLY = ("situation", "thread")
+TASK_ONLY = ("situation", "thread", "handoff")
 DEFAULTS = {"siblings": [], "tools": [], "expectations": [], "commits": [], "copies": [], "allow_words": {}}
 
 
