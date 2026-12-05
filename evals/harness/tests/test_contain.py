@@ -58,6 +58,15 @@ class Setup(TempCase):
         with self.assertRaisesRegex(contain.ContainmentError, "outside the allow list: \\['EXTRA'\\]"):
             self.run_of(host=adapter(environment=lambda env: {**env, "EXTRA": "1"}))
 
+    def test_the_stand_in_is_first_on_path_whatever_the_adapter_does(self):
+        hosted = codehost.Mounted(self.tmp / "gh", {})
+        for given, want in ((lambda env: env, "/opt/gh/bin:/usr/bin:/bin"),
+                            (lambda env: {**env, "PATH": "/host/bin:/usr/bin"}, "/opt/gh/bin:/host/bin:/usr/bin"),
+                            (lambda env: {k: v for k, v in env.items() if k != "PATH"}, "/opt/gh/bin")):
+            with self.subTest(want=want):
+                self.assertEqual(self.run_of(host=adapter(environment=given), code_host=hosted).env["PATH"], want)
+        self.assertEqual(self.run_of().env["PATH"], "/usr/bin:/bin")  # no code host, no stand-in
+
     def test_the_home_holds_only_tmp_and_the_credential_copies(self):
         run = self.run_of()
         self.assertEqual(manifest.manifest(run.home), run.home_entries)
