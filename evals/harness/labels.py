@@ -66,7 +66,7 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
     scored, unsettled, inferred, by_case, pins = {}, {}, {}, {}, {}
     for made in gates["run"]["outcome"]:
         case = cases[(made["skill"], made["case"])]
-        if case.kind == "trigger" and made["arm"] != arms.WITH:
+        if case.kind == "trigger" and arms.BY_NAME[made["arm"]].compare != arms.TESTED:
             continue
         name = f"{made['case']}, {made['arm']}, run {made['number']}"
         if made.get("pinned"):  # the statuses of each case and arm's pinned runs

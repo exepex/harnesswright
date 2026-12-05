@@ -10,7 +10,10 @@ load, whether the baseline backstop reads its runs, and how the label compares i
   - `pins`: True when its task runs start with the lead line that pins the skill's load (`pinned`);
   - `backstop`: True when its runs must not hold the skill's own text (`backstop.py`), as for an arm without it;
   - `compare`: how a label reads it: `BASE`, the base of the lift; `TESTED`, the arm under test; or `NOT_WORSE`, an
-    arm the one under test must be at least as good as.
+    arm the one under test must be at least as good as;
+  - `triggers`: True when trigger cases run in it too, not task cases only;
+  - `needs`: what the round must name for the arm to run: None, or `PREVIOUS_NAMED` (the plan's `previous` names
+    the skill).
 - `NAMES`: every arm's name. A grader must never learn its run's arm, so no world, prompt or page may hold one.
 - `of(record, case)`: the arms a case runs in, in round `record`; `allowed(record, skill, case_id)`: every arm a run
   of that case may be keyed in.
@@ -27,10 +30,12 @@ WITHOUT, WITH, PREVIOUS = "without_skill", "with_skill", "previous_version"
 CURRENT, EARLIER = "current", "earlier"  # what of the skill an arm installs
 BASE, TESTED, NOT_WORSE = "base", "tested", "not_worse"  # how a label compares an arm
 
-Arm = namedtuple("Arm", "name installs pins backstop compare")
-TABLE = (Arm(WITHOUT, None, False, True, BASE),
-         Arm(WITH, CURRENT, True, False, TESTED),
-         Arm(PREVIOUS, EARLIER, True, False, NOT_WORSE))
+PREVIOUS_NAMED = "previous named"  # what an arm may need the round to name
+
+Arm = namedtuple("Arm", "name installs pins backstop compare triggers needs")
+TABLE = (Arm(WITHOUT, None, False, True, BASE, True, None),
+         Arm(WITH, CURRENT, True, False, TESTED, True, None),
+         Arm(PREVIOUS, EARLIER, True, False, NOT_WORSE, False, PREVIOUS_NAMED))
 BY_NAME = {arm.name: arm for arm in TABLE}
 NAMES = tuple(BY_NAME)
 
@@ -50,18 +55,14 @@ def internal(record, skill):
 def _arms(record, skill, case_id, task):
     """The arms of the table a run of `skill`'s case `case_id` may be in: `task` is True for a task case, False for
     a trigger case, and None when its kind is not known (every arm its skill could run then)."""
-    if skill in record.get("absent", []):  # no folder yet: a baseline round runs without the skill only
+    if skill in record.get("absent", []):  # no folder yet: a baseline round runs the arms with nothing of the skill
         return tuple(arm.name for arm in TABLE if arm.installs is None)
-    if skill_only(record, skill, case_id):
-        return tuple(arm.name for arm in TABLE if arm.installs == CURRENT)
-    found = []
-    for arm in TABLE:
-        if arm.installs is None and internal(record, skill):
-            continue
-        if arm.installs == EARLIER and (task is False or skill not in record.get("previous", {})):
-            continue  # a previous version is measured on task cases only, and only when the plan names it
-        found.append(arm.name)
-    return tuple(found)
+    if skill_only(record, skill, case_id):  # a plain agent cannot fail it: the arm under test only
+        return tuple(arm.name for arm in TABLE if arm.compare == TESTED)
+    return tuple(arm.name for arm in TABLE
+                 if not (arm.compare == BASE and internal(record, skill))  # an internal skill has no baseline
+                 and (task is not False or arm.triggers)
+                 and (arm.needs != PREVIOUS_NAMED or skill in record.get("previous", {})))
 
 
 def of(record, case):
