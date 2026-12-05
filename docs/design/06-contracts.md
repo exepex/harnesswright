@@ -117,8 +117,9 @@ its number (`exact`) or range (`estimated`), and its test types.
 every acceptance criterion with no test type. The person who approves the plan approves its gaps with it. The plan
 reviewer checks that each gap is listed with its reason.
 
-Performance and load tests are written against the non-functional targets. A T3 plan whose team has a performance
-test type cannot be approved without at least one performance requirement; a baseline benchmark counts.
+Performance and load tests are written against the non-functional targets. The plan reviewer cannot vote to approve
+a T3 plan whose team has a performance test type and which has no performance requirement; a baseline benchmark
+counts.
 
 ## Technical design
 
