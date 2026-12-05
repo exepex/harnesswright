@@ -135,12 +135,14 @@ class Verdicts(unittest.TestCase):
     def test_a_skill_worse_than_the_borrowed_skill_is_unsupported_with_its_gap_named(self):
         found, tally = against((0, 0, 0), (0, 0, 0), (1, 1, 1))
         self.assertEqual((found["previous_pass_rate"], found["borrowed_pass_rate"]), (0.0, 1.0))
-        self.assertEqual(verdicts.decide(found, [], false_done=tally)["gaps"][-1:],
-                         ["task pass rate 0% below the borrowed skill's 100%"])
+        self.assertEqual(verdicts.decide(found, [], false_done=tally)["gaps"][-2:],
+                         ["task pass rate 0% below the borrowed skill's 100%",
+                          "not better than the borrowed skill on pass rate or false-done rate"])
         found, tally = against((1, 1, 1), (1, 1, 1), (1, 1, 1))
         self.assertEqual({name: one["verdict"] for name, one in verdicts.judged(found, false_done=tally).items()
                           if name.startswith("borrowed")},
-                         {"borrowed pass rate": "pass", "borrowed false-done rate": "pass"})  # equal is as good
+                         {"borrowed pass rate": "pass", "borrowed false-done rate": "pass",
+                          "borrowed better": "fail"})  # equal is as good, never better (test_better)
 
     def test_a_baseline_round_reports_the_borrowed_skill_beside_the_runs_without_any(self):
         found, _ = against((), (), (1, 1, 0), absent=True)
