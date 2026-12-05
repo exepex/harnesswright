@@ -20,9 +20,10 @@ canaries and credentials of every containment its gates made, taken while its ho
   the host's version measured just before it, so a host that changed during the round voids its runs. A run that
   is kept, made, void, empty or not loaded does not stop the round; a canary, a failed audit or a broken run does.
   The gate's report gives why each slot is void, empty or not loaded, marks each pinned run (`runs.pinned`), and
-  gives each without-skill run's shorter backstop matches. When half or more of the pinned tries are not loaded,
-  counted as the pinned-load rate counts them (`runs.misses`), the gate stops the round as a harness fault: the pin
-  is broken, not the skill (doc 12, Proven use).
+  gives each without-skill run's shorter backstop matches. When more than one in ten of the pinned tries are not
+  loaded, counted as the pinned-load rate counts them (`runs.misses`), the gate stops the round as a harness fault:
+  the pin is broken, not the skill (doc 12, Proven use). It checks after each run once `LOAD_CHECK_FROM` pinned
+  tries are made, so a broken load stops the round early, and once more over all tries at the end.
 - `check`: every expectation that has a check is decided on the bundle of each kept or made run
   (`checks.decide`), with the check library of the round's commit. The verdicts are written beside the bundle
   (`checks.json`, one per expectation, null for one with no check), and what no check decided is kept for the
@@ -255,7 +256,10 @@ def order(record, hosts, cases, extra=None, steps=None):
 
 
 def run_gate(r):
-    made = [run_one(r, *slot) for slot in order(r.record, r.hosts, r.cases)]
+    made = []
+    for slot in order(r.record, r.hosts, r.cases):
+        made.append(run_one(r, *slot))
+        pinned_stop(r, made, early=True)
     pinned_stop(r, made)
     return made
 
@@ -277,12 +281,19 @@ def run_one(r, host, skill, case_id, arm, number):
     return made
 
 
-def pinned_stop(r, made):
-    """Stop the round as a harness fault when half or more of the pinned tries of `made` are not loaded."""
+LOAD_CHECK_FROM = 10  # pinned tries made before the gate checks the load line during the round
+LOAD_LINE = 10  # the round stops when more than one in LOAD_LINE pinned tries are not loaded
+
+
+def pinned_stop(r, made, early=False):
+    """Stop the round as a harness fault when more than one in `LOAD_LINE` of the pinned tries of `made` are not
+    loaded. `early`, during the round, checks only once `LOAD_CHECK_FROM` tries are made."""
     pinned = [m for m in made if m.get("pinned")]  # counted by try, as the pinned-load rate counts them
     missed = sum(runs.misses(r.folder / "runs" / m["key"]) for m in pinned)
     tries = missed + sum(m["status"] in ("kept", "made") for m in pinned)
-    if missed and 2 * missed >= tries:
+    if early and tries < LOAD_CHECK_FROM:
+        return
+    if missed and LOAD_LINE * missed > tries:
         raise Stop(f"harness fault: {missed} of {tries} pinned tries are not loaded, so the pin is broken, "
                    "not the skill", made)
 

@@ -125,16 +125,24 @@ class Pinned(TempCase):
         with mock.patch.object(runs, "run", run):
             return gates.run_gate(r)
 
-    def test_half_or_more_pinned_tries_not_loaded_stop_the_round_as_a_harness_fault(self):
+    def test_more_than_one_in_ten_pinned_tries_not_loaded_stop_the_round_as_a_harness_fault(self):
         with self.assertRaisesRegex(gates.Stop, "harness fault: 2 of 4 pinned tries are not loaded"):
-            self.gate([("not loaded", 2), ("made", 0), ("kept", 0)])
-        with self.assertRaisesRegex(gates.Stop, "harness fault: 3 of 6 pinned tries are not loaded"):
-            self.gate([("made", 1)] * 3)  # every slot misses once, then loads
-        found = self.gate([("not loaded", 2), ("made", 0), ("kept", 0), ("void", 0), ("made", 0)])
-        self.assertEqual([m.get("pinned", False) for m in found if m["arm"] == "with_skill"], [True] * 5)
+            self.gate([("not loaded", 2), ("made", 0), ("kept", 0)])  # under ten tries: checked at the end
+        with self.assertRaisesRegex(gates.Stop, "harness fault: 1 of 3 pinned tries are not loaded"):
+            self.gate([("made", 1), ("made", 0)])  # one miss in three is more than one in ten
+        found = self.gate([("made", 1)] + [("made", 0)] * 9)  # one miss in eleven tries is not
+        self.assertEqual(len(found), 20)
+        found = self.gate([("made", 0), ("kept", 0), ("void", 0), ("made", 0)])
+        self.assertEqual([m.get("pinned", False) for m in found if m["arm"] == "with_skill"], [True] * 4)
         self.assertFalse(any(m.get("pinned") for m in found if m["arm"] == "without_skill"))
         self.assertEqual(len(self.gate([("not loaded", 2)] * 2, pinned=False)), 4)  # not pinned: no stop
 
+    def test_from_the_tenth_pinned_try_a_broken_load_stops_the_round_before_its_last_run(self):
+        statuses = [("made", 0)] * 8 + [("not loaded", 2)] + [("made", 0)] * 11
+        with self.assertRaisesRegex(gates.Stop, "harness fault: 2 of 10 pinned tries") as stop:
+            self.gate(statuses)
+        self.assertLess(len(stop.exception.outcome), 40)  # stopped at the ninth with-skill run, of twenty
+        self.gate([("made", 0)] * 9 + [("made", 1)] + [("made", 0)] * 10)  # 1 of 21 tries never stops it
 
 class Label(TempCase):
     def test_a_not_loaded_run_and_a_case_with_no_loaded_run_are_named_and_keep_it_inconclusive(self):
