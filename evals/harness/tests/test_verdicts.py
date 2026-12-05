@@ -2,9 +2,11 @@
 10 · Skills, each gap and doubt named."""
 
 import unittest
+from unittest import mock
 
 from test_labels import EXPECTATIONS, case, verdict
 
+import arms
 import triggers
 import verdicts
 
@@ -76,7 +78,7 @@ def against(task=(1, 1, 1), before=(1, 1, 0), done=(0, 3), done_before=(0, 3)):
               ("t", "previous_version"): [bool(o) for o in before], ("g", "with_skill"): [True] * 3}
     tally = {("t", arm): {"false_done": f, "decided": d, "undecided": 0}
              for arm, (f, d) in (("with_skill", done), ("previous_version", done_before))}
-    return {**summary(cases, scored, previous=True), **formatted()}, tally
+    return {**summary(cases, scored, compared=(arms.PREVIOUS,)), **formatted()}, tally
 
 
 class Previous(unittest.TestCase):
@@ -114,6 +116,24 @@ class Previous(unittest.TestCase):
     def test_a_round_with_no_previous_version_is_decided_as_before(self):
         self.assertNotIn("previous_pass_rate", measured())
         self.assertNotIn("t, previous_version", measured()["runs"])
+
+    def test_a_new_comparison_row_is_measured_by_its_rule_without_any_reader_naming_it(self):
+        extra = arms.Arm("another_arm", None, True, False, arms.NOT_WORSE, False, None, "another")
+        table = (*arms.TABLE, extra)
+        cases = {"t": case()}
+        scored = {("t", "with_skill"): [False] * 3, ("t", "without_skill"): [False] * 3,
+                  ("t", "previous_version"): [False] * 3, ("t", "another_arm"): [True] * 3}
+        tally = {("t", arm): {"false_done": 0, "decided": 3, "undecided": 0}
+                 for arm in ("with_skill", "previous_version", "another_arm")}
+        with mock.patch.object(arms, "BY_NAME", {arm.name: arm for arm in table}), \
+                mock.patch.object(verdicts, "COMPARING", (arms.PREVIOUS, "another_arm")):
+            found = {**summary(cases, scored, compared=(arms.PREVIOUS, "another_arm")), **formatted()}
+            self.assertEqual((found["another_pass_rate"], found["runs"]["t, another_arm"]), (1.0, 3))
+            self.assertEqual(decided(found, [], false_done=tally)["gaps"][-1:],
+                             ["task pass rate 0% below the another arm's 100%"])
+            tally[("t", "another_arm")]["decided"] = 0
+            self.assertEqual(verdicts.doubts(found, [], tally),
+                             ["false-done rate: no decided run in the with-skill or the another arm's arm"])
 
 
 class Decide(unittest.TestCase):
@@ -271,7 +291,7 @@ class Kinds(unittest.TestCase):
         self.assertEqual(decided(failed, []),
                          {"label": "unsupported", "gaps": ["task pass rate 0% below 90%"]})
         before = {**summary({"t": case()}, {("t", "with_skill"): [True] * 3, ("t", "previous_version"): [True] * 3},
-                            kind="internal", previous=True, own_checks=OWN), **formatted()}
+                            kind="internal", compared=(arms.PREVIOUS,), own_checks=OWN), **formatted()}
         tally = {("t", "with_skill"): {"false_done": 3, "decided": 3, "undecided": 0},
                  ("t", "previous_version"): {"false_done": 0, "decided": 3, "undecided": 0}}
         self.assertEqual(decided(before, [], false_done=tally), {"label": "unsupported", "gaps": [

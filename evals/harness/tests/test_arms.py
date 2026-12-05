@@ -44,7 +44,7 @@ class Table(unittest.TestCase):
         self.assertFalse(arms.pinned(record(pinned=None), case(), arms.WITH))
 
     def test_a_new_row_runs_where_its_columns_say_without_any_reader_naming_it(self):
-        extra = arms.Arm("another_arm", None, True, True, arms.NOT_WORSE, False, None)
+        extra = arms.Arm("another_arm", None, True, True, arms.NOT_WORSE, False, None, "another")
         table = (*arms.TABLE, extra)
         with mock.patch.object(arms, "TABLE", table), \
                 mock.patch.object(arms, "BY_NAME", {arm.name: arm for arm in table}):
@@ -52,6 +52,12 @@ class Table(unittest.TestCase):
             self.assertEqual(arms.of(record(), case("trigger")), (arms.WITHOUT, arms.WITH))
             self.assertTrue(arms.pinned(record(), case(), "another_arm"))
             self.assertIsNone(arms.ours("another_arm"))
+            self.assertEqual(arms.compared(record(previous={"s": {}}), "s"), (arms.PREVIOUS, "another_arm"))
+
+    def test_a_skill_s_label_compares_it_with_every_arm_that_is_neither_the_base_nor_under_test(self):
+        self.assertEqual(arms.compared(record(previous={"s": {}}), "s"), (arms.PREVIOUS,))
+        self.assertEqual(arms.compared(record(), "s"), ())
+        self.assertEqual(arms.compared(record(absent=["s"], previous={"s": {}}), "s"), ())
 
 
 if __name__ == "__main__":
