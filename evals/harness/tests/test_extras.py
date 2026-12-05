@@ -85,7 +85,7 @@ class Gate(TempCase):
                             hosts={"h": {}},
                             record={"cases": {"s": {"c1": "", "c2": "", "c3": ""}},
                                     "plan": {"runs": 3, **({"extra_runs": extra} if extra is not None else {})}})
-        made, decisions = [], list(found)
+        made, decisions, self.stops = [], list(found), []
 
         def run_one(r, host, skill, case_id, arm, number):
             made.append((case_id, arm, number))
@@ -99,7 +99,8 @@ class Gate(TempCase):
 
         planted = mock.Mock(side_effect=AssertionError("the fault gate's runs are never extended"))
         with mock.patch.object(gates, "run_one", run_one), mock.patch.object(gates, "check_one", lambda r, m: {}), \
-                mock.patch.object(gates, "pinned_stop", lambda *args: None), mock.patch.object(faults, "run", planted), \
+                mock.patch.object(gates, "pinned_stop", lambda *args: self.stops.append(args)), \
+                mock.patch.object(faults, "run", planted), \
                 mock.patch.object(grades, "grade", lambda r, m, f: {"runs": [], "goldens": {}}), \
                 mock.patch.object(labels, "labels", decide), mock.patch.object(prices, "load", lambda repo: {}):
             outcome = extras.extra_gate(r)
@@ -125,6 +126,14 @@ class Gate(TempCase):
         made, outcome, left = self.round(3, close, close)
         self.assertEqual((made, len(outcome["passes"]), len(left)), ([("c2", "with_skill", n) for n in (4, 5, 6)],
                                                                      1, 1))
+
+    def test_each_extra_run_is_checked_against_the_load_line_with_every_earlier_run(self):
+        close = label(**{"task pass rate": verdict("too close", with_skill=["c2"])})
+        self.round(6, close, close)
+        seen = [[m["key"] for m in args[1]] for args in self.stops]
+        self.assertEqual(len(seen), 6)  # once after each extra run
+        self.assertEqual(seen[0], ["c1", "c2", "c3", "c2-with_skill-4"])  # the planned runs come first
+        self.assertEqual(seen[3][:6], ["c1", "c2", "c3", "c2-with_skill-4", "c2-with_skill-5", "c2-with_skill-6"])
 
     def test_a_pass_is_scheduled_by_the_planned_order_so_the_first_arm_turns(self):
         both = {"with_skill": ["c1", "c2"], "without_skill": ["c1", "c2"]}
