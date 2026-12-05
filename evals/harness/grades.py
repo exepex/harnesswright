@@ -64,6 +64,14 @@ def golden_bundle(r, golden, case, top):
                               runs.mapped(r.record, case, r.repo))
 
 
+def named(r, case):
+    """The skills whose golden pairs the gate asks for in `case` of round `r` (`goldens.gate`): in a case that grades
+    an arm without the skill, the skill and each borrowed skill its arms install (`runs.mapped`); none otherwise."""
+    if all(map(arms.mine, arms.of(r.record, case))):
+        return ()
+    return (case.skill, *sorted(runs.mapped(r.record, case, r.repo) or ()))
+
+
 def text(case, record, blob):
     """The page a grader reads of a bundle of `case`."""
     return grading.page(case.prompt, *view.view(record, blob))
@@ -93,7 +101,6 @@ def grade(r, made_runs, folder):
                 if {name: kept[made["key"]].get(name) for name in digest} != digest:
                     raise ValueError(f"{path}: the kept grade is not of run {made['key']}'s page and questions")
     calibrated = {}  # (skill, case id): (case, its goldens)
-    mapped = {key: runs.mapped(r.record, case, r.repo) for key, case in r.cases.items()}  # the borrowed folders
     for (skill, case_id), case in r.cases.items():
         found = goldens.load(case, r.repo / "evals" / "goldens" / skill / case_id)
         calibrated[(skill, case_id)] = (case, found)
@@ -114,11 +121,8 @@ def grade(r, made_runs, folder):
     trusted = {}
     for (skill, case_id), (case, found) in calibrated.items():
         names = {golden.name: f"golden {skill}/{case_id}/{golden.name}" for golden in found}
-        # An arm without the skill: a pair guards each skill the case's arms install, it and each borrowed one.
-        paired = not all(map(arms.mine, arms.of(r.record, case)))
-        named = (case.skill, *sorted(mapped[(skill, case_id)] or ())) if paired else ()
         gate = goldens.gate(case, found, {golden.name: _graded(asked, sheets, names[golden.name])
-                                          for golden in found}, named)
+                                          for golden in found}, named(r, case))
         trusted[(skill, case_id)] = gate
         for golden in found:
             if names[golden.name] in sheets:

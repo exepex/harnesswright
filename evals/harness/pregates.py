@@ -132,7 +132,7 @@ def faults_gate(r):
         with tempfile.TemporaryDirectory(prefix="hw-f-") as scratch:
             setup = faults.Setup(r.modules[host], case, r.skills, scratch, passed["drift"],
                                  model=r.model(host), host_version=r.version(host)["version"], timeout=r.timeout,
-                                 repo=r.repo, **r.containment)
+                                 repo=r.repo, record=r.record, **r.containment)
             found[host] = []
             for entry in entries:
                 result = faults.run(entry, setup, f"{r.seed}:{host}:{entry['id']}")

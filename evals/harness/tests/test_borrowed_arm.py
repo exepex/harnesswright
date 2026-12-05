@@ -208,6 +208,12 @@ class Planned(Round):
                          ["haiku-writer", "pin-writer"])
         self.assertIs(regrade.grades.golden_bundle, grades.golden_bundle)  # the regrader rebuilds it the same way
 
+    def test_a_round_asks_golden_pairs_for_the_skill_and_each_borrowed_skill_its_arms_install(self):
+        record, case = self.plan(), Case(self.case_dir, "haiku-writer")
+        named = lambda record: grades.named(types.SimpleNamespace(record=record, repo=self.repo), case)
+        self.assertEqual(named(record), ("haiku-writer", "pin-writer"))
+        self.assertEqual(named({**record, "borrowed": {}}), ("haiku-writer",))  # nothing borrowed: the skill's pair
+
     def test_the_probe_skill_is_as_long_as_the_longest_borrowed_skill_too(self):
         long = PIN + "".join(f"Step {n}: name the image of this line first.\n" for n in range(300))
         borrow(self, long)

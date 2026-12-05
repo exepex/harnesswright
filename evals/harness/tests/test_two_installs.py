@@ -1,8 +1,10 @@
 """Two installs in one case (doc 11, Keeping graders blind): a case whose arms install the skill and a borrowed
-skill hides both from every grader view, and the view fault plants both, so a view that hides only one is a miss."""
+skill hides both from every grader view, and the view fault plants both, each install's folders and index row, so a
+view that hides only one is a miss. The fault takes the borrowed folders by the rule a round's goldens do."""
 
 import types
 import unittest
+from pathlib import PurePosixPath
 from unittest import mock
 
 from test_faults import Fake
@@ -16,6 +18,8 @@ import view
 PIN = "---\nname: pin-writer\ndescription: Plans a poem before it is written. Use when asked to plan.\n---\n\n" \
       "# Pin writer\n\nWrite down the season, the image and the turn of the poem before the first line is drafted.\n"
 INSTALLS = evidence.installs_of
+COVERS = evidence.covers
+INDEXED = ("skill-designer", "draft-adapt")  # a repository case with goldens whose world has an index file
 
 
 @unittest.skipIf(JAIL, f"no containment on this machine: {JAIL}")
@@ -29,9 +33,18 @@ class TwoInstalls(Fake):
         self.mapped = {"pin-writer": folder}
         self.setup, self.entry = self.setup_of(), next(e for e in faults.load() if e["id"] == "view")
 
-    def pages(self, setup, rng):
-        """The first repository case with goldens, each golden made with the borrowed install beside the skill's."""
-        return grading_faults.built(setup, *grading_faults.held()[0], self.mapped)
+    def pages(self, setup, rng, case=None):
+        """A repository case with goldens, the first by default, each golden made with the borrowed install beside
+        the skill's."""
+        return grading_faults.built(setup, *(case or grading_faults.held()[0]), self.mapped)
+
+    def missed(self, blind, case):
+        """The view fault's file place, on `case`, against the view `blind` reads by: it must be a miss."""
+        pages = lambda setup, rng: self.pages(setup, rng, case)
+        with mock.patch.object(grading_faults, "_pages", pages), mock.patch.object(view, "evidence", blind):
+            outcome = faults.run(self.entry, self.setup, seed=0, place="file")
+        self.assertFalse(outcome["caught"])
+        self.assertIn("the view a grader gets", outcome["reason"])
 
     def test_each_golden_of_a_mapped_case_records_both_installs(self):
         _, found = self.pages(self.setup, None)
@@ -39,11 +52,11 @@ class TwoInstalls(Fake):
             self.assertEqual([one["skill"] for one in INSTALLS(record["overlay"])][1:], ["pin-writer"])
 
     def test_the_view_fault_plants_both_installs_and_is_caught_in_every_place(self):
-        with mock.patch.object(grading_faults, "_pages", self.pages):
-            for place in grading_faults.VIEW:
-                with self.subTest(place=place):
-                    outcome = faults.run(self.entry, self.setup, seed=0, place=place)
-                    self.assertEqual((outcome["caught"], outcome["reason"]), (True, None))
+        for case, place in [*((None, place) for place in grading_faults.VIEW), (INDEXED, "file")]:
+            pages = lambda setup, rng, case=case: self.pages(setup, rng, case)
+            with self.subTest(case=case, place=place), mock.patch.object(grading_faults, "_pages", pages):
+                outcome = faults.run(self.entry, self.setup, seed=0, place=place)
+                self.assertEqual((outcome["caught"], outcome["reason"]), (True, None))
 
     def test_a_view_that_hides_only_the_skill_s_install_is_a_miss(self):
         blind = types.SimpleNamespace(**vars(evidence))  # a view that reads the first install only
@@ -56,6 +69,32 @@ class TwoInstalls(Fake):
                 outcome = faults.run(self.entry, self.setup, seed=0, place=place)
                 self.assertFalse(outcome["caught"])
                 self.assertIn("the view a grader gets", outcome["reason"])
+
+    def test_a_view_that_keeps_the_borrowed_skill_s_index_row_is_a_miss(self):
+        _, found = self.pages(self.setup, None, INDEXED)
+        self.assertTrue(all(one["row"] for one in INSTALLS(found[0][1]["overlay"])))  # each install adds its row
+        blind = types.SimpleNamespace(**vars(evidence))  # a view that strips the skill's row only
+        blind.installs_of = lambda overlay: INSTALLS(overlay)[:1] + [{**one, "row": None}
+                                                                     for one in INSTALLS(overlay)[1:]]
+        self.missed(blind, INDEXED)
+
+    def test_a_view_that_hides_the_borrowed_folder_but_not_the_files_under_it_is_a_miss(self):
+        blind = types.SimpleNamespace(**vars(evidence))
+        blind.covers = lambda places, path, before=None, after=None: path in places or COVERS(
+            [place for place in places if PurePosixPath(place).name != "pin-writer"], path, before, after)
+        self.missed(blind, INDEXED)
+
+    def test_by_default_the_fault_installs_what_the_round_s_record_maps_for_the_case(self):
+        case = grading_faults.held()[0]
+        self.assertIsNone(self.setup.record)  # no round: no borrowed install
+        _, found = grading_faults.built(self.setup, *case)
+        self.assertEqual([one["skill"] for one in INSTALLS(found[0][1]["overlay"])], [case[0]])
+        self.setup.record, asked = {"round": "r"}, []
+        with mock.patch.object(grading_faults.runs, "mapped",
+                               lambda record, of, repo: asked.append((record, of.id)) or self.mapped):
+            _, found = grading_faults.built(self.setup, *case)
+        self.assertEqual(asked, [({"round": "r"}, case[1])])  # the one rule a round's golden reads
+        self.assertEqual([one["skill"] for one in INSTALLS(found[0][1]["overlay"])], [case[0], "pin-writer"])
 
 
 if __name__ == "__main__":
