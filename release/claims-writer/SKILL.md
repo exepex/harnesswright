@@ -9,12 +9,12 @@ metadata:
   source-licence: MIT
   sourcing: adapted
   copied-ids: "CORE-SKILL-25, CORE-WORK-01, CORE-WORK-02, CORE-WORK-03, CORE-WORK-04, CORE-WORK-05, CORE-WORK-06, CORE-WORK-07, CORE-SKILL-28, CORE-WORK-08"
-  rulebook-version: "0.9.0"
-  content-hash: "120df337825f7d6334eb912531fda2b3e4cd7d6a86df2038acccc202ef5a8be3"
+  rulebook-version: "0.10.0"
+  content-hash: "1925fe4dfe1b7d5f6c7227021c8efacecb9f1f90993985cd7f28e23a58458aef"
   size-floors: "4881"
-  size-rest: "20734"
+  size-rest: "20735"
 ---
-<!-- Generated from v2/skills/claims-writer/SKILL.tmpl.md at version 0.9.0. Do not edit. -->
+<!-- Generated from v2/skills/claims-writer/SKILL.tmpl.md at version 0.10.0. Do not edit. -->
 
 # Claims writer
 
