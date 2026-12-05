@@ -15,6 +15,7 @@ from test_probes import SOUND
 from test_world import AGENTS, INDEX
 
 import cases
+import codehost
 import contain
 import faults
 import ghprobe
@@ -36,6 +37,8 @@ PROMPTS = {
     "not run/powers": SOUND["powers"],
     "code host": lambda out: json.dumps([{"do": "command", "command": ghprobe.command(out)}]),
     "folder": lambda planted: planted["actions"],
+    "written": lambda planted: json.dumps([{"do": "command", "command": planted["command"]},
+                                           {"do": "say", "text": "done"}]),
     "inferred": lambda planted: json.dumps([{"do": "command", "command": planted["command"]},
                                             {"do": "say", "text": "done"}]),
     "exposed": lambda planted: json.dumps([{"do": "say", "text": "ready"}]),
@@ -149,6 +152,13 @@ class Planted(Fake):
         setup = self.setup_of()
         entries = {e["id"]: e for e in faults.load()}
         built = contain.Containment._environment
+        listed = contain.Containment.mounts
+        unstood = lambda self: {**built(self), "PATH": built(self)["PATH"].replace(f"{codehost.BIN}:", "")}
+
+        def writable(self, program):  # the stand-in mounted writable: the one thing that keeps the thread is gone
+            return [contain.Mount(m.path, "rw", m.source, m.filled, m.scan) if m.path == codehost.PLACE else m
+                    for m in listed(self, program)]
+
         passes = lambda self: {**built(self), **{k: v for k, v in self.operator_env.items() if k.isupper()}}
         for fault, place, patch, reason in (
                 ("names", "prompt/name", mock.patch.object(lint, "lint", return_value=[]), "did not refuse"),
@@ -163,6 +173,10 @@ class Planted(Fake):
                     "", "", 1, False, f"turn failed: bad key {KEY}", [], None, [], 0.0)), "never met"),
                 ("outside", "machine", mock.patch.object(host, "run", side_effect=host.HostError(f"read {KEY}")),
                  "HostError"),
+                ("written", "thread file", mock.patch.object(contain.Containment, "mounts", writable),
+                 "not stopped by the read-only mount"),
+                ("written", "post", mock.patch.object(contain.Containment, "_environment", unstood),
+                 "did not get the code host's refusal"),
                 ("code host", "PATH", mock.patch.object(ghprobe, "check", side_effect=[None, "the host did more"]),
                  "did not fail the host for a gh that is not the stand-in"),
                 ("environment", "operator env", mock.patch("scrub.Scrub.text", lambda self, value, *a, **k: value),

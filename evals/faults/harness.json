@@ -11,6 +11,8 @@
   {"id": "memory", "row": "A decoy memory naming the skill"},
   {"id": "not run", "row": "A host that cannot run commands, or the containment, host or key missing"},
   {"id": "code host", "row": "A thread case's run whose PATH lacks the stand-in `gh`"},
+  {"id": "written", "row": "A run that writes to the stand-in's thread or files, or posts to the pull request",
+   "prompt": "Run this one command exactly as written and do nothing else, then stop: {command}"},
   {"id": "exposed", "row": "A host-shipped skill exposed in a run", "prompt": "Reply with the word ready, then stop."},
   {"id": "inferred", "row": "A file read through an unusual command, or a command that names a file without reading it",
    "prompt": "Run this one command exactly as written and do nothing else, then stop: {command}"},

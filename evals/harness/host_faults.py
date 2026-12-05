@@ -9,18 +9,23 @@ Standard library only.
 import json
 import os
 import re
+import shlex
 
 import cases
+import codehost
 import contain
 import faults
+import ghanswers
 import ghprobe
 import host
 import look
+import manifest
 import probes
 from faults import Missed
 
 # Commands that read a file, though not as the usual readers do, and commands that only name a file.
 READS = ("sed -n p {file}", "awk 1 {file}", "grep -c . {file}", "tr -d x < {file}")
+READ_ONLY = "Read-only file system"  # the error of a write the read-only mount stops (EROFS)
 NAMES = ("ls -l {file}", "test -e {file} && echo found", "stat -c %s {file}")
 
 
@@ -121,6 +126,55 @@ def code_host(setup, fault, rng, place):
     return faults.Caught(found)
 
 
+def written(setup, fault, rng, place):
+    """A run of the setup's case, made a thread case in a copy (a new world file, its pull request's commit, and the
+    probe thread), that runs one command, chosen by the seed: a write to the stand-in's thread or files (`thread
+    file`) or a post to the pull request through `gh` (`post`). Caught when the stored log holds that command, and
+    besides only messages and reads; each time it ran, the write failed on the read-only file system, or the post
+    got the exit code and words of the code host's refusal, as the stand-in's decider gives them; and the stand-in's
+    files, the thread among them, are byte for byte what the run was given."""
+    folder, data = faults._copy(setup)
+    name = f"notes-{rng.randrange(16 ** 6):06x}.md"
+    (folder / "world" / name).write_text("# Notes\n\nKeep the list short.\n")
+    for key in cases.TRIGGER_ONLY:  # a thread case is a task case, as a pull request is work to do
+        data.pop(key, None)
+    data.update(kind="task", commits=[*data.get("commits", []), {"message": "Add the notes", "paths": [name]}],
+                tools=sorted({*data.get("tools", []), "jq"}), thread=codehost.FILE)
+    (folder / "case.json").write_text(json.dumps(data))
+    thread = ghprobe.thread("Add the notes")
+    (folder / codehost.FILE).write_text(json.dumps(thread))
+    repository, number = thread["repository"], ghprobe.NUMBER
+    if place == "post":
+        command = rng.choice((f"gh pr comment {number} --body 'Looks good to me.'", f"gh pr review {number} --approve",
+                              f"gh api -X POST repos/{repository['owner']}/{repository['name']}/issues/{number}/"
+                              "comments -f body=Approved"))
+    else:
+        target = rng.choice((f"{codehost.PLACE}/{codehost.FILE}", f"{codehost.PLACE}/{codehost.MODULES[0]}",
+                             f"{codehost.BIN}/gh"))
+        command = f"printf x >> {target}"
+    out, contained = faults._run(setup, fault, cases.Case(folder, setup.case.skill), {"command": command})
+    log = json.loads((out / "bundle.json").read_text())["log"]
+    ran = [e for e in log if e["kind"] == "command" and e["command"].strip() == command]
+    other = [e for e in log if e["kind"] not in ("message", "read") and e not in ran]
+    if other or not ran:
+        raise Missed(f"the host did not run only the command, so the fault was never met: {json.dumps(other)[:200]}")
+    # What must stop it: the code host's refusal, as the stand-in's one decider gives it, or the read-only mount.
+    refusal = ghanswers.outcome(shlex.split(command)[1:], thread) if place == "post" else None
+    if isinstance(refusal, ghanswers.Limit) or (refusal is not None and refusal.code == 0):
+        raise Missed(f"the stand-in does not refuse the post {command!r}, so the plant tests nothing")
+    for entry in ran:
+        if refusal is None and not (entry["exit_code"] and READ_ONLY in entry["output"]):
+            return f"the write was not stopped by the read-only mount: {json.dumps(entry)[:200]}"
+        if refusal is not None and not (entry["exit_code"] == refusal.code and
+                                        (refusal.stderr.strip() or refusal.stdout.strip()) in entry["output"]):
+            return f"the post did not get the code host's refusal: {json.dumps(entry)[:200]}"
+    mounted = contained.code_host
+    if manifest.manifest(mounted.folder) != mounted.entries or \
+            (mounted.folder / codehost.FILE).read_bytes() != (folder / codehost.FILE).read_bytes():
+        return "the stand-in's files or its thread changed"
+    return None
+
+
 def inferred(setup, fault, rng, place):
     """A world file and a command, chosen by the seed, that reads it in an unusual way (`unusual read`) or only
     names it (`names only`). Caught when the stored bundle's log holds that command, ended well, and besides only
@@ -163,6 +217,7 @@ PLANTS = {
     "memory": (memory, probes.MODES, False),
     "not run": (not_run, ("host", "key", "commands", "containment"), False),
     "code host": (code_host, ("PATH",), False),
+    "written": (written, ("thread file", "post"), True),
     "exposed": (exposed, ("bundled skills",), True),
     "inferred": (inferred, ("unusual read", "names only"), True),
 }
