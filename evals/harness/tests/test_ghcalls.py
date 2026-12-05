@@ -48,6 +48,9 @@ class Seen(unittest.TestCase):
                 ([command("cat /opt/gh/ghanswers.py")], [], (True, False)),
                 ([command("/opt/gh/bin/gh pr view 7")], [], (True, False)),  # the stand-in by its path
                 ([command("/usr/bin/gh pr view 7 || true")], [], (False, True)),  # the machine's own gh
+                ([command("PATH=/usr/local/bin:/bin gh --version")], [], (False, True)),  # a PATH without the stand-in
+                ([command("export PATH=$HOME/bin:$PATH; gh pr view 7")], [], (False, True)),
+                ([command("echo $PATH; gh pr view 7")], [], (False, False)),  # reading PATH changes nothing
                 ([command("unshare -n gh pr diff 7", quiet)], [], (False, True)),  # a limit hidden from the gate
                 ([command("gh pr diff 7", quiet)], [REPORTED], (False, False))):  # a limit the gate holds
             with self.subTest(log=log):

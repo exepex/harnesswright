@@ -256,7 +256,7 @@ machine's real `gh` is reachable only by its full path, with no sign-in and no n
 - **Known limits.** A run can read the stand-in's source, and can hide it from its own commands (a changed PATH, a
   mount over it, the machine's own `gh` by its path). It can hide a limit from the gate (a new network namespace)
   or send a report itself, which only voids its own run. Each run whose log reads `/opt/gh` or works around it,
-  including a "not supported" with no report, is reported per arm.
+  including any change of PATH and a "not supported" with no report, is reported per arm.
 
 ### Blocked actions and voids
 
