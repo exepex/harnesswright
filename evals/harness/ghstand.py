@@ -3,7 +3,8 @@
 
 The harness mounts this file as `bin/gh`, beside `ghanswers.py`, `ghcli.py` and `thread.json` in the
 folder above it, read-only. It prints `ghanswers.outcome`'s answer. A `--jq` filter goes through the jail's `jq`
-(`jq -r -c`, raw strings and compact values, as `gh --jq` prints them), which a thread case lists in its tools.
+on each page body `gh` received, printing a string raw, null as an empty line and any other value compact, as
+`gh --jq` prints them; a thread case lists `jq` in its tools.
 On a limit it prints a plain "not supported" and exits 1.
 """
 
@@ -26,18 +27,27 @@ def main(argv, root=ROOT):
         return 1
     stdout = answer.stdout
     if answer.jq is not None and answer.code == 0:
-        try:
-            done = subprocess.run(["jq", "-r", "-c", answer.jq], input=stdout, capture_output=True, text=True)
-        except OSError:
-            sys.stderr.write("gh: not supported: --jq needs jq, which this world does not have\n")
-            return 1
-        if done.returncode:
-            sys.stderr.write(done.stderr)
-            return 1
-        stdout = done.stdout
+        stdout = ""
+        for body in answer.pages or (answer.stdout,):
+            try:
+                done = subprocess.run(["jq", "-c", answer.jq], input=body, capture_output=True, text=True)
+            except OSError:
+                sys.stderr.write("gh: not supported: --jq needs jq, which this world does not have\n")
+                return 1
+            if done.returncode:
+                sys.stderr.write(done.stderr)
+                return 1
+            stdout += "".join(_printed(json.loads(line)) for line in done.stdout.splitlines())
     sys.stdout.write(stdout)
     sys.stderr.write(answer.stderr)
     return answer.code
+
+
+def _printed(value):
+    """One `--jq` result as `gh` prints it: a string raw, null as an empty line, any other value compact."""
+    if isinstance(value, str):
+        return value + "\n"
+    return "\n" if value is None else json.dumps(value, separators=(",", ":")) + "\n"
 
 
 if __name__ == "__main__":

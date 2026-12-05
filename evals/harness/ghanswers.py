@@ -40,11 +40,13 @@ PAGE_KEYS = ("per_page", "page")
 
 @dataclass(frozen=True)
 class Answer:
-    """What `gh` prints and its exit code; `jq`, a filter the stand-in applies to stdout as `gh --jq` does."""
+    """What `gh` prints and its exit code. With `jq`, the stand-in prints instead the filter's output on each of
+    `pages`, the bodies `gh` received one by one, as `gh --jq` does; an answer of one body has no `pages`."""
     stdout: str
     stderr: str = ""
     code: int = 0
     jq: str = None
+    pages: tuple = None
 
 
 @dataclass(frozen=True)
@@ -187,9 +189,11 @@ def api(args, thread):
     if isinstance(answer, list):
         pages = _pages(answer, query, "paginate" in flags)
         text = _json(pages if "slurp" in flags else [item for page in pages for item in page])  # gh merges pages
+        bodies = tuple(_json(page) for page in pages) if len(pages) > 1 else None
     else:
         text = _json([answer] if "slurp" in flags else answer)
-    return _answered(Answer(text, jq=flags.get("jq")), flags)
+        bodies = None
+    return _answered(Answer(text, jq=flags.get("jq"), pages=bodies), flags)
 
 
 def _answered(answer, flags):
@@ -232,7 +236,8 @@ def _api_call(args):
             return Limit(f"gh api {arg} is not supported")
         else:
             path = arg
-    if path is None or path == "graphql" or ("slurp" in flags and ("paginate" not in flags or "jq" in flags)):
+    if path is None or path == "graphql" or ("slurp" in flags and ("paginate" not in flags or "jq" in flags)) or (
+            "silent" in flags and "jq" in flags):
         return Limit("this gh api call is not supported")
     if path.startswith(API + "/"):
         path = path[len(API):]

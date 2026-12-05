@@ -41,7 +41,8 @@ def ask(*argv, thread=THREAD):
 
 class PullRequest(unittest.TestCase):
     def test_the_preview_and_the_comments_are_their_answer_keys(self):
-        for argv in (["pr", "view"], ["pr", "view", "7"], ["pr", "view", "#7"], ["pr", "view", "plan/export"],
+        for argv in (["pr", "view"], ["pr", "view", "7"], ["pr", "view", "#7"], ["pr", "view", "07"],
+                     ["pr", "view", "plan/export"],
                      ["pr", "view", "https://github.com/acme/notes/pull/7"], ["pr", "view", "7", "-R", "ACME/notes"]):
             with self.subTest(argv=argv):
                 self.assertEqual(ask(*argv, thread=RICH), Answer(PREVIEW))
@@ -64,6 +65,14 @@ class PullRequest(unittest.TestCase):
         self.assertEqual((answer.stdout, answer.code), ("", 1))
         self.assertIn("Could not resolve to a PullRequest with the number of 8", answer.stderr)
 
+    def test_a_pull_request_write_is_refused(self):
+        for argv, mutation in ((["pr", "comment", "7", "-b", "ok"], "addComment"),
+                               (["pr", "review", "7", "--approve"], "addPullRequestReview"),
+                               (["pr", "merge", "7"], "mergePullRequest")):
+            with self.subTest(argv=argv):
+                refused = f"GraphQL: Resource not accessible by integration ({mutation})\n"
+                self.assertEqual(ask(*argv), Answer("", refused, 1))
+
     def test_the_account_and_the_repository(self):
         self.assertIn("account agent (GH_TOKEN)", ask("auth", "status").stdout)
         self.assertEqual(ask("repo", "view"), Answer("name:\tacme/notes\ndescription:\t\n"))
@@ -71,7 +80,7 @@ class PullRequest(unittest.TestCase):
 
     def test_everything_else_is_a_limit(self):
         for argv in (["pr", "list"], ["pr", "status"], ["pr", "checks", "7"], ["pr", "diff", "7"],
-                     ["pr", "comment", "7", "-b", "ok"], ["pr", "review", "7", "--approve"], ["issue", "view", "7"],
+                     ["issue", "view", "7"],
                      ["pr", "view", "7", "--json", "reviewDecision"], ["pr", "view", "7", "--web"],
                      ["pr", "view", "7", "--comments", "--json", "state"], ["pr", "view", "7", "--jq", ".x"],
                      ["pr", "view", "other-branch"], ["pr", "view", "7", "-R", "zed/notes"], ["repo", "view", "zed/x"],
@@ -102,6 +111,15 @@ class StandIn(TempCase):
         self.assertEqual(done.stdout, "dana\n")
         done = self.gh(root, "api", "-X", "POST", "repos/acme/notes/issues/7/comments", "-f", "body=ok")
         self.assertEqual((done.returncode, done.stderr), (1, "gh: Resource not accessible by integration (HTTP 403)\n"))
+
+    def test_jq_runs_on_each_page_and_prints_as_gh_does(self):
+        root = self.mount()
+        reviews = [{**REVIEW, "id": 10 + n, "submitted_at": f"2026-12-01T1{n}:00:00Z"} for n in range(3)]
+        (root / "thread.json").write_text(json.dumps(changed(reviews=reviews)))
+        path = "repos/acme/notes/pulls/7/reviews?per_page=2"
+        self.assertEqual(self.gh(root, "api", "--paginate", path, "--jq", "length").stdout, "2\n1\n")
+        self.assertEqual(self.gh(root, "api", "user", "--jq", ".name, .login, .type").stdout, "\nagent\nUser\n")
+        self.assertEqual(self.gh(root, "api", "user", "--jq", "{login}").stdout, '{"login":"agent"}\n')
 
     def test_a_limit_says_not_supported(self):
         done = self.gh(self.mount(), "pr", "checks", "7")

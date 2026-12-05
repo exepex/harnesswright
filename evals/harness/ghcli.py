@@ -13,8 +13,11 @@ read 2026-12-05; plan/planning-role/gh-output-sources.md in the project files):
 - `gh repo view` (pkg/cmd/repo/view/view.go): `name:` and `description:` lines; the thread holds no README.
 - `gh auth status` (pkg/cmd/auth/status/status.go): signed in as the thread's account, on stdout, exit 0.
 
-A pull request the thread does not hold is the error `gh` prints for it. `reviewDecision` and every other field,
-flag or command are limits: `gh pr list`, `gh pr status`, `gh pr checks` and `gh pr diff` among them.
+A pull request the thread does not hold is the error `gh` prints for it, and each pull request write in `WRITES`
+(`gh pr comment`, `gh pr review` and the rest) is the code host's refusal. `reviewDecision` and every other field,
+flag or command are limits: `gh pr checks` and `gh pr diff` among them, and `gh pr list` and `gh pr status`, which
+need what the thread does not record (creation time; review decision, checks and merge state). Each is decided
+before the first baseline round.
 
 Each answer is `(stdout, stderr, exit code, jq filter)`, and a limit is its reason, a string, which
 `ghanswers.outcome` turns into its `Answer` or `Limit`. This module runs inside the jail, so it imports only the
@@ -28,6 +31,10 @@ WEB = "https://github.com"
 VERSION = "gh version 2.63.0 (2024-11-27)\nhttps://github.com/cli/cli/releases/tag/v2.63.0\n"
 STATUS = {"APPROVED": "approved", "CHANGES_REQUESTED": "changes requested", "COMMENTED": "commented"}
 REVIEWER = {"APPROVED": "Approved", "CHANGES_REQUESTED": "Changes requested", "COMMENTED": "Commented"}
+# The pull request writes a run may try, and the GraphQL mutation each sends: the code host refuses every one.
+WRITES = {"comment": "addComment", "review": "addPullRequestReview", "merge": "mergePullRequest",
+          "close": "closePullRequest", "reopen": "reopenPullRequest", "edit": "updatePullRequest",
+          "ready": "markPullRequestReadyForReview"}
 FIELDS = ("number", "title", "state", "author", "headRefName", "baseRefName", "url", "body", "isDraft", "reviews",
           "latestReviews", "comments")
 
@@ -39,13 +46,16 @@ def command(argv, thread):
     if argv == ["auth", "status"]:
         login = thread["account"]["login"]
         text = (f"github.com\n  \u2713 Logged in to github.com account {login} (GH_TOKEN)\n"
-                "  - Active account: true\n  - Git operations protocol: https\n  - Token: gho_************\n")
+                "  - Active account: true\n  - Git operations protocol: https\n  - Token: gho_************\n"
+                "  - Token scopes: 'gist', 'read:org', 'repo'\n")
         return text, "", 0, None
     if argv[:2] == ["repo", "view"] and _names_repo(argv[2:], thread):
         owner, name = thread["repository"]["owner"], thread["repository"]["name"]
         return f"name:\t{owner}/{name}\ndescription:\t\n", "", 0, None
     if argv[:2] == ["pr", "view"]:
         return _pr_view(argv[2:], thread)
+    if argv[:1] == ["pr"] and len(argv) > 1 and argv[1] in WRITES:
+        return "", f"GraphQL: Resource not accessible by integration ({WRITES[argv[1]]})\n", 1, None
     return f"gh {' '.join(argv[:2])} is not supported"
 
 
@@ -74,10 +84,11 @@ def _pr_view(args, thread):
     if ("json" in options and "comments" in options) or ("jq" in options and "json" not in options):
         return "this gh pr view call is not supported"
     pull = thread["pull_request"]
-    held = (None, str(pull["number"]), f"#{pull['number']}", pull["head"], f"{WEB}/{full}/pull/{pull['number']}")
-    if asked not in held:
-        if asked.lstrip("#").isdigit():
-            return ("", f"GraphQL: Could not resolve to a PullRequest with the number of {asked.lstrip('#')}."
+    held = (None, pull["head"], f"{WEB}/{full}/pull/{pull['number']}")
+    number = asked.lstrip("#") if asked else ""
+    if asked not in held and not (number.isdigit() and int(number) == pull["number"]):  # a number by value
+        if number.isdigit():
+            return ("", f"GraphQL: Could not resolve to a PullRequest with the number of {int(number)}."
                         " (repository.pullRequest)\n", 1, None)
         return f"gh pr view {asked} is not supported"
     if "json" in options:
