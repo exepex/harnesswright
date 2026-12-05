@@ -19,7 +19,7 @@ One reader, `prove`, proves a release skill and its run-time files, and its proo
   it is copied from that same release, which the other hashes vouch for. A missing `run-time` list or hash, a file
   with no hash, a hash with no file, or other bytes is a harness fault: the release is not what it says.
 - **commit**, before 0.8.0, and only for a previous version: the folder is read from its commit by
-  `rounds.previous`, which holds it to the sha256 the round recorded, and the run-time files are the files of that
+  `sources.previous`, which holds it to the sha256 the round recorded, and the run-time files are the files of that
   commit's release that the current release's `run-time` list covers.
 
 Where the profile names a folder, the arm's profile also gets the `version:` line a team that installed that
@@ -209,7 +209,7 @@ def unchanged(record):
 
 def proofs(repo, skill_dir, name, kept, read):
     """{arm: `proof`} of a team skill's releases in a round: the release under test, and, with `kept` (the round's
-    record of the previous version), the previous one, read as `read` (`rounds.previous`) reads it, by its commit."""
+    record of the previous version), the previous one, read as `read` (`sources.previous`) reads it, by its commit."""
     found = {"with_skill": proof(skill_dir, name)}
     if kept:
         with read(repo, name, kept["commit"], kept["sha256"]) as (folder, _):

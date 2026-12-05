@@ -24,6 +24,7 @@ import relabel
 import rounds
 import runs
 import setups
+import sources
 from cases import REPO
 
 
@@ -100,7 +101,7 @@ class Relabel(Copied):
         self.commit_all()
         with self.assertRaisesRegex(rounds.RoundError, "is not at round r1's commit"):
             gates.run(self.copy, "r1", self.repo, self.repo / "adapters", gates=steps)
-        gates.run(self.copy, "r1", self.repo, self.repo / "adapters", gates=steps, at=rounds.commit(self.repo))
+        gates.run(self.copy, "r1", self.repo, self.repo / "adapters", gates=steps, at=sources.commit(self.repo))
         for path, text in (("evals/skills/haiku-writer/cases/c1/case.json", json.dumps({"prompt": "Write two.",
                                                                                          "kind": "task"})),
                            ("skills/haiku-writer/SKILL.md", "changed\n"),
@@ -109,7 +110,7 @@ class Relabel(Copied):
             self.commit_all()
             with self.assertRaisesRegex(rounds.RoundError, f"changed since the round's commit .*{path}"):
                 gates.run(self.copy, "r1", self.repo, self.repo / "adapters", gates=steps,
-                          at=rounds.commit(self.repo))
+                          at=sources.commit(self.repo))
 
     def test_a_round_with_no_fault_case_holds_its_own_cases_and_plants_on_one_of_them(self):
         relabel.copy(self.store, "r1", "a", self.copy, self.repo)

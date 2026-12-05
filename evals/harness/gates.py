@@ -67,6 +67,7 @@ import rounds
 import runs
 import scrub
 import skills
+import sources
 from cases import REPO, Case
 
 
@@ -220,7 +221,7 @@ def run(store, name, repo=REPO, adapters=rounds.ADAPTERS, gates=GATES, at=None, 
     at `at`, a relabel's (`relabel.py`). Return the attempt record; raise RoundError, naming the gate, at the first
     gate that fails."""
     record = read(store, name, repo)
-    if rounds.commit(repo) != (at or record["commit"]):
+    if sources.commit(repo) != (at or record["commit"]):
         raise rounds.RoundError(f"{repo} is not at round {name}'s commit {record['commit']}")
     r = Round(record, store, repo, adapters, **options)
     started = datetime.datetime.now(datetime.timezone.utc)

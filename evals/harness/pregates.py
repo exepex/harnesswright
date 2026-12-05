@@ -22,6 +22,7 @@ import lint
 import probes
 import rounds
 import runs
+import sources
 from cases import Case, CaseError
 
 
@@ -54,7 +55,7 @@ def lint_gate(r):
                         skill_dir, tree = None, r.repo
                         if arm == runs.PREVIOUS:
                             kept = r.record["previous"][skill]
-                            skill_dir, read = stack.enter_context(rounds.previous(r.repo, skill, kept["commit"],
+                            skill_dir, read = stack.enter_context(sources.previous(r.repo, skill, kept["commit"],
                                                                                   kept["sha256"]))
                             tree = skill_dir.parents[len(Path(read["path"]).parts) - 1]
                         upstream = lint.texts(tree / "evals" / "skills" / skill / "upstream")
@@ -75,7 +76,7 @@ def installed(r):
     with contextlib.ExitStack() as stack:
         paths = [r.skills[name] / "SKILL.md" for name in sorted(r.record["skills"])]
         for name, kept in sorted(r.record.get("previous", {}).items()):
-            folder, _ = stack.enter_context(rounds.previous(r.repo, name, kept["commit"], kept["sha256"]))
+            folder, _ = stack.enter_context(sources.previous(r.repo, name, kept["commit"], kept["sha256"]))
             paths.append(folder / "SKILL.md")
         return probes.length(paths)
 

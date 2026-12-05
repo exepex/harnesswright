@@ -43,6 +43,7 @@ import kit  # noqa: E402
 import labels  # noqa: E402
 import rounds  # noqa: E402
 import runs  # noqa: E402
+import sources  # noqa: E402
 from cases import REPO, Case  # noqa: E402
 
 CHECKED = "checks.json"  # a slot's check verdicts (`gates.check_one`), the one file of a slot a relabel makes again
@@ -93,11 +94,11 @@ def same(r):
     cases, skill_folders = held(r)
     for case in cases:
         folder = case.folder.relative_to(r.repo)
-        for path in rounds._git(r.repo, "diff", "--name-only", commit, "--", str(folder)).splitlines():
+        for path in sources._git(r.repo, "diff", "--name-only", commit, "--", str(folder)).splitlines():
             if path != f"{folder}/case.json":
                 problems.append(path)
                 continue
-            then = json.loads(rounds._git(r.repo, "show", f"{commit}:{path}"))
+            then = json.loads(sources._git(r.repo, "show", f"{commit}:{path}"))
             now = json.loads((r.repo / path).read_text())
             if {k: v for k, v in then.items() if k not in GRADING_ONLY} != {
                     k: v for k, v in now.items() if k not in GRADING_ONLY}:
@@ -106,7 +107,7 @@ def same(r):
         if folder is None:
             problems.append(f"{name}: no folder")
             continue
-        problems += rounds._git(r.repo, "diff", "--name-only", commit, "--",
+        problems += sources._git(r.repo, "diff", "--name-only", commit, "--",
                                 str(folder.relative_to(r.repo))).splitlines()
     if problems:
         raise RelabelError(f"changed since the round's commit {commit}, so its runs are not of them: "
@@ -175,7 +176,7 @@ def run(store, name, repo=REPO, **options):
     """Take the relabel of round `name` in the copy's store `store` through `GATES`; return the attempt record."""
     if not (kit.store_folder(store, repo) / name / SOURCE).is_file():
         raise RelabelError(f"{store}: round {name} is not a relabel's copy; copy it first")
-    return gates.run(store, name, repo, gates=GATES, at=rounds.commit(repo), **options)
+    return gates.run(store, name, repo, gates=GATES, at=sources.commit(repo), **options)
 
 
 def main(argv=None):
