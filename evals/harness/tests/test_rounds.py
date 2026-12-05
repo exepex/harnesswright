@@ -279,6 +279,7 @@ class RealRepository(TempCase):
         record = rounds.plan(path, version=stub, at=lambda repo: "0" * 40)  # this tree may hold work in progress
         self.assertEqual(sorted(record["adapters"]), ["claude-code", "codex"])
         self.assertTrue(record["skills"]["claims-writer"]["source"].startswith("obra/superpowers@"))
+        self.assertEqual(record["borrowed"], {})  # evals/borrowed.json maps no planned skill
 
 
 @unittest.skipIf(JAIL, f"no containment on this machine: {JAIL}")

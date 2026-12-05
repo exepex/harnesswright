@@ -41,6 +41,12 @@ part `evals/own-checks.json` lists harnesswright's own checks (`cases.own_checks
 (`verdicts.decide`), and while a run of such a case has that check undecided: a grader's answer never stands in for
 it (`verdicts.own_doubt`).
 
+The manifest records under `borrowed` the entry of `evals/borrowed.json`, a kit part, for each planned skill it maps
+(`borrowed.planned`): the borrowed folders the borrowed arm will install, the one it pins, each folder's hash, and
+the source, commit and licence. A folder that no longer hashes to its entry, or whose `borrowed/README.md` row
+gives another source, licence or commit, refuses the plan. The entry is a part of the skill's setup
+(`setups.setup`).
+
 A new skill's first baseline round needs no skill folder. A skill the plan names that has cases but no folder yet is
 `absent` in the manifest: an empty overlay. Its task cases run in the without-skill arm only (`arms.of`), which
 the lint gate lints; a trigger case or a previous version for it is refused. Every fault needs a skill's files, so

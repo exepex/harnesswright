@@ -53,6 +53,10 @@ reads.
 The manifest records, for each team skill, each arm's release proof and run-time files by hash (`release_proof`,
 `teamrelease.proofs`), before any case runs. A previous version that installs the same is refused (`installed`).
 
+The manifest records, for each planned skill that `evals/borrowed.json`, a kit part, maps, its whole entry
+(`borrowed`, `borrowed.planned`): the borrowed folders, their hashes and where they came from. A borrowed folder
+that no longer hashes to its entry, or has no matching row in `borrowed/README.md`, refuses the plan.
+
 A round's manifest is written once. Planning a round again gives the same manifest or is refused, so a round's
 inputs never change under its name. A changed input is a new round.
 
@@ -76,6 +80,7 @@ import tempfile
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # its imports leave no bytecode in the kit's folder, which must hold only tracked files
+import borrowed  # noqa: E402
 import cases  # noqa: E402
 import contain  # noqa: E402
 import host  # noqa: E402
@@ -226,6 +231,7 @@ def plan(path, repo=REPO, adapters=ADAPTERS, version=host_version, at=commit, **
         import versions  # it reads the results, whose setups read the runner, which imports this module
         versions.ordered(path, repo, data["round"], data["skills"])
         found["verified"] = versions.verified(path, repo, found, known_cases)
+        found["borrowed"] = borrowed.planned(repo, data["skills"])  # a kit part: refused when a folder changed
         modules = {h["adapter"]: adapter(h["adapter"], adapters) for h in data["hosts"]}
         return {
             "round": data["round"],
@@ -239,7 +245,7 @@ def plan(path, repo=REPO, adapters=ADAPTERS, version=host_version, at=commit, **
             "hosts": {h["adapter"]: {"version": version(modules[h["adapter"]], **containment),
                                      "model": h["model"]} for h in data["hosts"]},
         }
-    except (CaseError, kit.KitError, contain.ContainmentError) as error:
+    except (CaseError, kit.KitError, contain.ContainmentError, borrowed.BorrowedError) as error:
         raise RoundError(f"{path}: {error}") from None
 
 

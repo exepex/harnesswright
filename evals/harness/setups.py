@@ -21,7 +21,9 @@ named so a change can be named (`changed`):
   its label: the files of the kit's `label rule` part (`evals/kit.json`, `kit.parts`), the one list of them;
 - `release`: for a team skill, the run-time files its with-skill arm installs, by hash, as the manifest records
   them (`teamrelease.installed`, the one reader of them). A skill with none recorded has no `release` part, as
-  before.
+  before;
+- `borrowed`: the skill's entry of `evals/borrowed.json` as the manifest records it (`borrowed.planned`), so rounds
+  with different borrowed text never compare as one setup. A skill with no entry has no `borrowed` part, as before.
 
 It leaves out the skill's own hash and its previous version's: a result records those apart (`results.py`), so a
 changed skill on one setup is still comparable.
@@ -60,6 +62,7 @@ def setup(record, skill, cases, drift, folder=HARNESS):
              "graders": sorted(drift), "runs": record["plan"]["runs"], "pinned": record.get("pinned") is True,
              **({"extra runs": runs.extra(record)} if runs.extra(record) else {}),  # none: as before the cap was
              **({"release": release} if release is not None else {}),  # none: as before they were recorded
+             **({"borrowed": record["borrowed"][skill]} if skill in record.get("borrowed", {}) else {}),
              "runner": runs.runner(folder),
              "label rule": manifest.digest({path: manifest.entry(Path(folder).parents[1] / path)
                                             for path in kit.parts(Path(folder).parents[1])["label rule"]})}
