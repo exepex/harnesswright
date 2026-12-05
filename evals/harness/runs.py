@@ -63,8 +63,8 @@ from cases import REPO
 HARNESS = Path(__file__).resolve().parent
 # The runner code that affects a run: its jail and gate, the host contract, the world builder and the evidence.
 RUNNER = ("arms.py", "audit.py", "backstop.py", "borrowed.py", "cases.py", "codehost.py", "contain.py", "evidence.py",
-          "gate.py", "ghanswers.py", "host.py", "lint.py", "manifest.py", "powers.py", "registry.py", "runs.py",
-          "scrub.py", "skills.py", "textruns.py", "world.py")
+          "gate.py", "ghanswers.py", "ghcli.py", "ghstand.py", "host.py", "lint.py", "manifest.py", "powers.py",
+          "registry.py", "runs.py", "scrub.py", "skills.py", "textruns.py", "world.py")
 BUNDLE, VOID, VOIDS, SHORT = "bundle", "void.json", "voids", "backstop.json"
 UNLOADED, UNLOADED_RUNS = "not-loaded.json", "not-loaded"
 TIMEOUT = 900  # seconds a run may take, unless the caller names another

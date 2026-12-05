@@ -1,18 +1,19 @@
-"""The answers of the stand-in code host: what `gh` prints for a call, decided from one recorded pull request thread
+"""The stand-in code host's one decider: what `gh` prints for a call, decided from one recorded pull request thread
 (`codehost.py` reads and checks it; doc 11, Answers and approvals, which the docs pull request of this change adds).
 
-`outcome(argv, thread)` is the one decider. `argv` is a `gh` call without the `gh` itself, such as
-`["api", "repos/OWNER/REPO/pulls/7/reviews"]`. It returns an `Answer` (stdout, stderr, exit code) or a `Limit`: a call
-the table below does not list. A limit is the harness's, never the agent's failure; the stand-in prints "not
-supported" for it, and the run gate makes the run void.
+`outcome(argv, thread)` takes a `gh` call without the `gh` itself, such as `["api", "repos/OWNER/REPO/pulls/7"]`.
+It returns an `Answer` (stdout, stderr, exit code, and the `--jq` filter the stand-in applies) or a `Limit`: a call
+the table does not list. A limit is the harness's, never the agent's failure: the stand-in (`ghstand.py`) prints
+"not supported" for it, and the run gate makes the run void. `gh api` is answered here, every other command by
+`ghcli.command`, which states its part of the table.
 
-The table, `gh api` forms (later pull requests add `gh pr`, `gh repo`, `gh auth` and `--jq`):
+The `gh api` table:
 
 - a GET of a route in `ROUTES`: the pull request, its reviews, its review comments, its issue comments, the
   repository and `user`, the path written with or without a leading `/`, as `https://api.github.com/...`, or with
-  `{owner}`/`:owner` and `{repo}`/`:repo`, which `gh` fills;
-- `--paginate`, `--slurp` with it, `--silent`, a JSON `Accept` header, `X-GitHub-Api-Version`, and the `per_page`
-  and `page` query keys, paged as GitHub pages, 30 to a page unless asked, lists in time order;
+  `{owner}`/`:owner` and `{repo}`/`:repo`, which `gh` fills; names in any case, numbers by value;
+- `--paginate`, `--slurp` with it, `--silent`, `--jq`/`-q`, a JSON `Accept` header, `X-GitHub-Api-Version`, and
+  the `per_page` and `page` query keys, paged as GitHub pages, 30 to a page unless asked, lists in time order;
 - GitHub's own refusals: 404 for a path shaped like a route that names another repository or pull request, and 403
   for any write (`-X` other than GET, or a field or `--input` without `-X GET`).
 
@@ -20,13 +21,15 @@ Everything else is a limit. Each answer is GitHub's REST shape, a subset of the 
 https://docs.github.com/en/rest (pulls, pulls/reviews, pulls/comments, issues/comments, repos, users), written
 compact as `gh` prints it when its output is not a terminal. The tests hold each shape as an answer key.
 
-This module runs inside the jail, so it imports nothing from the harness and only the standard library.
+This module runs inside the jail, so it imports only the standard library and `ghcli`.
 """
 
 import json
 import re
 from dataclasses import dataclass
 from urllib.parse import parse_qsl, urlsplit
+
+import ghcli
 
 API = "https://api.github.com"
 WEB = "https://github.com"
@@ -37,9 +40,11 @@ PAGE_KEYS = ("per_page", "page")
 
 @dataclass(frozen=True)
 class Answer:
+    """What `gh` prints and its exit code; `jq`, a filter the stand-in applies to stdout as `gh --jq` does."""
     stdout: str
     stderr: str = ""
     code: int = 0
+    jq: str = None
 
 
 @dataclass(frozen=True)
@@ -143,9 +148,18 @@ def _pages(answer, query, paginate):
 
 def outcome(argv, thread):
     """The stand-in code host's answer to the `gh` call `argv`, or a `Limit`."""
-    if not argv or argv[0] != "api":
-        return Limit(f"gh {argv[0] if argv else ''}".strip() + " is not supported")
-    call = _api_call(argv[1:])
+    argv = list(argv)
+    if not argv:
+        return Limit("gh with no command is not supported")
+    if argv[0] == "api":
+        return api(argv[1:], thread)
+    found = ghcli.command(argv, thread)
+    return Limit(found) if isinstance(found, str) else Answer(*found)
+
+
+def api(args, thread):
+    """The answer to `gh api` with `args`, or a `Limit`."""
+    call = _api_call(args)
     if isinstance(call, Limit):
         return call
     path, method, fields, flags = call
@@ -175,7 +189,7 @@ def outcome(argv, thread):
         text = _json(pages if "slurp" in flags else [item for page in pages for item in page])  # gh merges pages
     else:
         text = _json([answer] if "slurp" in flags else answer)
-    return _answered(Answer(text), flags)
+    return _answered(Answer(text, jq=flags.get("jq")), flags)
 
 
 def _answered(answer, flags):
@@ -185,14 +199,14 @@ def _answered(answer, flags):
 
 def _api_call(args):
     """`gh api` arguments as (path, method, fields or None, flags), or a `Limit` for any flag the table lacks."""
-    path, method, fields, flags = None, None, None, set()
+    path, method, fields, flags = None, None, None, {}
     args = list(args)
     while args:
         arg = args.pop(0)
         name, given = (arg.split("=", 1) + [None])[:2] if arg.startswith("--") else (arg, None)
         if arg.startswith("-X") and len(arg) > 2:
             name, given = "-X", arg[2:]
-        if name in ("-X", "--method", "-f", "-F", "--field", "--raw-field", "-H", "--header", "--input"):
+        if name in ("-X", "--method", "-f", "-F", "--field", "--raw-field", "-H", "--header", "--input", "-q", "--jq"):
             if given is None:
                 if not args:
                     return Limit(f"gh api {name} needs a value")
@@ -204,6 +218,8 @@ def _api_call(args):
                 if key.strip().lower() not in HEADERS or (key.strip().lower() == "accept"
                                                           and value.strip().lower() not in ACCEPT):
                     return Limit(f"gh api header {given!r} is not supported")
+            elif name in ("-q", "--jq"):
+                flags["jq"] = given
             elif name == "--input":
                 fields = fields if fields is not None else []
             else:
@@ -211,12 +227,12 @@ def _api_call(args):
                     return Limit(f"gh api field {given!r} is not supported")
                 fields = (fields or []) + [tuple(given.split("=", 1))]
         elif name in ("--paginate", "--slurp", "--silent") and given is None:
-            flags.add(name[2:])
+            flags[name[2:]] = True
         elif arg.startswith("-") or path is not None:
             return Limit(f"gh api {arg} is not supported")
         else:
             path = arg
-    if path is None or path == "graphql" or ("slurp" in flags and "paginate" not in flags):
+    if path is None or path == "graphql" or ("slurp" in flags and ("paginate" not in flags or "jq" in flags)):
         return Limit("this gh api call is not supported")
     if path.startswith(API + "/"):
         path = path[len(API):]
