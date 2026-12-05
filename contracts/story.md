@@ -26,7 +26,7 @@ waivers:                    # story-scoped waivers; [] when none
 
 ### AC-1
 
-- **Criterion:** <a testable statement>
+- **Criterion:** <the criterion>
 - **Test types:** [<test type>]  <!-- [] when none -->
 
 ## Targets

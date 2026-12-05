@@ -23,3 +23,4 @@ the owner approved on 2026-11-03: **Review by**, the date by which the rule's ow
 | `CATALOG` | The whole set of skills a repository lists | [core/catalog.md](core/catalog.md) |
 | `WORK` | Duties every role has on every task | [core/work.md](core/work.md) |
 | `TEMPLATE` | Skill templates and the release skills built from them | [core/template.md](core/template.md) |
+| `PLAN` | What makes a plan, a design and a story good, and how they are reviewed | [core/plan.md](core/plan.md) |

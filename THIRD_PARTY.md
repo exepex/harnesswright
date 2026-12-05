@@ -62,6 +62,10 @@ The rules in `v2/rules/` are written new. No text was copied. Each rule's Source
 | https://github.com/obra/superpowers | `2ce8aa15d05bd57213e6f746f953aafb7ded7a8b` | `skills/writing-skills/`, `skills/verification-before-completion/` | MIT | written new |
 | https://github.com/exepex/stratum | `cc3ea82271d9624267079d3b5fe456c74073102f` | `AGENTS.md`, `docs/agents/` | Apache-2.0 | written new |
 | https://github.com/anthropics/claude-plugins-official | `a2e251d9b97b909bf728b3e84fc8d17e6aba0063` | `plugins/plugin-dev/skills/plugin-structure/`, `plugins/hookify/hooks/`, `plugins/feature-dev/commands/` | Apache-2.0 | written new |
+| https://github.com/github/spec-kit | `848541a5f96b1a47a8caad66b49d542707e0774a` | `templates/spec-template.md`, `templates/plan-template.md`, `templates/commands/specify.md`, `templates/commands/clarify.md`, `templates/commands/analyze.md`, `templates/commands/checklist.md` | MIT | written new |
+| https://github.com/addyosmani/agent-skills | `301b02b12bff98e4688e6984af6556802322bbde` | `skills/spec-driven-development/`, `skills/planning-and-task-breakdown/` | MIT | written new |
+| https://github.com/obra/superpowers | `2ce8aa15d05bd57213e6f746f953aafb7ded7a8b` | `skills/writing-plans/` | MIT | written new |
+| https://github.com/anthropics/claude-plugins-official | `a7ba5b93db0c7c8d17f3f1d25853adca79598a1a` | `plugins/feature-dev/agents/code-architect.md` | Apache-2.0 | written new |
 | https://github.com/anthropics/claude-code | `964d69565952a176ac1975ed218362991db71433` | `CHANGELOG.md` | all rights reserved | idea only, written new |
 
 ## block/goose · two build switches

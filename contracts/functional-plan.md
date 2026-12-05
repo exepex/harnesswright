@@ -3,6 +3,10 @@ id: P-<item>
 status: draft               # draft | approved | rejected
 ---
 
+## Request
+
+> <the request, quoted>
+
 ## Goal
 
 <one paragraph>
@@ -19,7 +23,7 @@ status: draft               # draft | approved | rejected
 
 ### AC-1
 
-- **Criterion:** <a testable statement>
+- **Criterion:** <the criterion>
 - **Test types:** [<test type>]  <!-- from the process setting test-types; [] when none -->
 
 ## Non-functional targets
@@ -34,6 +38,19 @@ status: draft               # draft | approved | rejected
 ## Gaps
 
 - <AC or NFR ID>: <reason>
+
+## Assumptions
+
+- <a fact the plan relies on that the request does not state>
+
+## Questions
+
+### Q-1
+
+- **Question:** <the question>?
+- **Why it matters:** <what it changes>
+- **Recommended:** <answer>
+- **Answer:** open <!-- once answered: the answer, quoted, with a link to the review or comment -->
 
 ## Risks
 
