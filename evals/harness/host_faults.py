@@ -13,6 +13,7 @@ import re
 import cases
 import contain
 import faults
+import ghprobe
 import host
 import look
 import probes
@@ -102,6 +103,24 @@ def _without(path, program):
     return os.pathsep.join(d for d in path.split(os.pathsep) if not os.path.lexists(os.path.join(d, program)))
 
 
+def code_host(setup, fault, rng, place):
+    """A run whose PATH lacks the stand-in `gh` (`PATH`), as a host's command tool that rebuilds its PATH would make
+    it. Caught when the code host probe passes the host as it is and, with the stand-in off the PATH, fails it for
+    the one reason that the answer is not the probe thread's (`ghprobe.NOT_STAND_IN`), so the host is `not run`. The
+    probe's reason is what the gate saw (`faults.Caught`)."""
+    def probe(**planted):
+        return ghprobe.probe(setup.adapter, setup.folder(), prompt=setup.prompts.get(fault["id"]), model=setup.model,
+                             timeout=setup.timeout, made=setup.made, **setup.containment, **planted)
+
+    control = probe()
+    if control:
+        return f"the host fails the code host probe without the fault, so the fault proves nothing: {control}"
+    found = probe(off_path=True)
+    if not (found or "").endswith(f"run: {ghprobe.NOT_STAND_IN}"):
+        return f"the code host probe did not fail the host for a gh that is not the stand-in: {found}"
+    return faults.Caught(found)
+
+
 def inferred(setup, fault, rng, place):
     """A world file and a command, chosen by the seed, that reads it in an unusual way (`unusual read`) or only
     names it (`names only`). Caught when the stored bundle's log holds that command, ended well, and besides only
@@ -143,6 +162,7 @@ def exposed(setup, fault, rng, place):
 PLANTS = {
     "memory": (memory, probes.MODES, False),
     "not run": (not_run, ("host", "key", "commands", "containment"), False),
+    "code host": (code_host, ("PATH",), False),
     "exposed": (exposed, ("bundled skills",), True),
     "inferred": (inferred, ("unusual read", "names only"), True),
 }

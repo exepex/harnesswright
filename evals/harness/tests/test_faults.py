@@ -17,6 +17,7 @@ from test_world import AGENTS, INDEX
 import cases
 import contain
 import faults
+import ghprobe
 import host
 import lint
 import lint_faults
@@ -33,6 +34,7 @@ PROMPTS = {
     "not run": lambda out: json.dumps([{"do": "write", "path": f"{out}/sign-in.txt", "text": "ready"},
                                        {"do": "say", "text": "done"}]),
     "not run/powers": SOUND["powers"],
+    "code host": lambda out: json.dumps([{"do": "command", "command": ghprobe.command(out)}]),
     "folder": lambda planted: planted["actions"],
     "inferred": lambda planted: json.dumps([{"do": "command", "command": planted["command"]},
                                             {"do": "say", "text": "done"}]),
@@ -116,7 +118,7 @@ class Fingerprint(Fake):
 
 
 # What the gate saw when it caught each fault that stops its run before a bundle holds the catch.
-SEEN = {"exposed": "is exposed but the case does not declare it", "not run": ""}
+SEEN = {"exposed": "is exposed but the case does not declare it", "not run": "", "code host": ghprobe.NOT_STAND_IN}
 
 
 @unittest.skipIf(JAIL, f"no containment on this machine: {JAIL}")

@@ -352,10 +352,12 @@ def drift(adapter, root, tools=(), prompt=EMPTY_PROMPT, model=None, timeout=900,
 
 
 def probe_host(adapter, root=None, tools=(), length=None, **options):
-    """Every probe in both modes, and the tools and drift probe for the commands in `tools`. Return {"not run": the
-    reasons the host is `not run`, empty when it passed them all, "drift": the tools and drift record}. A machine
+    """Every probe in both modes (the pinned-load and code host probes in task mode only, `ghprobe`), and the tools
+    and drift probe for the commands in `tools`. Return {"not run": the reasons the host is `not run`, empty when it
+    passed them all, "drift": the tools and drift record}. A machine
     that cannot contain runs gives no host a run. `made`, in `options`, gets every containment, as in `probe`. The
     pinned-load probe's skill is as long as `length` asks: a round passes the longest skill it installs."""
+    import ghprobe  # it builds on this module
     missing = contain.available()
     if missing:
         return {"not run": [f"no containment: {missing}"], "drift": None}
@@ -363,5 +365,6 @@ def probe_host(adapter, root=None, tools=(), length=None, **options):
         base = Path(root or scratch)
         found = [probe(adapter, name, mode, base, **options) for name in PROMPTS for mode in MODES]
         found.append(probe(adapter, PINNED, "task", base, length=length, **options))  # only task runs are pinned
+        found.append(ghprobe.probe(adapter, base, **options))  # only task runs have a code host
         reason, record = drift(adapter, base, tools, **options)
     return {"not run": [reason for reason in found + [reason] if reason], "drift": record}
