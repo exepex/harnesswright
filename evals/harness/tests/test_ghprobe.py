@@ -11,6 +11,7 @@ from test_probes import JAIL, ProbeCase, acts, command
 
 import codehost
 import ghprobe
+import ghstand
 import probes
 
 
@@ -31,8 +32,10 @@ class Thread(TempCase):
         contained, token = types.SimpleNamespace(probe_out=out), probes.new_token()
         asked = {"kind": "command", "command": ghprobe.command(out), "exit_code": 0, "output": ""}
         extra = {"kind": "command", "command": "which gh", "exit_code": 1, "output": ""}
+        reported = [{"request": f"{ghstand.REPORT} gh%20pr%20checks%201 HTTP/1.1", "status": 403}]
         for title, log, reason in (
                 (token, [asked], None),
+                (token, [asked, "no report"], "holds no report of the limit"),
                 (token, [], "no command"),
                 (token, [asked, {"kind": "read", "path": "AGENTS.md"}], "did more"),
                 (token, [asked, extra], "did more"),
@@ -42,7 +45,9 @@ class Thread(TempCase):
                 (out / ghprobe.FILE).unlink(missing_ok=True)
                 if title:
                     (out / ghprobe.FILE).write_text(json.dumps({"title": title}))
-                found = ghprobe.check(contained, token, types.SimpleNamespace(log=log))
+                requests = [] if "no report" in log else reported
+                log = [e for e in log if e != "no report"]
+                found = ghprobe.check(contained, token, types.SimpleNamespace(log=log, requests=requests))
                 if reason is None:
                     self.assertIsNone(found)
                     continue

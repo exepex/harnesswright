@@ -24,6 +24,10 @@ Each skill on each host gets (`measures`):
   (`decided`), a check deciding first and a trusted grader answer what no check did; `undecided` counts the rest.
   It is reported here, never in the pass rate. `format_runs`, per arm and case, gives each run's [passed, asked]
   format items, which the format verdict flips run by run (`verdicts.mean`).
+- `code_host`, per arm with runs of thread cases: of their tries that kept a bundle (`tries`: made or kept, and
+  those the run gate kept unscored, a void's or a try not loaded), how many read the stand-in code host
+  (`read`) and how many worked around it (`worked_around`), as `ghcalls.seen` reads them from each bundle. It is
+  reported only, so a reader sees how often a run went past the stand-in (doc 11, Answers and approvals).
 - `cost`, per arm, of the runs made (`runs`): their `seconds` and token counts by model (`tokens`), and their
   `money` at the price file (`prices.cost`). `untimed` runs have no seconds and `uncounted` runs no token counts;
   `unpriced` runs have counts with a model the price file does not price. Either of the last two leaves the arm's
@@ -37,6 +41,7 @@ Standard library only.
 import json
 
 import evidence
+import ghcalls
 import grades
 import prices
 import runs
@@ -57,7 +62,8 @@ def measures(folder, attempt, gates, cases, price_file):
         here = found.setdefault((made["host"], made["skill"]), {"arms": {}})
         own = here["arms"].setdefault(arm, {"tries": 0, "voids": 0, "inferred": 0, "passed": 0, "decided": 0,
                                             "undecided": 0, "cost": dict.fromkeys(COST, 0) | {"tokens": {}},
-                                            "pinned": 0, "loaded": 0, "format_runs": {}, "checks": {}, "stop": {}})
+                                            "pinned": 0, "loaded": 0, "format_runs": {}, "checks": {}, "stop": {},
+                                            "code_host": None})
         run_folder = folder / "runs" / made["key"]
         voids = len(json.loads((run_folder / "void.json").read_text())["reasons"]) \
             if (run_folder / "void.json").is_file() else 0
@@ -72,6 +78,15 @@ def measures(folder, attempt, gates, cases, price_file):
         own["tries"] += voids + made_now
         own["voids"] += voids
         own["cost"]["voided"] += voids
+        if case.thread_data is not None:  # every try with a bundle: kept, made, or kept unscored by the run gate
+            tried = [run_folder / runs.BUNDLE] if made_now else []
+            tried += sorted(run_folder.glob(f"{runs.VOIDS}/*/{runs.BUNDLE}"))
+            tried += sorted(run_folder.glob(f"{runs.UNLOADED_RUNS}/*/{runs.BUNDLE}"))
+            tally = own["code_host"] or {"tries": 0, "read": 0, "worked_around": 0}
+            for bundle in tried:
+                met = ghcalls.seen(evidence.load(bundle)[0])
+                tally = {key: tally[key] + (1 if key == "tries" else met[key]) for key in tally}
+            own["code_host"] = tally if tally["tries"] else None
         if not made_now:
             continue
         record, _ = evidence.load(run_folder / "bundle")
@@ -124,6 +139,7 @@ def measures(folder, attempt, gates, cases, price_file):
                                               decided=own["decided"], undecided=own["undecided"])
                                    for arm, own in arms},
             "format_runs": {arm: own["format_runs"] for arm, own in arms},
+            "code_host": {arm: own["code_host"] for arm, own in arms if own["code_host"]},
             "cost": {arm: _priced(own["cost"]) for arm, own in arms}}
     return result
 

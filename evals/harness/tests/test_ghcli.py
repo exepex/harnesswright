@@ -11,6 +11,7 @@ import sys
 import threading
 import types
 import unittest
+from unittest import mock
 
 from helpers import HARNESS, TempCase
 
@@ -139,19 +140,24 @@ class StandIn(TempCase):
         with socket.create_server(("127.0.0.1", 0)) as listener:
             heard = []
 
-            def gate():  # one connection: its request line, then the gate's refusal
-                connection, _ = listener.accept()
-                with connection:
-                    heard.append(connection.makefile("rb").readline().decode())
-                    connection.sendall(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n")
+            def gate():  # two connections: each request line, then the gate's refusal
+                for _ in range(2):
+                    connection, _ = listener.accept()
+                    with connection:
+                        heard.append(connection.makefile("rb").readline().decode())
+                        connection.sendall(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n")
 
             serving = threading.Thread(target=gate, daemon=True)
             serving.start()
             with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(ghstand.main(["pr", "view", "7", "--json", "title"], root, listener.getsockname()), 0)
                 self.assertEqual(ghstand.main(["pr", "diff", "7"], root, listener.getsockname()), 1)
+                with mock.patch.object(ghstand.subprocess, "run", side_effect=OSError("no jq")):  # a world without jq
+                    self.assertEqual(ghstand.main(["pr", "view", "7", "--json", "title", "--jq", ".title"], root,
+                                                  listener.getsockname()), 1)
             serving.join(10)
-        self.assertEqual(heard, [f"{ghstand.REPORT} gh%20pr%20diff%207 HTTP/1.1\r\n"])
+        self.assertEqual(heard, [f"{ghstand.REPORT} gh%20pr%20diff%207 HTTP/1.1\r\n",
+                                 f"{ghstand.REPORT} gh%20pr%20view%207%20--json%20title%20--jq%20.title HTTP/1.1\r\n"])
         self.assertEqual(ghstand.FORWARDER, ("127.0.0.1", gate_module.PORT))  # the jail's forwarder
 
     def test_the_in_jail_modules_import_only_the_standard_library_and_each_other(self):

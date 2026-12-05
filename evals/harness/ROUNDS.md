@@ -186,7 +186,8 @@ Beside each label, `measures.py` reports what it rests on, counted from the stor
 with its counts: the void rate and the pinned-load rate per arm, golden accuracy from the goldens' grade records,
 the faults the fault gate caught, how many expectations a check left undecidable on inferred evidence, the share of
 its verdicts each check left undecidable, per arm, format conformance per arm with the expectations left undecided,
-and per arm the runs, seconds, token counts by model and money at the price file, whose date the label file names. A
+per arm the runs, seconds, token counts by model and money at the price file, whose date the label file names, and
+per arm of a thread case the tries that read the stand-in or went past it (`code_host`, `ghcalls.seen`). A
 run with no token counts, or a model with no price, leaves its arm with no money, and the arm says how many runs had
 none. A voided try keeps no evidence, so the cost names how many tries it leaves out.
 
