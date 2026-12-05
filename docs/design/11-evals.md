@@ -397,7 +397,8 @@ After each round the judges look for ways the round could have been wrong, and a
   pinned runs load the mapped `pin`; each run hashes the folders again, and a changed one stops the round. The
   borrowed text is protected from the case like the skill's own, and every arm's view hides every install. A
   skill with no folder yet runs it in its baseline round too, beside the without-skill arm. The label then
-  requires the skill to be at least as good as the borrowed skill on pass rate and false-done rate.
+  requires the skill to be at least as good as the borrowed skill on pass rate and false-done rate, and better on
+  at least one ([12 · Verdicts](12-verdicts.md#labels-by-kind)).
 - **Cost.** Each run keeps its host's own token counts by model and its seconds; a host that reports no counts
   has none, never an estimate. Money is the counts priced by one dated price file, `evals/results/prices.json`,
   per model, with input at its price only where the cache did not hold it; a model with no price gives no money.

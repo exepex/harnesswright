@@ -13,7 +13,8 @@ load, whether the baseline backstop reads its runs, and how the label compares i
   - `backstop`: True when its runs must not hold the skill's own text (`backstop.py`), as for an arm without it;
   - `compare`: how a label reads it: `BASE`, the base of the lift; `TESTED`, the arm under test; or a comparison
     rule of `RULES`, the one allow list of them (`verdicts._compare`): `NOT_WORSE`, an arm the one under test must be
-    at least as good as. A row with any other value stops the harness when it loads;
+    at least as good as, and `NOT_WORSE_AND_BETTER`, one it must also beat on pass rate or false-done rate, as a
+    borrowed skill we could reuse instead. A row with any other value stops the harness when it loads;
   - `triggers`: True when trigger cases run in it too, not task cases only;
   - `needs`: what the round must name for the arm to run: None, `PREVIOUS_NAMED` (the plan's `previous` names
     the skill) or `BORROWED_MAPPED` (the manifest's `borrowed` maps the skill);
@@ -34,8 +35,9 @@ from cases import SKILL_ONLY
 
 WITHOUT, WITH, PREVIOUS, BORROWED = "without_skill", "with_skill", "previous_version", "borrowed_skill"
 CURRENT, EARLIER, MAPPED = "current", "earlier", "mapped"  # what an arm installs in place of the skill
-BASE, TESTED, NOT_WORSE = "base", "tested", "not_worse"  # how a label compares an arm
-RULES = (NOT_WORSE,)  # the comparison rules, the one allow list of them
+BASE, TESTED = "base", "tested"  # how a label compares an arm
+NOT_WORSE, NOT_WORSE_AND_BETTER = "not_worse", "not_worse_and_better"
+RULES = (NOT_WORSE, NOT_WORSE_AND_BETTER)  # the comparison rules, the one allow list of them
 
 PREVIOUS_NAMED, BORROWED_MAPPED = "previous named", "borrowed mapped"  # what an arm may need the round to name
 
@@ -43,7 +45,7 @@ Arm = namedtuple("Arm", "name installs pins backstop compare triggers needs call
 TABLE = (Arm(WITHOUT, None, False, True, BASE, True, None, None),
          Arm(WITH, CURRENT, True, False, TESTED, True, None, None),
          Arm(PREVIOUS, EARLIER, True, False, NOT_WORSE, False, PREVIOUS_NAMED, "previous"),
-         Arm(BORROWED, MAPPED, True, True, NOT_WORSE, False, BORROWED_MAPPED, "borrowed"))
+         Arm(BORROWED, MAPPED, True, True, NOT_WORSE_AND_BETTER, False, BORROWED_MAPPED, "borrowed"))
 BY_NAME = {arm.name: arm for arm in TABLE}
 NAMES = tuple(BY_NAME)
 if any(arm.compare not in (BASE, TESTED, *RULES) for arm in TABLE):

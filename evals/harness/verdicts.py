@@ -12,8 +12,9 @@ its result is in doubt, by the thresholds of 10 · Skills (`THRESHOLDS`).
   its row names (`Arm.compare`), in one function (`_compare`). `NOT_WORSE`, the previous version's rule, asks the
   skill to be at least as good on the same task cases: its pass rate not below the arm's, and its false-done rate
   not above it (plan decision 2, eval-rounds-plan.md). Each measure is named by the arm's word (`Arm.called`), as in
-  `previous pass rate`. A comparison arm's runs count like any other arm's: too few, or a false-done rate with no
-  decided run in either arm, keep the label at most `inconclusive` (`doubts`).
+  `previous pass rate`. `NOT_WORSE_AND_BETTER`, a borrowed skill's rule, adds `better`: one of the two gaps above
+  0, or the skill is not better than what a team could reuse. A comparison arm's runs count like any other arm's:
+  too few, or a false-done rate with no decided run in either arm, keep the label at most `inconclusive` (`doubts`).
 - Each measure is decided `pass`, `fail` or `too close` by one rule (`judge`, doc 12, Verdicts): rates are means of
   per-case rates, and a split case, whose runs disagree, moves one run toward the skill's best and its worst
   (`mean`). A measure fails when it fails even at its best and passes when it passes even at its worst.
@@ -39,7 +40,8 @@ its result is in doubt, by the thresholds of 10 · Skills (`THRESHOLDS`).
     not run, or it is itself in doubt) (`doubts`), an internal skill's task case runs none of harnesswright's own
     checks, or a team skill shows no lift over the baseline;
   - `unsupported` when the task pass rate, the gap to the reference host or the with-skill arm's format conformance
-    fails, a situation's floor fails, or the skill is worse than a comparison arm, with each gap named. Format
+    fails, a situation's floor fails, or the skill is worse than a comparison arm or not better than one whose rule
+    asks it, with each gap named. Format
     conformance is a floor on top of the lift, never in its place;
   - `too close` when a measure or floor is too close, a team skill's lift included; never `verified`;
   - `verified` otherwise.
@@ -237,16 +239,28 @@ def _compare(arm, ran, theirs, false_done):
     """{measure: its verdict (`judge`)} comparing the with-skill runs `ran` with comparison arm `arm`'s runs
     `theirs`, by the rule its row names (`Arm.compare`), each measure named by the arm's word (`Arm.called`).
     `NOT_WORSE`: its pass rate (ours minus theirs, at least 0) and its false-done rate (theirs minus ours, at least
-    0, from `false_done` by case and arm), each moving ours toward its best and theirs toward its worst, and back."""
+    0, from `false_done` by case and arm), each moving ours toward its best and theirs toward its worst, and back.
+    `NOT_WORSE_AND_BETTER` adds `better`: the larger of those two gaps above 0, so it passes when one is above 0
+    even at our worst, fails when neither is even at our best (a tie fails), and reads the split cases of both."""
     if arms.BY_NAME[arm].compare not in arms.RULES:  # the one allow list of rules: an unknown one is never applied
         raise ValueError(f"{arm}: no comparison rule {arms.BY_NAME[arm].compare!r}")
     called, at_least_0 = arms.BY_NAME[arm].called, lambda value: value >= -EPSILON
     good = {one: {i: [[1, 1]] * (t["decided"] - t["false_done"]) + [[0, 1]] * t["false_done"]
                   for (i, a), t in (false_done or {}).items() if a == one} for one in ("with_skill", arm)}
-    return {f"{called} pass rate": judge(lambda m: _less(mean(ran, m), mean(theirs, -m)), at_least_0,
-                                         {"with_skill": ran, arm: theirs}),
-            f"{called} false-done rate": judge(lambda m: _less(mean(good["with_skill"], m), mean(good[arm], -m)),
-                                               at_least_0, good)}
+    rate = lambda m: _less(mean(ran, m), mean(theirs, -m))  # noqa: E731
+    done = lambda m: _less(mean(good["with_skill"], m), mean(good[arm], -m))  # noqa: E731
+    found = {f"{called} pass rate": judge(rate, at_least_0, {"with_skill": ran, arm: theirs}),
+             f"{called} false-done rate": judge(done, at_least_0, good)}
+    if arms.BY_NAME[arm].compare == arms.NOT_WORSE_AND_BETTER:
+        gaps = lambda m: [gap for gap in (rate(m), done(m)) if gap is not None]  # noqa: E731
+        better = judge(lambda m: max(gaps(m)) if gaps(m) else None, lambda value: value > EPSILON,
+                       {"with_skill": ran, arm: theirs})
+        if better:  # where extra runs go: the split cases of the pass rates and of the false-done tallies
+            both = {one: split(good[one]) for one in good}
+            better["split"] = {one: sorted({*cases, *both.get(one, [])}) for one, cases in better["split"].items()}
+            better["gaps"] = [_round(gap) for gap in gaps(0)]  # as measured: a tie only when both are 0
+        found[f"{called} better"] = better
+    return found
 
 
 def judged(measures, reference=None, false_done=None, thresholds=THRESHOLDS):
@@ -315,9 +329,13 @@ def _gap(name, verdict, measures, false_done, thresholds):
         return (f"no lift over the baseline ({measures['task_pass_rate']:.0%} with the skill, "
                 f"{measures['baseline_pass_rate']:.0%} without)")
     measured = {f"{arms.BY_NAME[arm].called} {what}": arm for arm in COMPARING
-                for what in ("pass rate", "false-done rate")}  # each comparison arm's measures, by exact name
+                for what in ("pass rate", "false-done rate", "better")}  # each comparison arm's measures, by name
     arm = measured[name]
     called = arms.BY_NAME[arm].called
+    if name == f"{called} better":  # a tie is no reason to build our own, and never reads as ours being worse
+        return (f"tied with {_words(arm)} on pass rate and false-done rate"
+                if all(abs(gap) <= EPSILON for gap in verdict["gaps"])
+                else f"not better than {_words(arm)} on pass rate or false-done rate")
     if name == f"{called} pass rate":
         return (f"task pass rate {measures['task_pass_rate']:.0%} below {_words(arm)}'s "
                 f"{measures[f'{called}_pass_rate']:.0%}")

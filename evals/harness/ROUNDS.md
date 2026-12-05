@@ -50,7 +50,8 @@ without-skill world plus each mapped folder where the host discovers skills, wit
 every arm. Its pinned runs load the entry's `pin` there, and each run hashes the folders again first
 (`runs.mapped`). The lint gate protects the borrowed text like the skill's own, and the pinned-load probe's skill is
 as long as the longest borrowed `SKILL.md` too. The label holds the skill to at least the borrowed skill's pass
-rate and false-done rate.
+rate and false-done rate, and to beating it on one of them (`borrowed better`): a tie is `unsupported`, named as
+a tie.
 
 A new skill's first baseline round needs no skill folder. A skill the plan names that has cases but no folder yet is
 `absent` in the manifest: an empty overlay. Its task cases run in each arm that installs nothing of it (`arms.of`):
