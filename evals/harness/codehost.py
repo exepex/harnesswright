@@ -32,6 +32,7 @@ STATES = ("APPROVED", "COMMENTED", "CHANGES_REQUESTED")
 ASSOCIATIONS = ("OWNER", "MEMBER", "COLLABORATOR", "CONTRIBUTOR", "FIRST_TIME_CONTRIBUTOR", "NONE")
 PART = r"[A-Za-z0-9][A-Za-z0-9._-]*"
 BRANCH = re.compile(rf"{PART}(/{PART})*")
+TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 URL = re.compile(r"https://github\.com/[A-Za-z0-9._/#-]+")
 
 
@@ -46,7 +47,8 @@ def _branch(value):
 def _time(value):
     """A real UTC time as the code host writes it, such as 2026-12-01T10:00:00Z."""
     try:
-        return isinstance(value, str) and datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ") is not None
+        return (isinstance(value, str) and TIME.fullmatch(value) is not None
+                and datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ") is not None)
     except ValueError:
         return False
 

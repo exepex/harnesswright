@@ -63,6 +63,7 @@ class Reader(unittest.TestCase):
             "not an object": ([], "must be an object"),
             "a time that is not one": (changed(reviews=[{**review, "submitted_at": "2026-99-99T99:99:99Z"}]),
                                        "reviews must be"),
+            "an unpadded time": (changed(reviews=[{**review, "submitted_at": "2026-1-1T1:0:0Z"}]), "reviews must be"),
             "empty branch part": (changed(pull_request={**pull, "head": "a//b/"}), "pull_request must be"),
             "a user named as a bot": (changed(account={"login": "agent[bot]", "type": "User"}), "account must be"),
             "an empty comment": (changed(issue_comments=[{**THREAD["issue_comments"][0], "body": ""}]),
