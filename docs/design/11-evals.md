@@ -384,7 +384,7 @@ After each round the judges look for ways the round could have been wrong, and a
   expectation failed. The label gives the false-done rate per arm, with its counts and the runs not decided.
 - **Previous version.** A plan may name, for a skill it runs, the full commit of the skill's previous version.
   Its task cases then run in a third arm, `previous_version`, built like the with-skill arm but with the skill as
-  that commit holds it. One reader (`rounds.previous`) takes it from a scratch worktree at that commit, and checks
+  that commit holds it. One reader (`sources.previous`) takes it from a scratch worktree at that commit, and checks
   it against the manifest's hash for every run. A previous version equal to the one under test is refused: an
   unchanged skill on a changed setup has no previous arm, and no cross-round claim is made
   ([12 · Verdicts](12-verdicts.md#one-setup)). The label then requires the skill to be at least as good as its previous version on pass rate and false-done rate.
