@@ -44,8 +44,8 @@ OWN = ["file_state"]  # the check the contract expectation of EXPECTATIONS runs,
 NOTHING = {"listed": [], "cases": {}}  # a skill whose situation list leaves every situation out
 
 
-def summary(cases, scored, situations=NOTHING, kind="team", **flags):
-    return verdicts.summary(cases, scored, situations=situations, kind=kind, **flags)
+def summary(cases, scored, situations=NOTHING, kind="team", handoffs=NOTHING, **flags):
+    return verdicts.summary(cases, scored, situations=situations, kind=kind, handoffs=handoffs, **flags)
 
 
 def formatted(passed=9, decided=10, undecided=0):
