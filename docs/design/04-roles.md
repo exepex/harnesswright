@@ -61,13 +61,19 @@ Independence is what makes a vote worth anything:
 
 | Role | Read code | Write code | Run tools and tests | Outside systems |
 |---|---|---|---|---|
-| Triage, functional planner, technical designer, story writer, UAT handoff | Yes | No | Read-only commands | Read the issue tracker |
+| Triage, functional planner, technical designer, story writer, UAT handoff | Yes | No | Read-only commands | Read the issue tracker; the functional planner and technical designer also read business sources and publish their own plan (below) |
 | Implementer, test writer | Yes | Yes, in its own worktree | Yes | None by default |
 | Standards reader, toolchain check, claims writer | Yes | Run folder only | Yes | None |
-| Reviewers, judges, verifier, adjudicator, rule keeper | Yes | No | Yes, read-only | Read the code host |
+| Reviewers, judges, verifier, adjudicator, rule keeper | Yes | No | Yes, read-only | Read the code host; the plan reviewer also reads business sources |
 | QA tester | Yes | Test data and scripts only | Yes, in a disposable environment | Test environments only |
 | Coordinator | Yes | Run folder only | No | Code host: comments and PRs, if granted |
 | Rule writer, skill designer, curator | Yes | Rules, skills, evals and rule requests in harnesswright, on a branch | Yes | None by default |
+
+**Planning access.** The functional planner, the technical designer and the plan reviewer may read the business
+sources the profile lists (`planning.sources`, [07 · Repository profile](07-repo-profile.md)), through the
+capabilities named there, read-only. The functional planner and the technical designer have one outside write: they
+may publish their own plan file for review, to a place the person names, through the `docs` capability the profile
+binds. Nothing else is written outside the run folder. Approving a plan is a person's step outside the roles.
 
 No role has write access to production. See [07 · Repository profile](07-repo-profile.md) for how capabilities
 are granted.
