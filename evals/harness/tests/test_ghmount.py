@@ -44,22 +44,32 @@ class Lists(unittest.TestCase):
 
 @unittest.skipIf(JAIL, f"no containment on this machine: {JAIL}")
 class RoundRun(Round):
-    def test_a_round_s_run_of_a_thread_case_reads_the_thread_through_gh(self):
-        thread_case(self.case_dir, json.dumps(ASK))
+    def made(self):
+        """The fake host's without-skill run of the case, made by the round's one run path."""
         upstream = Upstream()
         self.addCleanup(upstream.close)
         tool = self.tmp / "tool"
         shutil.copytree(FAKE, tool, ignore=shutil.ignore_patterns("adapter.py", "__pycache__"))
-        record = self.plan()
-        made = runs.run(record, self.store, Case(self.case_dir, "haiku-writer"), "without_skill", "fakehost", 1,
+        return runs.run(self.plan(), self.store, Case(self.case_dir, "haiku-writer"), "without_skill", "fakehost", 1,
                         rounds.adapter("fakehost", self.repo / "adapters"), {"own files": {"task": [], "trigger": []}},
                         {"path": "/usr/bin/fakehost", "sha256": "0" * 64, "version": "fakehost 1.0"}, repo=self.repo,
                         timeout=120, operator_env={"PATH": f"{tool}:/usr/bin:/bin", "HTTPS_PROXY": upstream.url},
                         operator_home=self.tmp / "operator", host_paths=[tool])
+
+    def test_a_round_s_run_of_a_thread_case_reads_the_thread_through_gh(self):
+        thread_case(self.case_dir, json.dumps(ASK))
+        made = self.made()
         self.assertEqual(made["status"], "made", made)
         bundle, _ = evidence.load(made["bundle"])
         seen = hashlib.sha256(b"Plan the export page\n").hexdigest()  # the thread's title, by the stand-in
         self.assertEqual(bundle["diff"]["seen.txt"]["after"], f"file {seen}")
+
+    def test_a_round_s_run_that_makes_a_gh_call_the_stand_in_does_not_answer_is_void(self):
+        thread_case(self.case_dir, json.dumps([{"do": "command", "command": "git status && gh pr diff 7 | head"},
+                                               {"do": "say", "text": "Done."}]))
+        made = self.made()
+        self.assertEqual(made["status"], "void", made)
+        self.assertEqual(made["reason"], "a gh call the stand-in code host does not answer: gh pr diff 7")
 
 
 class Mounted(TempCase):

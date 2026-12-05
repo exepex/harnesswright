@@ -9,6 +9,7 @@ Each file of the harness and what it does. How they fit together is in [README.m
 | `registry.py` | The kit parts that list what each skill is held to: its kind, its pressure situations, and harnesswright's own checks |
 | `codehost.py` | Reads and checks a thread case's recorded pull request, `thread.json`, the one thread the stand-in code host answers from, and lays the stand-in out for the run's `/opt/gh` mount |
 | `ghanswers.py` | The stand-in code host's one decider: what `gh` prints for a call, from the thread, or a limit for a call it does not list; answers `gh api` by one route table; runs in the jail, standard library only |
+| `ghcalls.py` | The `gh` calls a run's commands make, as the shell runs them, and the limit void: a call the stand-in's decider does not answer |
 | `ghcli.py` | The decider's other commands: `gh pr view` (text, comments, `--json`), `gh repo view`, `gh auth status`, as the CLI prints them off a terminal |
 | `ghstand.py` | The stand-in `gh` the jail mounts: prints the decider's answer, hands `--jq` to `jq`, says "not supported" on a limit |
 | `skills.py` | Reads a skill folder and its frontmatter, and checks that a folder holds only allowed entries |

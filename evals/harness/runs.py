@@ -16,12 +16,13 @@ missing or voided runs, and a changed input gives a new key, never a changed run
 - `run(record, store, case, arm, host, number, adapter, drift, version, ...)`: the run with that key in
   `<store>/<round>/runs/<key>/`. A run that holds `bundle/` is kept. Otherwise both arms are built and proved, the
   arm is run in its jail through `host.run`, and its evidence (`evidence.collect`) is stored. A run is void, with
-  `void.json` holding why, only for a harness fault: the host failed, its version is not the manifest's, or the
-  evidence of a run in an arm the backstop reads (`arms.Arm.backstop`) holds a long passage of the skill's own text
-  (`backstop.check`), whose bundle is then kept under `voids/<n>/` for a judge and never scored; shorter matches go
-  to `backstop.json` beside the bundle. What the agent did, a run that timed out included, is never a void. A voided
-  slot gets one remake; voided again, it stays empty. `void.json` keeps every void of the slot, a remade one too,
-  for the void rate. A jail that fails its audit or a canary in the output raises: the round stops. A run is made
+  `void.json` holding why, only for a harness fault: the host failed, its version is not the manifest's, a run of
+  a thread case made a `gh` call the stand-in does not answer (`ghcalls.limit`), or the evidence of a run in an
+  arm the backstop reads (`arms.Arm.backstop`) holds a long passage of the skill's own text (`backstop.check`),
+  whose bundle is then kept under `voids/<n>/` for a judge and never scored; shorter matches go to `backstop.json`
+  beside the bundle. What the agent did, a run that timed out included, is never a void. A voided slot gets one
+  remake; voided again, it stays empty. `void.json` keeps every void of the slot, a remade one too, for the void
+  rate. A jail that fails its audit or a canary in the output raises: the round stops. A run is made
   only from the repository at the round's commit, so it builds exactly the inputs the manifest hashed.
 - A pinned run (`arms.pinned`, doc 12, Proven use) whose evidence proves no load (`evidence.loaded`) is `not
   loaded`, never a void: its bundle is kept under `not-loaded/<n>/` and `not-loaded.json` holds why, with its own
@@ -52,6 +53,7 @@ import borrowed
 import codehost
 import contain
 import evidence
+import ghcalls
 import host
 import kit
 import manifest
@@ -64,8 +66,8 @@ from cases import REPO
 HARNESS = Path(__file__).resolve().parent
 # The runner code that affects a run: its jail and gate, the host contract, the world builder and the evidence.
 RUNNER = ("arms.py", "audit.py", "backstop.py", "borrowed.py", "cases.py", "codehost.py", "contain.py", "evidence.py",
-          "gate.py", "ghanswers.py", "ghcli.py", "ghstand.py", "host.py", "lint.py", "manifest.py", "powers.py",
-          "registry.py", "runs.py", "scrub.py", "skills.py", "textruns.py", "world.py")
+          "gate.py", "ghanswers.py", "ghcalls.py", "ghcli.py", "ghstand.py", "host.py", "lint.py", "manifest.py",
+          "powers.py", "registry.py", "runs.py", "scrub.py", "skills.py", "textruns.py", "world.py")
 BUNDLE, VOID, VOIDS, SHORT = "bundle", "void.json", "voids", "backstop.json"
 UNLOADED, UNLOADED_RUNS = "not-loaded.json", "not-loaded"
 TIMEOUT = 900  # seconds a run may take, unless the caller names another
@@ -221,6 +223,9 @@ def run(record, store, case, arm, host_name, number, adapter, drift, version, ti
                                          planned["model"])
         if bundle["failure"] and not result.timed_out:  # the host failed, not the agent: a harness fault
             return _void(path, run_key, voids, f"the host failed: {bundle['failure']}")  # scrubbed by `collect`
+        called = ghcalls.limit(bundle["log"], case.thread_data)  # the stand-in's limit: a harness fault
+        if called:
+            return _void(path, run_key, voids, f"a gh call the stand-in code host does not answer: {called[:200]}")
         # A run that timed out is what the agent did in the time it had, and is scored like any other.
         # After `collect`, so a canary has stopped the round already.
         found = None if own is None else backstop.check(bundle, blobs.__getitem__, own)
