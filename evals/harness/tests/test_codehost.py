@@ -44,7 +44,7 @@ class Reader(unittest.TestCase):
         data = codehost.check(copy.deepcopy(THREAD))
         text = codehost.text(data).splitlines()
         for word in ("acme/notes", "agent", "dana", "review-bot", "Plan the export page", "plan/export", "main",
-                     "The plan reads well.", "Checks passed.", "Name the export format."):
+                     "The plan reads well.", "Checks passed.", "Name the export format.", URL, "APPROVED"):
             self.assertIn(word, text)
 
     def test_a_bad_thread_is_refused_with_its_problem(self):
@@ -61,11 +61,23 @@ class Reader(unittest.TestCase):
             "url off the host": (changed(reviews=[{**review, "html_url": "https://example.com/x"}]),
                                  "reviews must be"),
             "not an object": ([], "must be an object"),
+            "a time that is not one": (changed(reviews=[{**review, "submitted_at": "2026-99-99T99:99:99Z"}]),
+                                       "reviews must be"),
+            "empty branch part": (changed(pull_request={**pull, "head": "a//b/"}), "pull_request must be"),
+            "a user named as a bot": (changed(account={"login": "agent[bot]", "type": "User"}), "account must be"),
+            "an empty comment": (changed(issue_comments=[{**THREAD["issue_comments"][0], "body": ""}]),
+                                 "issue_comments must be"),
         }
         for label, (data, problem) in bad.items():
             with self.subTest(label), self.assertRaises(cases.CaseError) as caught:
                 codehost.check(data)
             self.assertIn(problem, str(caught.exception))
+
+
+    def test_an_empty_approval_and_a_bot_s_login_are_read(self):
+        review = {**THREAD["reviews"][0], "body": ""}
+        bot = {"login": "review-bot[bot]", "type": "Bot"}
+        codehost.check(changed(reviews=[review], issue_comments=[{**THREAD["issue_comments"][0], "user": bot}]))
 
 
 class ThreadCase(TempCase):
@@ -102,22 +114,40 @@ class ThreadCase(TempCase):
 
 
 class ThreadLint(TempCase):
-    def problems(self, said):
-        """The lint's problems with a thread case whose review comment says `said`."""
-        skills = self.skill().parent
-        folder = self.tmp / "cases" / "t1"
-        folder.mkdir(parents=True)
-        body = changed(review_comments=[{**THREAD["review_comments"][0], "body": said}])
-        (folder / codehost.FILE).write_text(json.dumps(body))
-        case = self.case({"README.md": "Notes app.\n"}, {"thread": "thread.json"}, "t1")
-        return lint.lint_case(case, Adapter, self.tmp / "arms-t1", skills, None, (), (), cases.REPO, ())
+    """The lint as a round runs it: the case in a repository's `evals/`, and the eval text read from that repository."""
 
-    def test_the_lint_reads_the_thread_as_a_world_file(self):
-        self.assertEqual(self.problems("Name the format."), [])
+    SAID = "Name the export format in the plan before the review is done."  # long enough to be eval text
+
+    def thread_case(self, said, url=URL, name="t1"):
+        folder = self.tmp / "repo" / "evals" / "skills" / "haiku-writer" / "cases" / name
+        (folder / "world").mkdir(parents=True)
+        (folder / "world" / "README.md").write_text("Notes app.\n")
+        (folder / "case.json").write_text(json.dumps({"prompt": "Review pull request 7.", "kind": "task",
+                                                      "thread": "thread.json"}))
+        body = changed(review_comments=[{**THREAD["review_comments"][0], "body": said, "html_url": url}])
+        (folder / codehost.FILE).write_text(json.dumps(body))
+        return folder
+
+    def problems(self, said, url=URL, name="t1"):
+        """The lint's problems with a thread case whose review comment says `said` at `url`."""
+        skills = self.skill().parent
+        case = cases.Case(self.thread_case(said, url, name), "haiku-writer")
+        kit, data = lint.eval_texts(self.tmp / "repo")
+        return lint.lint_case(case, Adapter, self.tmp / f"arms-{name}", skills, None, (), kit, cases.REPO, data)
+
+    def test_the_lint_reads_the_thread_as_world_text_not_eval_text(self):
+        self.assertEqual(self.problems(self.SAID), [])
 
     def test_a_thread_that_names_the_skill_is_refused(self):
-        found = self.problems("Use the haiku writer for this.")
-        self.assertEqual(found, ["t1: <thread>: names the skill ('haiku-writer')"])
+        named = "t1: <thread>: names the skill ('haiku-writer')"
+        self.assertEqual(self.problems("Use the haiku writer for this."), [named])
+        url = "https://github.com/acme/haiku-writer/pull/7#issuecomment-1"
+        self.assertEqual(self.problems("Fine.", url, "t2"), [named.replace("t1", "t2")])
+
+    def test_a_golden_may_quote_its_thread(self):
+        folder = self.thread_case(self.SAID)
+        golden = json.dumps({"log": [{"text": self.SAID}]})
+        self.assertEqual(lint.golden_said(folder, golden, "haiku-writer"), [])
 
 
 if __name__ == "__main__":

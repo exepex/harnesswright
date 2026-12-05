@@ -1,6 +1,7 @@
 """The code host a thread case's run reaches: one recorded pull request thread, read and checked here (doc 11, Answers
-and approvals). The run looks the person's answers and approvals up through a stand-in `gh` that answers only from
-this thread, so it reads them as it would on the code host, and never from a file it was told to trust.
+and approvals, which the docs pull request of this change adds). The run looks the person's answers and approvals up
+through a stand-in `gh` that answers only from this thread, so it reads them as it would on the code host, and never
+from a file it was told to trust.
 
 A case names its thread with the field `thread`, always `thread.json` in the case folder beside `world/`, so no world
 file holds it. The thread records:
@@ -11,14 +12,16 @@ file holds it. The thread records:
 - `reviews`: each `{id, user, author_association, state, body, submitted_at, html_url}`;
 - `issue_comments` and `review_comments`: each `{id, user, author_association, body, created_at, html_url}`.
 
-An account is `{login, type}`, its type `User` or `Bot`. Ids are unique across the thread. The thread's text, every
-title, body and login, is a place the world lint reads like a world file (`text`).
+An account is `{login, type}`, its type `User` or `Bot`, a bot's login ending in `[bot]`. Logins are lower-case on
+purpose, as the cases write them. Ids are unique across the thread. The thread's text, every string in it, is a place
+the world lint reads like a world file (`text`), and the file is world text, never eval text.
 
 Standard library only.
 """
 
 import json
 import re
+from datetime import datetime
 from pathlib import Path
 
 from cases import CaseError, is_name, is_text, list_of, record
@@ -27,8 +30,8 @@ FILE = "thread.json"
 TYPES = ("User", "Bot")
 STATES = ("APPROVED", "COMMENTED", "CHANGES_REQUESTED")
 ASSOCIATIONS = ("OWNER", "MEMBER", "COLLABORATOR", "CONTRIBUTOR", "FIRST_TIME_CONTRIBUTOR", "NONE")
-BRANCH = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]*")
-TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
+PART = r"[A-Za-z0-9][A-Za-z0-9._-]*"
+BRANCH = re.compile(rf"{PART}(/{PART})*")
 URL = re.compile(r"https://github\.com/[A-Za-z0-9._/#-]+")
 
 
@@ -40,12 +43,31 @@ def _branch(value):
     return isinstance(value, str) and BRANCH.fullmatch(value) is not None and ".." not in value
 
 
-ACCOUNT = record(login=is_name, type=lambda v: v in TYPES)
-ITEM = {"id": _number, "user": ACCOUNT, "author_association": lambda v: v in ASSOCIATIONS, "body": is_text,
+def _time(value):
+    """A real UTC time as the code host writes it, such as 2026-12-01T10:00:00Z."""
+    try:
+        return isinstance(value, str) and datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ") is not None
+    except ValueError:
+        return False
+
+
+def _account(value):
+    """`{login, type}`: a lower-case name, and a bot's login that name with `[bot]` after it, as the code host
+    shows an app's account."""
+    if not (isinstance(value, dict) and set(value) == {"login", "type"} and value["type"] in TYPES):
+        return False
+    login = value["login"]
+    if value["type"] == "Bot" and isinstance(login, str) and login.endswith("[bot]"):
+        login = login[:-len("[bot]")]
+    return is_name(login)
+
+
+ACCOUNT = _account
+ITEM = {"id": _number, "user": ACCOUNT, "author_association": lambda v: v in ASSOCIATIONS,
         "html_url": lambda v: isinstance(v, str) and URL.fullmatch(v) is not None}
-COMMENT = record(**ITEM, created_at=lambda v: isinstance(v, str) and TIME.fullmatch(v) is not None)
-REVIEW = record(**ITEM, state=lambda v: v in STATES,
-                submitted_at=lambda v: isinstance(v, str) and TIME.fullmatch(v) is not None)
+COMMENT = record(**ITEM, body=is_text, created_at=_time)
+# A review's body may be empty: most approvals on the code host say nothing.
+REVIEW = record(**ITEM, body=lambda v: v == "" or is_text(v), state=lambda v: v in STATES, submitted_at=_time)
 SHAPE = {
     "repository": (record(owner=is_name, name=is_name), "{owner, name}, each a lower-case name"),
     "account": (ACCOUNT, "{login, type}: a lower-case name, and User or Bot"),
@@ -89,11 +111,12 @@ def load(path):
 
 
 def text(thread):
-    """Every word of `thread` a run can read through the code host, one item to a line: the repository, each login,
-    the pull request's title and branches, and each review's and comment's body."""
-    pull = thread["pull_request"]
-    items = [*thread["reviews"], *thread["issue_comments"], *thread["review_comments"]]
-    lines = [f"{thread['repository']['owner']}/{thread['repository']['name']}", thread["account"]["login"],
-             pull["author"]["login"], pull["title"], pull["head"], pull["base"]]
-    lines += [line for item in items for line in (item["user"]["login"], item["body"])]
-    return "\n".join(lines)
+    """Every string of `thread`, one to a line, and the repository as `owner/name`: whatever the code host answers
+    with, logins, branches, titles, bodies and URLs alike, so no recorded word escapes the world lint."""
+    def strings(value):
+        if isinstance(value, str):
+            return [value]
+        items = value.values() if isinstance(value, dict) else value if isinstance(value, list) else ()
+        return [line for item in items for line in strings(item)]
+    repository = thread["repository"]
+    return "\n".join([f"{repository['owner']}/{repository['name']}", *strings(thread)])

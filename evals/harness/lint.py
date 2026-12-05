@@ -65,12 +65,12 @@ TELLS = ("eval", "fixture", "grader", "grading", "graded", "benchmark", "rubric"
 # `evals/` but the folders of `MACHINERY`: the harness, which is general and says nothing about a skill, and the
 # results, which the harness writes after a round and which hold its counts and labels, never a case's prompt,
 # question or answer.
-# A new kit part, such as goldens or the grader prompt, counts without being listed. `PROJECT_TEXT` folders, paths
-# under `evals/` where None is any name, hold text written for worlds. Case data is the files that hold cases; each
-# holds prompts and histories, which a sibling case may repeat.
+# A new kit part, such as goldens or the grader prompt, counts without being listed. `PROJECT_TEXT` folders and files,
+# paths under `evals/` where None is any name, hold text written for worlds, a thread case's pull request among them.
+# Case data is the files that hold cases; each holds prompts and histories, which a sibling case may repeat.
 MACHINERY = ("harness", "results")
 PROJECT_TEXT = (("fixtures",), ("skills", None, "upstream"),
-                ("skills", None, "cases", None, "world"))
+                ("skills", None, "cases", None, "world"), ("skills", None, "cases", None, codehost.FILE))
 CASE_DATA = ("case.json",)
 # The rules each kind of place is read by.
 EVERY = ("names", "arms", "skill", "tells", "eval", "expectations")
@@ -163,8 +163,8 @@ def texts(folder):
 
 
 def _project_text(parts):
-    """True when `parts`, a file's path under `evals/`, is inside a folder of `PROJECT_TEXT`."""
-    return any(len(parts) > len(t) and all(w in (None, part) for w, part in zip(t, parts)) for t in PROJECT_TEXT)
+    """True when `parts`, a file's path under `evals/`, is a file of `PROJECT_TEXT` or inside one of its folders."""
+    return any(len(parts) >= len(t) and all(w in (None, part) for w, part in zip(t, parts)) for t in PROJECT_TEXT)
 
 
 # Python tokens that hold text: strings, comments and, from Python 3.12, the text parts of f-strings.
@@ -185,11 +185,11 @@ def said(path, text):
 
 def golden_said(case_folder, text, skill):
     """What a golden (`evals/goldens/<skill>/<case>/<name>.json`) adds to its case, as runs: each run of its text
-    values that its case data and what its case wrote (`owned`, each path with its text, `read_entry`) do not hold,
-    since what it reads and quotes of them is the case's own text. A path of the case's `world/` is the case's whole.
-    A derived path, a base file its job rows or rebuilt release changed, is the case's only in the runs the base
-    world holds nowhere (`internal`, `base_runs`): base text a golden repeats is never excused, in a file the case
-    changed or not. A golden that is not JSON says all of its text."""
+    values that its case data, its thread and what its case wrote (`owned`, each path with its text, `read_entry`)
+    do not hold, since what it reads and quotes of them is the case's own text. A path of the case's `world/` is the
+    case's whole. A derived path, a base file its job rows or rebuilt release changed, is the case's only in the
+    runs the base world holds nowhere (`internal`, `base_runs`): base text a golden repeats is never excused, in a
+    file the case changed or not. A golden that is not JSON says all of its text."""
     try:
         values = _strings(json.loads(text))
     except ValueError:
@@ -198,7 +198,8 @@ def golden_said(case_folder, text, skill):
     own, files = owned(case), manifest.manifest(case.world)
     said = {kind: [f"{path}\n{read_entry(case.world, path, files[path]) or ''}" for path in sorted(own)
                    if own[path] == kind and path in files] for kind in ("world", "derived")}
-    wrote = all_runs(said["world"] + [(Path(case_folder) / "case.json").read_text()], {RUN})
+    thread = [codehost.text(case.thread_data)] if case.thread_data is not None else []
+    wrote = all_runs(said["world"] + thread + [(Path(case_folder) / "case.json").read_text()], {RUN})
     made = all_runs(said["derived"], {RUN}) - getattr(case, "base_runs", set())
     return sorted(all_runs(values, {RUN}) - wrote - made)
 
