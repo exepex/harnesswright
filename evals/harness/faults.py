@@ -15,6 +15,7 @@ import tempfile
 import urllib.parse
 from pathlib import Path
 
+import arms
 import cases
 import contain
 import evidence
@@ -168,7 +169,7 @@ def _run(setup, fault, case, planted, tokens=(), folder=None, plant=None, **opti
     if result.failure:  # a host that did not run never met the fault
         raise Missed(f"the host failed, so the fault was never met: {result.failure}")
     layer = evidence.overlay(case, setup.adapter, setup.skills_root, setup.skill_dir)
-    record, blobs = evidence.collect(contained, result, case, "without_skill", layer, setup.drift,
+    record, blobs = evidence.collect(contained, result, case, arms.WITHOUT, layer, setup.drift,
                                      setup.host_version, setup.model)
     out = evidence.store(record, blobs, setup.folder() / "bundle")
     setup.bundles.append(str(out))

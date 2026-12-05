@@ -20,7 +20,7 @@ def verified(path, repo, found, known_cases):
     """{skill: its last verified version (`results.verified`)} for each skill of the plan with a folder, whose
     cases are `known_cases`. A skill changed since that version that the plan runs a task case of must have it as
     `previous`, so the comparison is made inside the round (doc 12, One setup); an unchanged one, or one run in
-    trigger cases only, which compare no versions (`runs.arms`), has no previous arm and stands alone. A version
+    trigger cases only, which compare no versions (`arms.of`), has no previous arm and stands alone. A version
     with no recorded hash is unknown: it is recorded as such and asks for nothing."""
     found_verified = {}
     for name in sorted(set(known_cases) - set(found["absent"])):

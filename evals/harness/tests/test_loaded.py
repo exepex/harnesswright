@@ -11,6 +11,7 @@ from helpers import TempCase
 from test_adapters import CLAUDE
 from test_labels import CONTRACT, verdict
 
+import arms
 import evidence
 import gates
 import labels
@@ -101,11 +102,11 @@ def made(number, status, arm="with_skill", case="c1", pinned=True):
 class Pinned(TempCase):
     def test_only_a_task_run_with_the_skill_or_its_previous_version_in_a_pinned_round_is_pinned(self):
         task, trigger = types.SimpleNamespace(kind="task"), types.SimpleNamespace(kind="trigger")
-        self.assertTrue(runs.pinned({"pinned": True}, task, "with_skill"))
-        self.assertTrue(runs.pinned({"pinned": True}, task, runs.PREVIOUS))
-        self.assertFalse(runs.pinned({"pinned": True}, task, "without_skill"))
-        self.assertFalse(runs.pinned({"pinned": True}, trigger, "with_skill"))
-        self.assertFalse(runs.pinned({}, task, "with_skill"))  # no manifest pins a load yet
+        self.assertTrue(arms.pinned({"pinned": True}, task, "with_skill"))
+        self.assertTrue(arms.pinned({"pinned": True}, task, arms.PREVIOUS))
+        self.assertFalse(arms.pinned({"pinned": True}, task, "without_skill"))
+        self.assertFalse(arms.pinned({"pinned": True}, trigger, "with_skill"))
+        self.assertFalse(arms.pinned({}, task, "with_skill"))  # no manifest pins a load yet
 
     def gate(self, statuses, pinned=True, before=None):
         """The run gate over one task case with each with-skill run's (status, tries not loaded) in `statuses`; with

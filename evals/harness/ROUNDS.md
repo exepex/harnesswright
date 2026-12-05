@@ -14,7 +14,7 @@ clean tree, so its commit holds every input it hashes. A round's manifest is wri
 is kept, and any other is refused, so a changed input is a new round.
 
 A plan may also name, under `previous`, the full commit of a skill's previous version. Its task cases then run in
-a third arm, `previous_version` (`runs.arms`), which installs the skill as that commit holds it, the folder
+a third arm, `previous_version` (`arms.of`), which installs the skill as that commit holds it, the folder
 `skills.folders` reads there. `sources.previous` is the one reader of it: it checks the commit out in a scratch
 worktree with no hooks, removed afterwards, reads the skill as the version under test is read, and hashes its
 tracked files. The lint gate lints that arm with the previous version's text too, and a plan whose previous
@@ -33,7 +33,7 @@ asks for nothing.
 The manifest records each planned skill's kind under `kinds`, as `evals/kinds.json` declares it (`cases.kinds`, doc
 12, Skill kinds): `team` or `internal`, or null when undeclared. The file is a kit part, so the judges approve it,
 and a plan cannot set a kind. An internal skill runs with the skill and its previous version only, never without
-itself (`runs.arms`, `runs.key`), so it has no lift and no baseline backstop; it cannot be absent, and its cases are
+itself (`arms.of`, `runs.key`), so it has no lift and no baseline backstop; it cannot be absent, and its cases are
 never the fault gate's. A round whose skills are all internal names a team skill's case as its `fault_case`. The kit
 part `evals/own-checks.json` lists harnesswright's own checks (`cases.own_checks`: `own_release_checks` and
 `own_case_files`, `evals/checks/own.py`), and the manifest records the list: an internal skill's label is at most
@@ -42,7 +42,7 @@ part `evals/own-checks.json` lists harnesswright's own checks (`cases.own_checks
 it (`verdicts.own_doubt`).
 
 A new skill's first baseline round needs no skill folder. A skill the plan names that has cases but no folder yet is
-`absent` in the manifest: an empty overlay. Its task cases run in the without-skill arm only (`runs.arms`), which
+`absent` in the manifest: an empty overlay. Its task cases run in the without-skill arm only (`arms.of`), which
 the lint gate lints; a trigger case or a previous version for it is refused. Every fault needs a skill's files, so
 the fault gate plants on a case of a skill the repository holds: the plan's `fault_case`, which the manifest hashes
 and installs, or else one of the round's own cases of a held skill. A plan whose skills are all absent must name a
@@ -64,7 +64,7 @@ baseline backstop, `backstop.py`). A backstop void keeps its bundle under `voids
 never scored; a shorter match is listed in `backstop.json` beside the bundle and in the run gate's report. What the
 agent did, a run that timed out included, is scored, never voided. A voided slot gets one remake; voided twice, it
 stays empty. `void.json` stays beside a remade bundle, so the void rate per arm can be counted. A jail that fails
-its audit, or a canary in any output, raises, and the round stops. A pinned run (`runs.pinned`: a task run with the
+its audit, or a canary in any output, raises, and the round stops. A pinned run (`arms.pinned`: a task run with the
 skill or its previous version, in a round whose manifest pins the load) whose evidence proves no load
 (`evidence.loaded`) is `not loaded`, never a void: its bundle goes to `not-loaded/<n>/bundle`, never scored, and
 `not-loaded.json` lists why. It is tried once more at once; not loaded again, the slot stays unscored. When more

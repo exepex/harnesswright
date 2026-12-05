@@ -19,7 +19,7 @@ canaries and credentials of every containment its gates made, taken while its ho
 - `run`: every planned run of each host that passed (`runs.run`), cases and arms interleaved (`order`), each with
   the host's version measured just before it, so a host that changed during the round voids its runs. A run that
   is kept, made, void, empty or not loaded does not stop the round; a canary, a failed audit or a broken run does.
-  The gate's report gives why each slot is void, empty or not loaded, marks each pinned run (`runs.pinned`), and
+  The gate's report gives why each slot is void, empty or not loaded, marks each pinned run (`arms.pinned`), and
   gives each without-skill run's shorter backstop matches. After each run, and once more at the end, it stops the
   round as a harness fault when the pinned tries can no longer end at or under the load line (`loadstop.broken`):
   the pin is broken, not the skill (doc 12, Proven use).
@@ -53,6 +53,7 @@ import os
 import secrets
 from pathlib import Path
 
+import arms
 import checks
 import endings
 import extras
@@ -117,15 +118,15 @@ class Round:
 
 def order(record, hosts, cases, extra=None, steps=None):
     """Every planned run of `hosts`, as (host, skill, case id, arm, number): for each number, each case in turn,
-    its arms (`runs.arms`, from `cases` by (skill, case id)) one after the other, the arm that goes first turning
+    its arms (`arms.of`, from `cases` by (skill, case id)) one after the other, the arm that goes first turning
     from case to case and number to number. With `extra` ({(host, skill, case id, arm): the runs it has}), the
     `steps` next runs of each of those slots only, in the same turn (`extras.extra_gate`): one order for both."""
     planned = [(skill, i) for skill in sorted(record["cases"]) for i in sorted(record["cases"][skill])]
     for step in range(1, (steps or record["plan"]["runs"]) + 1):
         for index, (skill, case_id) in enumerate(planned):
-            arms = runs.arms(record, cases[(skill, case_id)])
-            turn = (step + index + 1) % len(arms)  # the first arm moves on by one each case and number
-            for arm in arms[turn:] + arms[:turn]:
+            names = arms.of(record, cases[(skill, case_id)])
+            turn = (step + index + 1) % len(names)  # the first arm moves on by one each case and number
+            for arm in names[turn:] + names[:turn]:
                 for host in sorted(hosts):
                     if extra is None:
                         yield host, skill, case_id, arm, step
@@ -141,7 +142,7 @@ def run_slots(r, slots, before=()):
     """Make `slots` in order (`run_one`), for the run gate and each extra pass alike: after each, the load stop over
     the runs `before` and those made, with the pinned slots of `slots` not yet run (`pinned_stop`)."""
     made = []
-    left = sum(runs.pinned(r.record, r.cases[(skill, case_id)], arm) for _, skill, case_id, arm, _ in slots)
+    left = sum(arms.pinned(r.record, r.cases[(skill, case_id)], arm) for _, skill, case_id, arm, _ in slots)
     for slot in slots:
         made.append(run_one(r, *slot))
         left -= bool(made[-1].get("pinned"))
@@ -157,7 +158,7 @@ def run_one(r, host, skill, case_id, arm, number):
             "status": result["status"]}
     if result.get("reason"):  # why a slot is void, empty or not loaded, such as a backstop hit, for a judge
         made["reason"] = result["reason"]
-    if runs.pinned(r.record, r.cases[(skill, case_id)], arm):
+    if arms.pinned(r.record, r.cases[(skill, case_id)], arm):
         made["pinned"] = True
     short = Path(result["bundle"]).parent / runs.SHORT if result.get("bundle") else None
     if short and short.is_file():  # the backstop's shorter matches, listed and never a void

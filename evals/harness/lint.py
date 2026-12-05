@@ -23,7 +23,7 @@ every arm, so they tell no arm apart and are no case author's to fix. Only the s
 case-level rules read the case's own files and the prompt, and `internal.check_links` the whole world.
 A value a case's texts state about its world, a version or a commit, is one the built world gives (`stated.py`).
 
-No place may name an arm (`cases.ARMS`, `cases.PREVIOUS`) in its path or text: a grader sees it and would learn its arm.
+No place may name an arm (`arms.NAMES`) in its path or text: a grader sees it and would learn its arm.
 
 Every text rule is one rule: protected text, minus project text, found in a place. Project text is computed once:
 verified copies, installed sibling files, an internal world's pinned base, the recorded upstream source and the
@@ -43,13 +43,14 @@ import tempfile
 import tokenize
 from pathlib import Path
 
+import arms
 import internal
 import teamnotes
 import manifest
 import stated
 import world
 from cited import SHORTEST, citations, expectation_texts, stated_quotes
-from cases import ARMS, PREVIOUS, PROMPT_KEY, REPO, Case, CaseError, commit_key, is_plain, kinds, sha256_bytes
+from cases import PROMPT_KEY, REPO, Case, CaseError, commit_key, is_plain, kinds, sha256_bytes
 from skills import folders, library, skill_files, tracked, tracked_file
 from textruns import RUN, all_runs, plain, runs, words
 
@@ -325,7 +326,7 @@ def lint(case, arm, skill_dir, upstream=(), kit=(), repo=REPO, cases=()):
         if "names" in rules:
             problems += [f"{place.key}: {named.format(leak)}" for leak in leaks if names(place, leak)]
         if "arms" in rules:  # a grader sees the world's files, so an arm's name there would tell it the run's arm
-            problems += [f"{place.key}: names the arm {name!r}" for name in (*ARMS, PREVIOUS)
+            problems += [f"{place.key}: names the arm {name!r}" for name in arms.NAMES
                          if name in place.key or name in place.text]
         if team and place.kind == "world":
             problems += teamnotes.found(place.key, place.text, team)

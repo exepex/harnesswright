@@ -16,12 +16,12 @@ import shutil
 import tempfile
 from pathlib import Path
 
+import arms
 import faults
 import kit
 import lint
 import probes
 import rounds
-import runs
 import sources
 from cases import Case, CaseError
 
@@ -49,11 +49,11 @@ def lint_gate(r):
             # Each arm that installs a version of the skill is linted with that version's text and the upstream
             # copy recorded in the same tree, the round's checkout or the previous version's commit. A skill with no
             # folder yet has only its without-skill arm, linted with no text of its own.
-            for arm in [a for a in runs.arms(r.record, case) if a != runs.ARMS[0]] or runs.arms(r.record, case):
+            for arm in [a for a in arms.of(r.record, case) if arms.ours(a)] or arms.of(r.record, case):
                 with tempfile.TemporaryDirectory(prefix="hw-lint-") as out, contextlib.ExitStack() as stack:
                     try:
                         skill_dir, tree = None, r.repo
-                        if arm == runs.PREVIOUS:
+                        if arms.ours(arm) == arms.EARLIER:
                             kept = r.record["previous"][skill]
                             skill_dir, read = stack.enter_context(sources.previous(r.repo, skill, kept["commit"],
                                                                                   kept["sha256"]))
@@ -63,7 +63,7 @@ def lint_gate(r):
                                                r.repo, data)
                     except (CaseError, rounds.RoundError) as error:
                         found = [str(error)]
-                problems += [f"{host}, {skill}/{case_id}, {arm}: {problem}" if arm == runs.PREVIOUS
+                problems += [f"{host}, {skill}/{case_id}, {arm}: {problem}" if arms.ours(arm) == arms.EARLIER
                              else f"{host}, {skill}/{case_id}: {problem}" for problem in found]
     if problems:
         raise Stop("; ".join(problems), {"problems": problems})
@@ -112,7 +112,8 @@ def faults_gate(r):
     # Every fault needs a skill's files, so faults are planted on a case of a skill the repository holds: the plan's
     # `fault_case`, or else one of the round's own that runs in both arms, chosen by the seed.
     chosen = r.record.get("fault_case")
-    held = sorted(k for k, case in r.cases.items() if set(runs.ARMS) <= set(runs.arms(r.record, case)))
+    held = sorted(k for k, case in r.cases.items()
+                  if {None, arms.CURRENT} <= set(map(arms.ours, arms.of(r.record, case))))
     for host, passed in r.hosts.items():
         if chosen:
             case = Case(r.repo / "evals" / "skills" / chosen["skill"] / "cases" / chosen["case"], chosen["skill"])

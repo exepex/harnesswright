@@ -22,16 +22,16 @@ Plan file fields (`PLAN`), each with the one shape it may take; anything else is
   plants its faults. Needed when no case of the plan is of a skill the repository holds and runs in both arms.
 
 A skill of `skills` with cases but no folder yet is `absent` in the manifest: its first baseline round, which runs
-its task cases without the skill only (`runs.arms`). It may have no trigger case and no previous version, and its
+its task cases without the skill only (`arms.of`). It may have no trigger case and no previous version, and its
 label is at most `incomplete`. The fault gate plants on a case of a skill the repository holds, since every fault
 needs a skill's files, and that runs in both arms.
 
 The manifest records, for each skill, the situations `evals/situations.json` says its cases must cover (`listed`,
 null when the file does not list the skill) and the situation of each of its cases (doc 11, Pressure situations).
-A `check-cannot-run` case runs with the skill only (`runs.arms`), so a skill with no folder yet cannot run one.
+A `check-cannot-run` case runs with the skill only (`arms.of`), so a skill with no folder yet cannot run one.
 
 Every manifest records `pinned: true`: task runs of the with-skill and previous-version arms start with the lead
-line that pins the skill's load (`runs.pinned`, doc 12, Proven use). A manifest without the flag, written before
+line that pins the skill's load (`arms.pinned`, doc 12, Proven use). A manifest without the flag, written before
 pinning, is a round whose runs are not pinned, and it resumes as it was planned.
 
 The manifest records, for each skill of the plan with a folder, the last version `evals/results/<skill>.json`
@@ -45,7 +45,7 @@ which picks that version, so a round's name must sort after every round in each 
 
 The manifest records each planned skill's kind (`kinds`), as `evals/kinds.json`, a kit part, declares it
 (`cases.kinds`, doc 12, Skill kinds); a plan cannot set one, and an undeclared kind is null. An internal skill runs
-with the skill and its previous version only (`runs.arms`), so it cannot be absent, and its cases are never the
+with the skill and its previous version only (`arms.of`), so it cannot be absent, and its cases are never the
 fault gate's: a round whose skills are all internal names a team skill's `fault_case`. The manifest records the
 list of harnesswright's own checks (`own_checks`, `evals/own-checks.json`, a kit part), which an internal label
 reads.
@@ -185,7 +185,7 @@ def plan(path, repo=REPO, adapters=ADAPTERS, version=host_version, at=commit, **
         found["kinds"] = {name: kinds.get(name) for name in sorted(data["skills"])}
         found["own_checks"] = cases.own_checks(Path(repo) / "evals" / "own-checks.json")  # a kit part
         for name in found["absent"]:
-            if kinds.get(name) == "internal":  # an internal skill never runs without itself (runs.arms)
+            if kinds.get(name) == "internal":  # an internal skill never runs without itself (arms.of)
                 raise RoundError(f"{path}: {name} is internal and has no folder yet, so it has no arm to run")
             if name in data.get("previous", {}) or any(c.kind != "task" or c.situation in cases.SKILL_ONLY
                                                        for c in known_cases[name].values()):
@@ -233,7 +233,7 @@ def plan(path, repo=REPO, adapters=ADAPTERS, version=host_version, at=commit, **
             "plan_sha256": cases.sha256_file(Path(path)),
             "commit": at(repo),
             "kit": kit.digest(repo),
-            "pinned": True,  # every round from now on pins its task runs' load (runs.pinned)
+            "pinned": True,  # every round from now on pins its task runs' load (arms.pinned)
             **found,
             "adapters": {name: tracked_digest(Path(adapters) / name) for name in modules},
             "hosts": {h["adapter"]: {"version": version(modules[h["adapter"]], **containment),

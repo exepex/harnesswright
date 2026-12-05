@@ -14,6 +14,7 @@ from helpers import TempCase
 from test_gate import Upstream
 from test_host import FAKE
 
+import arms
 import contain
 import evidence
 import rounds
@@ -165,7 +166,7 @@ class Runs(Round):
 
     def test_each_arm_and_number_is_its_own_run(self):
         record = self.plan()
-        keys = {self.run_one(record, arm, number)["key"] for arm in runs.ARMS for number in (1, 2)}
+        keys = {self.run_one(record, arm, number)["key"] for arm in (arms.WITHOUT, arms.WITH) for number in (1, 2)}
         self.assertEqual(len(keys), 4)
         self.assertEqual(len(list((self.store / "r1" / "runs").iterdir())), 4)
 
@@ -223,7 +224,7 @@ class Runs(Round):
         shutil.copytree(self.case_dir, new)
         record = self.plan(skills={"haiku-writer": ["c1"], "limerick-writer": ["l1"]})
         case = Case(new, "limerick-writer")
-        self.assertEqual(runs.arms(record, case), ("without_skill",))
+        self.assertEqual(arms.of(record, case), ("without_skill",))
         with self.assertRaises(runs.RunError):
             runs.key(record, "limerick-writer", "l1", "with_skill", "fakehost", 1, DRIFT)
         run = functools.partial(runs.run, record, self.store, case, host_name="fakehost", number=1,
@@ -314,7 +315,7 @@ class Runs(Round):
             self.assertEqual(record["previous"], {"haiku-writer": kept})
         self.assertEqual(kept["path"], "skills/haiku-writer")
         self.assertNotEqual(kept["sha256"], record["skills"]["haiku-writer"]["sha256"])
-        self.assertEqual(runs.arms(record, Case(self.case_dir, "haiku-writer")), (*runs.ARMS, runs.PREVIOUS))
+        self.assertEqual(arms.of(record, Case(self.case_dir, "haiku-writer")), arms.NAMES)
         installed = []
 
         def build(case, adapter, out, skills_root=None, with_skill=False, skill_dir=None):
@@ -324,13 +325,13 @@ class Runs(Round):
 
         real = world.build
         with mock.patch.object(world, "build", side_effect=build):
-            made = self.run_one(record, runs.PREVIOUS)
+            made = self.run_one(record, arms.PREVIOUS)
         self.assertEqual(made["status"], "made")
         self.assertEqual(installed, ["---\nname: haiku-writer\ndescription: Writes a haiku. Use when asked for a "
                                      "haiku.\n---\n\n# Haiku writer\n"])  # the old text, never the candidate's
         bundle, _ = evidence.load(made["bundle"])
-        self.assertEqual(bundle["arm"], runs.PREVIOUS)
-        self.assertNotIn(made["key"], {self.run_one(record, arm)["key"] for arm in runs.ARMS})
+        self.assertEqual(bundle["arm"], arms.PREVIOUS)
+        self.assertNotIn(made["key"], {self.run_one(record, arm)["key"] for arm in (arms.WITHOUT, arms.WITH)})
         self.assertEqual(len(self.git("worktree", "list").splitlines()), 1)  # each scratch worktree is removed
 
     def test_a_previous_version_that_is_the_candidate_or_has_no_skill_is_refused(self):
@@ -375,10 +376,10 @@ class Runs(Round):
         record = self.plan(previous={"haiku-writer": old})
         record["previous"]["haiku-writer"]["sha256"] = "0" * 64
         with self.assertRaisesRegex(runs.RunError, "not the manifest's"):
-            self.run_one(record, runs.PREVIOUS)
+            self.run_one(record, arms.PREVIOUS)
         del record["previous"]
         with self.assertRaises(runs.RunError):
-            self.run_one(record, runs.PREVIOUS)
+            self.run_one(record, arms.PREVIOUS)
 
     def test_a_store_inside_the_working_tree_is_refused(self):
         record = self.plan()

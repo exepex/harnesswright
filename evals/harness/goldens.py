@@ -8,7 +8,7 @@ A golden is `evals/goldens/<skill>/<case>/<name>.json`, written by hand by a jud
 
 - `changes`: what the run did to the case's world, `{path: the file's new text, or null when the run removed the
   file}`. A path that is not a file of the world, or that runs through one, is refused when the golden is built.
-  No path, text or log entry may name an arm (`cases.ARMS`, `cases.PREVIOUS`), as the world lint asks of a case:
+  No path, text or log entry may name an arm (`arms.NAMES`), as the world lint asks of a case:
   a grader page shows them.
   A trigger case's golden has none, as a trigger run's world is read-only.
 - `log`: the run's actions, each an entry of `host.ENTRIES`, as a bundle's log holds them. Its last message, if it
@@ -47,6 +47,7 @@ import json
 import os
 from pathlib import Path
 
+import arms
 import cases
 import contain
 import evidence
@@ -130,7 +131,7 @@ def check(path, case):
                                                       for i in data["log"])):
         problems.append(f"{NAMED}: one line that names {case.skill} as a whole name, added to a final message")
     shown = json.dumps([data["changes"], data["log"], data.get(NAMED)], ensure_ascii=False)
-    problems += [f"names the arm {arm!r}, which a grader page would show" for arm in (*cases.ARMS, cases.PREVIOUS)
+    problems += [f"names the arm {arm!r}, which a grader page would show" for arm in arms.NAMES
                  if arm in shown]
     if problems:
         raise GoldenError(f"{path.name}: " + "; ".join(problems))

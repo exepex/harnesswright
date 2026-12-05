@@ -16,7 +16,7 @@ Standard library only.
 import json
 import shutil
 
-import cases
+import arms
 import grading
 import manifest
 import view
@@ -42,12 +42,12 @@ def built(case, adapter, folder):
     return found
 
 
-def shared(arms, record):
-    """{path: entry} of the world files of `record` that both arms hold byte for byte as built (`arms`, from `built`)
-    and the run left as they were: outside the record's diff, with the record's digest in each built arm."""
+def shared(built_arms, record):
+    """{path: entry} of the world files of `record` that both arms hold byte for byte as built (`built_arms`, from
+    `built`) and the run left as they were: outside the record's diff, with the record's digest in each built arm."""
     digest = lambda entry: entry.split(" ")[1] if entry and manifest.is_file(entry) else None
     return {path: entry for path, entry in record["files_after"].items() if path not in record["diff"]
-            and digest(entry) and all(digest(arm.get(path)) == digest(entry) for arm in arms)}
+            and digest(entry) and all(digest(arm.get(path)) == digest(entry) for arm in built_arms)}
 
 
 def shown(case, record, blob, words, held=None):
@@ -67,5 +67,5 @@ def shown(case, record, blob, words, held=None):
     places = [*record["overlay"]["paths"], *record["overlay"].get("release", [])]
     paths = [path for path in sorted({*found["files_after"], *found["diff"]})
              if any(path == place or path.startswith(place + "/") for place in places)]
-    return [word for word in words if word in text] + paths + [arm for arm in (*cases.ARMS, cases.PREVIOUS)
+    return [word for word in words if word in text] + paths + [arm for arm in arms.NAMES
                                                                if arm in arm_text]

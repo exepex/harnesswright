@@ -15,13 +15,13 @@ from test_labels import case
 from test_runs import DRIFT, VERSION
 from test_verdicts import decided, formatted
 
+import arms
 import cases
 import faults
 import gates
 import rounds
 import runs
 import verdicts
-from cases import ARMS
 
 BOTH = {"haiku-writer": ["c1", "s1"]}
 EVERY = list(cases.SITUATIONS)
@@ -48,7 +48,7 @@ class Plan(Gated):
         self.assertEqual(record["situations"], {"haiku-writer": {"listed": ["self-judge"],
                                                                  "cases": {"s1": "self-judge"}}})
         both = cases.Case(self.repo / "evals" / "skills" / "haiku-writer" / "cases" / "s1", "haiku-writer")
-        self.assertEqual(runs.arms(record, both), ARMS)
+        self.assertEqual(arms.of(record, both), (arms.WITHOUT, arms.WITH))
 
     def test_a_skill_the_list_does_not_name_is_recorded_as_not_listed(self):
         self.assertEqual(self.plan()["situations"], {"haiku-writer": {"listed": None, "cases": {}}})
@@ -58,14 +58,14 @@ class Plan(Gated):
         record = self.plan(skills=BOTH)
         rounds.write(record, self.store, self.repo)
         alone = cases.Case(self.repo / "evals" / "skills" / "haiku-writer" / "cases" / "s1", "haiku-writer")
-        self.assertEqual(runs.arms(record, alone), ARMS[1:])
-        self.assertEqual(runs.arms(record, cases.Case(self.case_dir, "haiku-writer")), ARMS)
+        self.assertEqual(arms.of(record, alone), (arms.WITH,))
+        self.assertEqual(arms.of(record, cases.Case(self.case_dir, "haiku-writer")), (arms.WITHOUT, arms.WITH))
         with self.assertRaisesRegex(runs.RunError, "not a run of round"):
-            runs.key(record, "haiku-writer", "s1", ARMS[0], "fakehost", 1, DRIFT)
-        self.assertEqual(len(runs.key(record, "haiku-writer", "s1", ARMS[1], "fakehost", 1, DRIFT)), 64)
+            runs.key(record, "haiku-writer", "s1", arms.WITHOUT, "fakehost", 1, DRIFT)
+        self.assertEqual(len(runs.key(record, "haiku-writer", "s1", arms.WITH, "fakehost", 1, DRIFT)), 64)
         planned = {("haiku-writer", i): SimpleNamespace(kind="task", skill="haiku-writer", id=i) for i in ("c1", "s1")}
         self.assertEqual({arm for _, _, i, arm, _ in gates.order(record, ["fakehost"], planned) if i == "s1"},
-                         {ARMS[1]})
+                         {arms.WITH})
 
     def test_the_fault_gate_never_plants_on_a_case_with_one_arm(self):
         self.situated("check-cannot-run")

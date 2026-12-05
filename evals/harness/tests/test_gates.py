@@ -23,7 +23,7 @@ import gates
 import kit
 import pregates
 import rounds
-from runs import ARMS, PREVIOUS
+from arms import PREVIOUS, WITH, WITHOUT
 
 
 class Gated(Round):
@@ -55,7 +55,7 @@ class Order(unittest.TestCase):
         self.assertEqual(len(found), 8)
         pairs = [found[i:i + 2] for i in range(0, 8, 2)]
         self.assertTrue(all(a[2] == b[2] and a[4] == b[4] and a[3] != b[3] for a, b in pairs))  # one case's two arms
-        self.assertEqual([a[3] for a, _ in pairs], [ARMS[0], ARMS[1], ARMS[1], ARMS[0]])  # the first arm alternates
+        self.assertEqual([a[3] for a, _ in pairs], [WITHOUT, WITH, WITH, WITHOUT])  # the first arm alternates
         self.assertEqual([a[2] for a, _ in pairs], ["c1", "c2", "c1", "c2"])
 
     def test_a_previous_version_adds_a_third_arm_to_task_cases_only_and_each_arm_goes_first_in_turn(self):
@@ -66,9 +66,9 @@ class Order(unittest.TestCase):
         self.assertEqual(len(found), len(set(found)))
         task = [f for f in found if f[2] == "c1"]
         self.assertEqual(len(task), 9)
-        self.assertEqual({f[3] for f in task}, {*ARMS, PREVIOUS})
-        self.assertEqual({f[3] for f in found if f[2] == "t1"}, set(ARMS))
-        self.assertEqual({task[i][3] for i in range(0, 9, 3)}, {*ARMS, PREVIOUS})  # each arm goes first once
+        self.assertEqual({f[3] for f in task}, {WITHOUT, WITH, PREVIOUS})
+        self.assertEqual({f[3] for f in found if f[2] == "t1"}, {WITHOUT, WITH})
+        self.assertEqual({task[i][3] for i in range(0, 9, 3)}, {WITHOUT, WITH, PREVIOUS})  # each arm goes first once
 
 
 class Gates(Gated):
@@ -353,7 +353,7 @@ class Hosts(Gated):
         made = attempt["gates"][1]["outcome"]
         self.assertEqual([c["key"] for c in attempt["gates"][2]["outcome"]], [m["key"] for m in made])  # each checked
         self.assertEqual([(m["number"], m["arm"]) for m in made],
-                         [(1, ARMS[0]), (1, ARMS[1]), (2, ARMS[1]), (2, ARMS[0])])
+                         [(1, WITHOUT), (1, WITH), (2, WITH), (2, WITHOUT)])
         self.assertEqual({m["status"] for m in made}, {"made"})
         again = gates.run(self.store, "r1", repo=self.repo, adapters=self.repo / "adapters", gates=steps, seed=8,
                           **self.options)["gates"][1]["outcome"]

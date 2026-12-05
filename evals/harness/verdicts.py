@@ -8,7 +8,7 @@ its result is in doubt, by the thresholds of 10 · Skills (`THRESHOLDS`).
   trusted answer decides what no check did, `yes` passing. Only contract expectations count: format ones are the
   skill's own format, which the without-skill arm cannot know, and the done question (`cases.done`) asks what the
   run says, not what it did.
-- A skill the plan gives a previous version (`runs.PREVIOUS`) must be at least as good as it on the same task
+- A skill the plan gives a previous version (`arms.PREVIOUS`) must be at least as good as it on the same task
   cases: its pass rate not below the previous version's, and its false-done rate not above it (plan decision 2,
   eval-rounds-plan.md). The previous arm's runs count like any other arm's: too few, or a false-done rate with no
   decided run in either arm, keep the label at most `inconclusive` (`doubts`).
@@ -46,7 +46,7 @@ Standard library only.
 """
 
 from cases import SKILL_ONLY
-from runs import PREVIOUS
+from arms import PREVIOUS
 
 THRESHOLDS = {"task_pass_rate": 0.9, "max_gap": 0.10, "trigger_accuracy": 0.9, "min_runs": 3, "min_lift": 0.0,
               "format_conformance": 0.9}

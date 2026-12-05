@@ -9,6 +9,7 @@ import types
 from helpers import TempCase
 from test_runs import DRIFT, Round
 
+import arms
 import cases
 import kit
 import rounds
@@ -117,14 +118,14 @@ class Planned(Round):
         fault = self.team_case()
         record = self.plan(fault_case=fault)
         case = types.SimpleNamespace(skill="haiku-writer", id="c1", kind="task")
-        self.assertEqual(runs.arms(record, case), ("with_skill",))
-        self.assertEqual(runs.arms({**record, "previous": {"haiku-writer": {}}}, case), ("with_skill", runs.PREVIOUS))
+        self.assertEqual(arms.of(record, case), ("with_skill",))
+        self.assertEqual(arms.of({**record, "previous": {"haiku-writer": {}}}, case), ("with_skill", arms.PREVIOUS))
         runs.key(record, "haiku-writer", "c1", "with_skill", "fakehost", 1, DRIFT)
         with self.assertRaisesRegex(runs.RunError, "not a run of round r1"):  # no without-skill run key
             runs.key(record, "haiku-writer", "c1", "without_skill", "fakehost", 1, DRIFT)
         team = types.SimpleNamespace(skill="limerick-writer", id="l1", kind="task")
-        self.assertEqual(runs.arms({**record, "cases": {**record["cases"], "limerick-writer": {"l1": ""}}}, team),
-                         runs.ARMS)
+        self.assertEqual(arms.of({**record, "cases": {**record["cases"], "limerick-writer": {"l1": ""}}}, team),
+                         (arms.WITHOUT, arms.WITH))
 
     def test_a_round_of_internal_skills_names_a_team_skill_s_case_for_its_faults(self):
         self.kinds(**{"haiku-writer": "internal", "limerick-writer": "team"})
