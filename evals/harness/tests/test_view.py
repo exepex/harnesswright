@@ -107,6 +107,23 @@ class Views(TempCase):
         self.assertEqual(view.text(b"a\n" + leads[0].encode() + b" ok\nb /x/w\n", leads, {"/x/w": "/r"}), b"a\nb /r\n")
         self.assertEqual(view._relative("/x/w/notes.txt", "/x/w"), "notes.txt")  # a host may report it absolute
 
+    def test_every_skill_the_overlay_installs_is_hidden_as_the_one_skill_is(self):
+        rows, digest = (b"| haiku-writer | x |", b"| other | y |"), lambda data: "file " + host.sha256(data)
+        index = b"| Skill |\n" + rows[0] + b"\n" + rows[1] + b"\n"
+        record = self.record([host.entry("skill", name="haiku-writer"), host.entry("skill", name="other"),
+                              host.entry("read", path="o/other/SKILL.md"), host.entry("skill", name="third")],
+                             host.LEAD.format(skill="other", path="o/other/SKILL.md") + "\nDone.",
+                             {"AGENTS.md": digest(index), "o/other/SKILL.md": digest(b"x")})
+        record["overlay"]["installs"] = [{"skill": "haiku-writer", "paths": record["overlay"]["paths"],
+                                          "row": rows[0].decode()}, {"skill": "other", "paths": ["o/other"],
+                                                                     "row": rows[1].decode()}]
+        shown, blobs = view.view(record, {host.sha256(v): v for v in (index, b"x")}.__getitem__)
+        self.assertEqual(shown["log"], [host.entry("skill", name="third")])
+        self.assertEqual(shown["final_message"], "Done.")
+        self.assertEqual({path: blobs[entry.split(" ")[1]] for path, entry in shown["files_after"].items()},
+                         {"AGENTS.md": b"| Skill |\n"})
+        self.assertEqual(evidence.places({"skill": "s", "paths": ["d"]}), ["d"])  # an overlay stored before installs
+
 
 if __name__ == "__main__":
     unittest.main()

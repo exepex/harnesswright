@@ -52,7 +52,7 @@ def overlay(case, adapter, skills_root=None, skill_dir=None):
     known = skills.library(skills_root) if skills_root else skills.folders(REPO)
     if skill_dir is None and case.skill not in known:
         return {"skill": case.skill, "paths": [], "release": [], "index": None, "row": None, "index_without": None,
-                "edited": {}}
+                "edited": {}, "installs": [{"skill": case.skill, "paths": [], "row": None}]}
     installs = worlds.plan(case, adapter, True, skills_root, skill_dir)
     skill = installs[-1]  # the plan installs the skill last
     index = case.index["file"] if case.index else None
@@ -62,13 +62,22 @@ def overlay(case, adapter, skills_root=None, skill_dir=None):
                      and not covers(skill.targets, path))
     return {"skill": skill.name, "paths": list(skill.targets), "release": release, "index": index, "row": skill.row,
             "index_without": without.get(index) if index else None,
-            "edited": {path: without[path] for path in sorted(edited)}}
+            "edited": {path: without[path] for path in sorted(edited)},
+            "installs": [{"skill": skill.name, "paths": list(skill.targets), "row": skill.row}]}
+
+
+def installs_of(overlay):
+    """Every skill the overlay installs, each {"skill", "paths", "row"}: what the view, the scrub and the tells check
+    hide, whichever arm a run is in. An overlay stored before it listed them installs its one `skill`."""
+    if overlay.get("installs") is not None:
+        return overlay["installs"]
+    return [{"skill": overlay["skill"], "paths": overlay["paths"], "row": overlay.get("row")}]
 
 
 def places(overlay):
-    """Every path the overlay covers, which no grader view shows: the skill's paths and the files a team install
-    adds. An overlay stored before team installs has no `release`."""
-    return [*overlay["paths"], *overlay.get("release", [])]
+    """Every path the overlay covers, which no grader view shows: each installed skill's paths (`installs_of`) and
+    the files a team install adds. An overlay stored before team installs has no `release`."""
+    return [path for one in installs_of(overlay) for path in one["paths"]] + list(overlay.get("release", []))
 
 
 def loaded(record, skill, paths, text):

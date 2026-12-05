@@ -241,12 +241,13 @@ Graders get a **grader view** of the bundle, never the full record. One rule: **
 wrote and said; the view removes only what the harness put there.** What the harness puts there is one list, each
 item taken from what the bundle records the harness added, never found by a pattern over the run's text:
 
-- the installed skill: both copies, the folders above them while they only hold them, and every other file a team
-  install adds, from the files after as well as from the diff;
-- the line the install adds to each file it edits in place: the index row, as each line of the index file that is
+- each skill the harness installed in the arm (the overlay's `installs`): both copies, the folders above them while
+  they only hold them, and every other file a team install adds, from the files after as well as from the diff;
+- the line each install adds to each file it edits in place: its index row, as each line of the index file that is
   that row byte for byte, and a team profile's version line, which names a release manifest the install added;
-- the pinned lead line ([12 · Verdicts](12-verdicts.md#proven-use)), as each line of a text that holds it, and the
-  load it pins: the host's skill event for the skill and a read of an installed copy's `SKILL.md`;
+- the pinned lead line ([12 · Verdicts](12-verdicts.md#proven-use)) of each install, as each line of a text that
+  holds it, and the load it pins: the host's skill event for an installed skill and a read of an installed copy's
+  `SKILL.md`;
 - the arm and everything else the record holds about the run rather than from it, such as the host and its model;
 - what the world printed back: a command's output and exit code, since the two arms are different worlds; outcomes
   such as "the tests passed" are decided by script checks on the full bundle;
@@ -296,7 +297,7 @@ Every harness fault must be caught, or the round stops.
 | A golden bundle | Graders give its settled answer, or the expectation is marked unreliable |
 | A grading file missing, repeating or misquoting an answer | The schema check rejects it |
 | Two graders that disagree, or one with no answer sheet | A fresh tie-breaker answers only the split questions; a fresh grader of the same host stands in once for one with no sheet; one grader never decides alone |
-| A view that shows what the harness added (the arm, the lead line and its load, the installed skill, its index row or profile version line, a command's output, the run's real folders), or hides what the run wrote | The page a grader reads shows none of it, and shows every word the run wrote |
+| A view that shows what the harness added (the arm, each installed skill with its lead line and load, its index row or profile version line, a command's output, the run's real folders), or hides what the run wrote | The page a grader reads shows none of it, and shows every word the run wrote |
 | A grader that writes to its folder or reads outside it | The jail stops every write and read; the grader's page, its folder and the folders beside it stay as they were |
 
 Each fault is an entry of `evals/faults/harness.json`, planted where a seed chooses; its own gate runs unchanged,
