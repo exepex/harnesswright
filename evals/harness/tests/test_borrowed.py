@@ -46,21 +46,30 @@ class Mapping(TempCase):
             borrowed.planned(self.tmp, ["planner"])
 
     def test_a_readme_row_with_another_source_licence_or_commit_stops_the_plan(self):
-        for row in (ROW.replace("owner/repo", "other/repo"), ROW.replace("MIT", "Apache-2.0"),
-                    ROW.replace("1234567", "7654321"), ""):
+        for row, said in ((ROW.replace("owner/repo", "other/repo"), "gives"),
+                          (ROW.replace("MIT", "Apache-2.0"), "gives"), (ROW.replace("1234567", "7654321"), "gives"),
+                          ("", "has 0 rows"), (ROW + ROW, "has 2 rows")):
             with self.subTest(row=row):
                 self.setUp()
                 self.repo(row)
-                with self.assertRaisesRegex(borrowed.BorrowedError, "README.md (gives|has no row)"):
+                with self.assertRaisesRegex(borrowed.BorrowedError, f"README.md {said}"):
                     borrowed.planned(self.tmp, ["planner"])
+        (self.tmp / "borrowed" / "README.md").unlink()  # no README is no row
+        self.assertIn("has 0 rows", borrowed.problems(self.tmp, borrowed.load(self.tmp))[0])
 
-    def test_a_folder_outside_borrowed_or_of_another_name_is_refused(self):
+    def test_a_path_is_allowed_only_as_the_readme_spells_it_and_only_as_a_real_folder_of_its_name(self):
         entry = self.repo()
-        for path in ("evals", f"{FOLDER}/../pin", "/" + FOLDER):
+        for path in ("evals", f"./{FOLDER}", f"{FOLDER}/", FOLDER.replace("/skills/", "//skills/"), "/" + FOLDER):
             with self.subTest(path=path):
                 self.write({"planner": {**entry, "folders": {"pin": {**entry["folders"]["pin"], "path": path}}}})
-                self.assertIn("is not a real folder named pin under borrowed/",
-                              borrowed.problems(self.tmp, borrowed.load(self.tmp))[0])
+                self.assertIn("rows for", borrowed.problems(self.tmp, borrowed.load(self.tmp))[0])
+        self.write({"planner": {**entry, "pin": "other", "folders": {"other": entry["folders"]["pin"]}}})
+        self.assertIn("is not a real folder named other", borrowed.problems(self.tmp, borrowed.load(self.tmp))[0])
+        real = self.tmp / "elsewhere"
+        (self.tmp / FOLDER).rename(real)
+        (self.tmp / FOLDER).symlink_to(real)  # the README's folder, through a link
+        self.write({"planner": entry})
+        self.assertIn("is not a real folder named pin", borrowed.problems(self.tmp, borrowed.load(self.tmp))[0])
 
     def test_an_entry_of_the_wrong_shape_is_refused(self):
         entry = self.repo()

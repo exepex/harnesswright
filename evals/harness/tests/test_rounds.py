@@ -6,11 +6,13 @@ import os
 import shutil
 import subprocess
 import unittest
+from unittest import mock
 
 from helpers import VERIFIED_AT, TempCase
 from test_gate import Upstream
 from test_host import FAKE
 
+import borrowed
 import contain
 import rounds
 from cases import REPO, Case
@@ -280,6 +282,9 @@ class RealRepository(TempCase):
         self.assertEqual(sorted(record["adapters"]), ["claude-code", "codex"])
         self.assertTrue(record["skills"]["claims-writer"]["source"].startswith("obra/superpowers@"))
         self.assertEqual(record["borrowed"], {})  # evals/borrowed.json maps no planned skill
+        with mock.patch.object(borrowed, "planned", mock.Mock(side_effect=borrowed.BorrowedError("changed"))):
+            with self.assertRaisesRegex(rounds.RoundError, "plan.json: changed"):  # a changed borrowed folder
+                rounds.plan(path, version=stub, at=lambda repo: "0" * 40)
 
 
 @unittest.skipIf(JAIL, f"no containment on this machine: {JAIL}")

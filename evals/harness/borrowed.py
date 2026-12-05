@@ -9,9 +9,10 @@ its entry stops the round (`planned`).
 
 - `load(repo)`: {skill: entry} from the file, each entry `{"pin", "source", "commit", "licence", "folders"}`, with
   `folders` as `{name: {"path", "sha256"}}` and `pin` one of them. No file maps no skill.
-- `problems(repo, mapping)`: what is wrong with `mapping` in `repo`: a folder that is not a real folder under
-  `borrowed/`, or does not hash to its entry, or has no row in `borrowed/README.md` with the entry's source and
-  licence and a commit the entry's full commit starts with. `borrowed/README.md` stays the human record.
+- `problems(repo, mapping)`: what is wrong with `mapping` in `repo`. One allow rule: a folder's path is exactly
+  `borrowed/` and the folder column of one row of `borrowed/README.md`, the row gives the entry's source and licence
+  and a commit the entry's full commit starts with, the path is a real folder named as the entry names it, with no
+  link on the way, and it hashes to the entry. `borrowed/README.md` stays the human record.
 - `planned(repo, skills)`: the entries of the planned `skills` that have one, as the manifest records them whole
   (`rounds.plan`), after `problems` finds none.
 
@@ -64,12 +65,15 @@ def _entry(entry):
 
 
 def rows(repo=REPO):
-    """{folder under `borrowed/`: (source, short commit, licence)} of the tables in `borrowed/README.md`."""
-    found = {}
-    for line in (Path(repo) / README).read_text(encoding="utf-8").splitlines():
+    """{`borrowed/` and a folder: [(source, short commit, licence)], one per row naming it} of the tables in
+    `borrowed/README.md`; none when there is no README."""
+    found, path = {}, Path(repo) / README
+    if not path.is_file():
+        return found
+    for line in path.read_text(encoding="utf-8").splitlines():
         if match := ROW.match(line):
             source, commit, licence, folder = match.groups()
-            found[folder] = (source, commit, licence)
+            found.setdefault(f"borrowed/{folder}", []).append((source, commit, licence))
     return found
 
 
@@ -80,22 +84,23 @@ def problems(repo, mapping):
     listed = rows(repo) if mapping else {}
     for skill, entry in sorted(mapping.items()):
         for name, one in sorted(entry["folders"].items()):
-            where, folder = f"{skill}: {name}", repo / one["path"]
-            parts = Path(one["path"]).parts
-            if parts[:1] != ("borrowed",) or ".." in parts or Path(one["path"]).is_absolute() or \
-                    any((repo / Path(*parts[:i])).is_symlink() for i in range(1, len(parts) + 1)) or \
-                    not folder.is_dir() or folder.name != name:
-                found.append(f"{where}: {one['path']} is not a real folder named {name} under borrowed/")
+            where, path = f"{skill}: {name}", one["path"]
+            named = listed.get(path, [])
+            if len(named) != 1:  # the one allowed spelling of a path is the README's, so one folder pins one way
+                found.append(f"{where}: {README} has {len(named)} rows for {path}, not one")
                 continue
-            digest = sources.tracked_digest(folder)
-            if digest != one["sha256"]:
-                found.append(f"{where}: {one['path']} hashes to {digest}, not {one['sha256']}")
-            row = listed.get(Path(*parts[1:]).as_posix())
-            if row is None:
-                found.append(f"{where}: {README} has no row for {one['path']}")
-            elif row[0] != entry["source"] or row[2] != entry["licence"] or not entry["commit"].startswith(row[1]):
-                found.append(f"{where}: {README} gives {row[0]} {row[1]} {row[2]}, not the entry's "
+            source, commit, licence = named[0]
+            if (source, licence) != (entry["source"], entry["licence"]) or not entry["commit"].startswith(commit):
+                found.append(f"{where}: {README} gives {source} {commit} {licence}, not the entry's "
                              f"{entry['source']} {entry['commit']} {entry['licence']}")
+            parts = path.split("/")
+            if ".." in parts or parts[-1] != name or not (repo / path).is_dir() or \
+                    any((repo / "/".join(parts[:i])).is_symlink() for i in range(1, len(parts) + 1)):
+                found.append(f"{where}: {path} is not a real folder named {name}")
+                continue
+            digest = sources.tracked_digest(repo / path)
+            if digest != one["sha256"]:
+                found.append(f"{where}: {path} hashes to {digest}, not {one['sha256']}")
     return found
 
 
