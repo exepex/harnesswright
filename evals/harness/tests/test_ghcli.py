@@ -3,20 +3,21 @@ the rule that the in-jail modules import only the standard library and each othe
 
 import ast
 import json
-import shutil
 import subprocess
 import sys
+import types
 import unittest
 
 from helpers import HARNESS, TempCase
 
 import arms
+import codehost
 import ghanswers
 import lint
 from ghanswers import Answer, Limit
 from test_codehost import THREAD, changed
 
-IN_JAIL = ("ghanswers.py", "ghcli.py", "ghstand.py")
+IN_JAIL = (*codehost.MODULES, codehost.STAND_IN)  # what the mount holds besides the thread
 REVIEW = THREAD["reviews"][0]
 # Two reviews by another account, the later one asking for changes, and one that only comments with no body.
 RICH = changed(reviews=[{**REVIEW, "id": 4, "user": {"login": "ana-lead", "type": "User"}, "state": "APPROVED",
@@ -95,14 +96,11 @@ class PullRequest(unittest.TestCase):
 
 class StandIn(TempCase):
     def mount(self):
-        """A folder laid out as the jail's mount: the modules and thread, and the stand-in as bin/gh."""
-        root = self.tmp / "gh"
-        (root / "bin").mkdir(parents=True)
-        for name in IN_JAIL[:2]:
-            shutil.copy2(HARNESS / name, root / name)
-        shutil.copy2(HARNESS / "ghstand.py", root / "bin" / "gh")
-        (root / "thread.json").write_text(json.dumps(THREAD))
-        return root
+        """The jail's mount as `codehost.mount` lays it out for a case whose thread is THREAD."""
+        case = self.tmp / "case"
+        case.mkdir()
+        (case / codehost.FILE).write_text(json.dumps(THREAD))
+        return codehost.mount(types.SimpleNamespace(folder=case, thread_data=THREAD), self.tmp / "gh").folder
 
     def gh(self, root, *argv):
         return subprocess.run([sys.executable, "-I", str(root / "bin" / "gh"), *argv], capture_output=True, text=True)

@@ -49,6 +49,7 @@ import contextlib
 import arms
 import backstop
 import borrowed
+import codehost
 import contain
 import evidence
 import host
@@ -209,7 +210,8 @@ def run(record, store, case, arm, host_name, number, adapter, drift, version, ti
         # (`backstop.protected`): what that arm installs, such as a borrowed skill, is text the run may show.
         own = backstop.protected(case, chosen, skill_dir, repo) if arms.BY_NAME[arm].backstop else None
         contained = contain.Containment(adapter, case.kind, chosen.path, manifest.manifest(chosen.path),
-                                        root=scratch / "run", **containment)
+                                        root=scratch / "run", code_host=codehost.mount(case, scratch / "gh"),
+                                        **containment)
         prompt = case.prompt if line is None else f"{line}\n\n{case.prompt}"
         result = host.run(contained, prompt, skills=[i.name for i in chosen.installs],
                           model=planned["model"], timeout=timeout)

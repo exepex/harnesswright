@@ -54,7 +54,7 @@ class Bundles(TempCase):
         run = os.urandom(4).hex()  # a run's folders never name its arm
         built = world.build(case, adapter, self.tmp / f"arm-{run}", self.tmp / "skills", with_skill=arm)
         contained = contain.Containment(adapter, "task", built.path, manifest.manifest(built.path),
-                                        root=self.tmp / f"run-{run}", tokens=tokens,
+                                        root=self.tmp / f"run-{run}", tokens=tokens, code_host=None,
                                         operator_env={"PATH": f"{tool}:/usr/bin:/bin", "FAKE_API_KEY": key},
                                         operator_home=self.tmp / "operator", host_paths=[tool])
         result = host.run(contained, json.dumps(actions), skills=["haiku-writer"] if arm else [], timeout=120)

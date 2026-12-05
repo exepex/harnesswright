@@ -51,6 +51,7 @@ from pathlib import Path
 
 import arms
 import cases
+import codehost
 import contain
 import evidence
 import grading
@@ -177,7 +178,8 @@ def bundle(golden, case, adapter, out, drift, host_version, model, skills_root=N
     built = world.build(case, adapter, out / "world", skills_root)
     (out / "operator").mkdir()  # no sign-in: nothing runs
     contained = contain.Containment(adapter, case.kind, built.path, manifest.manifest(built.path), out / "run",
-                                    operator_env={}, operator_home=out / "operator")
+                                    code_host=codehost.mount(case, out / "gh"), operator_env={},
+                                    operator_home=out / "operator")
     wrong = [path for path, text in golden.changes.items() if not _write(built.path, path, text)]
     if wrong:
         raise GoldenError(f"{golden.name}: not a file of the world, or under one: {', '.join(wrong)}")

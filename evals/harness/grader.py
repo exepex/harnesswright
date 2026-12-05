@@ -132,7 +132,7 @@ def grade(adapter, page, asked, model=None, timeout=900, prompt=None, watch=None
         contained = ran = None
         try:
             contained = contain.Containment(adapter, "trigger", world, manifest.manifest(world), root=made / "run",
-                                            **containment)
+                                            code_host=None, **containment)
             result = host.run(contained, instructions(text, told), skills=[], model=model, timeout=timeout)
             clean = scrubs.Scrub.of_run(contained)  # made before the folder goes, so a refreshed credential counts
             ran, _ = evidence.reported(contained, result, clean, "grader")

@@ -165,7 +165,7 @@ def host_version(module, **containment):
     with tempfile.TemporaryDirectory(prefix="hw-round-version-") as scratch:
         (Path(scratch) / "world").mkdir()
         contained = contain.Containment(module, "trigger", Path(scratch) / "world", {}, root=Path(scratch) / "run",
-                                        **containment)
+                                        code_host=None, **containment)
         found = probes.versions(contained, [module.CLI]).get(module.CLI)
     if not found:
         raise RoundError(f"{module.NAME}: its program {module.CLI} is not found in its jail")

@@ -139,7 +139,7 @@ class FakeHost(TempCase):
             (world / "README.md").write_text("A notes app.\n")
         root = self.tmp / f"run-{len(list(self.tmp.glob('run-*')))}"
         contained = contain.Containment(adapter, mode, world, manifest.manifest(world), root=root,
-                                        operator_env={"PATH": f"{tool}:/usr/bin:/bin"},
+                                        code_host=None, operator_env={"PATH": f"{tool}:/usr/bin:/bin"},
                                         operator_home=self.tmp / "operator", host_paths=[tool], tokens=tokens)
         return host.run(contained, json.dumps(actions), skills=["haiku-writer"], timeout=120), world
 

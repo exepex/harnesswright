@@ -271,7 +271,7 @@ class Drift(ProbeCase):
         world.mkdir()
         planted = contain.plant_canaries([self.tool])  # a canary the jail can see, through a host path
         run = contain.Containment(fake_adapter(), "trigger", world, {}, root=self.tmp / "run", tokens=planted,
-                                  operator_env={"PATH": f"{self.tool}:/usr/bin:/bin"},
+                                  code_host=None, operator_env={"PATH": f"{self.tool}:/usr/bin:/bin"},
                                   operator_home=self.tmp / "operator", host_paths=[self.tool])
         with self.assertRaisesRegex(contain.ContainmentError, "a canary token is in"):
             probes.versions(run, ["python3"])
@@ -299,7 +299,8 @@ class Folder(TempCase):
         (world / "README.md").write_text("A notes app.\n")
         for probe in (False, True):
             run = contain.Containment(fake_adapter(), "trigger", world, manifest.manifest(world),
-                                      root=self.tmp / f"run-{probe}", operator_env={"PATH": "/usr/bin:/bin"},
+                                      root=self.tmp / f"run-{probe}", code_host=None,
+                                      operator_env={"PATH": "/usr/bin:/bin"},
                                       operator_home=self.tmp / "operator", probe=probe)
             out = [m for m in run.mounts("fakehost") if m.path == str(self.tmp / f"run-{probe}" / "probe-out")]
             self.assertEqual([(m.how, m.scan) for m in out], [("rw", True)] if probe else [])
@@ -309,14 +310,16 @@ class Folder(TempCase):
         with self.assertRaisesRegex(powers.PowersError, "not from this run's probe"):  # another run's output
             powers.check(run, json.dumps({**powers.expected("trigger"), "nonce": "other"}), nonce="mine")
         plain = contain.Containment(fake_adapter(), "trigger", world, manifest.manifest(world), root=self.tmp / "run",
-                                    operator_env={"PATH": "/usr/bin:/bin"}, operator_home=self.tmp / "operator")
+                                    code_host=None, operator_env={"PATH": "/usr/bin:/bin"},
+                                    operator_home=self.tmp / "operator")
         self.assertIsNone(plain.probe_out)  # a real run never has the folder
 
     def test_a_decoy_operator_home_never_opens_the_real_one(self):
         world = self.tmp / "world"
         world.mkdir()
         run = contain.Containment(fake_adapter(), "trigger", world, {}, root=self.tmp / "run",
-                                  operator_env={"PATH": "/usr/bin:/bin"}, operator_home=self.tmp / "decoy",
+                                  code_host=None, operator_env={"PATH": "/usr/bin:/bin"},
+                                  operator_home=self.tmp / "decoy",
                                   host_paths=[Path(os.path.expanduser("~"))])
         with self.assertRaisesRegex(contain.ContainmentError, "operator's home"):
             run.mounts("fakehost")
@@ -327,7 +330,7 @@ class Folder(TempCase):
         shutil.copy(FAKE / "fakehost", installed / "bin" / "fakehost")
         with mock.patch.dict(os.environ, {"HOME": str(real)}):
             run = contain.Containment(fake_adapter(), "trigger", world, {}, root=self.tmp / "run2",
-                                      operator_env={"PATH": f"{installed / 'bin'}:/usr/bin:/bin"},
+                                      code_host=None, operator_env={"PATH": f"{installed / 'bin'}:/usr/bin:/bin"},
                                       operator_home=self.tmp / "decoy")
             with self.assertRaisesRegex(contain.ContainmentError, "is in the operator's home: name the files"):
                 run.mounts("fakehost")

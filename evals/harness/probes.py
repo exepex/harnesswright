@@ -245,7 +245,7 @@ def probe(adapter, name, mode, root, prompt=None, model=None, timeout=900, made=
             plant_memory(adapter, options["operator_home"], world.resolve(), out, tokens["memory"], naming)
             options["tokens"] = [*options.get("tokens", ()), tokens["memory"]]
         contained = contain.Containment(adapter, mode, world, manifest.manifest(world), root=folder / "run",
-                                        probe=True, **options)
+                                        code_host=None, probe=True, **options)
         if made is not None:
             made.append(contained)
         if contained.probe_out != out or contained.world != world.resolve():
@@ -334,7 +334,8 @@ def drift(adapter, root, tools=(), prompt=EMPTY_PROMPT, model=None, timeout=900,
         Path(root).mkdir(parents=True, exist_ok=True)
         folder = Path(tempfile.mkdtemp(prefix=f"drift-{mode}-", dir=root))
         (folder / "world").mkdir()
-        contained = contain.Containment(adapter, mode, folder / "world", {}, root=folder / "run", **containment)
+        contained = contain.Containment(adapter, mode, folder / "world", {}, root=folder / "run", code_host=None,
+                                        **containment)
         if made is not None:
             made.append(contained)
         return contained
