@@ -287,7 +287,7 @@ class Lint(TempCase):
     def test_eval_text_is_what_the_evals_say_about_skills(self):
         evals = self.tmp / "repo" / "evals"
         paths = ("harness/README.md", "skills/x/checks/c.py", "skills/x/cases/a/case.json",
-                 "skills/x/cases/a/world/README.md", "skills/x/upstream/SKILL.md", "skills/x/answers/world/key.md", "faults/f.md", "results/r.json",
+                 "skills/x/cases/a/world/README.md", "skills/x/cases/a/thread.json", "skills/x/upstream/SKILL.md", "skills/x/answers/world/key.md", "faults/f.md", "results/r.json",
                  "goldens/g.md", "fixtures/notes/README.md")
         for path in paths:
             (evals / path).parent.mkdir(parents=True, exist_ok=True)
