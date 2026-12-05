@@ -207,6 +207,7 @@ def doubts(measures, unsettled, false_done, thresholds=THRESHOLDS):
     agent can fail)."""
     least, pooled = thresholds["min_runs"], _pooled(false_done)
     undecided = [arm for arm in COMPARING if f"{arms.BY_NAME[arm].called}_pass_rate" in measures
+                 and not measures.get("absent")  # no with-skill arm to compare: no comparison doubt
                  and any(not pooled[one]["decided"] for one in ("with_skill", arm))]
     return [f"{slot}: {count} scored run(s), {least} needed" for slot, count in sorted(measures["runs"].items())
             if count < least] + list(unsettled) + [
