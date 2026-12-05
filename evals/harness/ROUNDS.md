@@ -67,9 +67,11 @@ stays empty. `void.json` stays beside a remade bundle, so the void rate per arm 
 its audit, or a canary in any output, raises, and the round stops. A pinned run (`runs.pinned`: a task run with the
 skill or its previous version, in a round whose manifest pins the load) whose evidence proves no load
 (`evidence.loaded`) is `not loaded`, never a void: its bundle goes to `not-loaded/<n>/bundle`, never scored, and
-`not-loaded.json` lists why. It is tried once more at once; not loaded again, the slot stays unscored. When half or
-more of the pinned tries are not loaded, counted as the pinned-load rate counts them, the run gate stops the round as
-a harness fault. A pinned run's prompt starts with the adapter's lead line (`runs.lead`, through `host.lead`), which
+`not-loaded.json` lists why. It is tried once more at once; not loaded again, the slot stays unscored. When more
+than one in ten of the pinned tries are not loaded, counted as the pinned-load rate counts them, the run gate stops
+the round as a harness fault. It checks after each run, planned or extra, and stops as soon as the round can no
+longer end at or under that line, even if every pinned run left loads (`loadstop.py`).
+A pinned run's prompt starts with the adapter's lead line (`runs.lead`, through `host.lead`), which
 the run key holds with the manifest's `pinned` flag; the case keeps its own prompt, which the grader page shows.
 Every round planned now records `pinned: true`; a manifest without it resumes unpinned.
 

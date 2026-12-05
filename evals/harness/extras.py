@@ -5,8 +5,8 @@ close`, each split case it reads gets 3 more runs in each arm it reads, and ever
 rule. The plan's `extra_runs` (0, 3 or 6, `runs.extra`) caps them per case and arm, so the gate makes at most
 `extra_runs / 3` passes; 0 turns them off. Only the round's planned cases are extended, never the fault gate's
 planted runs, and a label already bound to be `incomplete` or `inconclusive` by another reason gets none. An extra
-run goes through every step a planned run does: the run with its load proof (`gates.run_one`, and the pinned-load
-stop, `gates.pinned_stop`), its checks (`gates.check_one`) and its grading with every golden mixed in
+run goes through every step a planned run does: the run with its load proof and the pinned-load stop after each
+run (`gates.run_slots`), its checks (`gates.check_one`) and its grading with every golden mixed in
 (`grades.grade`). Each pass is scheduled by the planned runs' order (`gates.order`), so the arm that goes first
 turns, and a run's number follows its case's planned and earlier extra runs.
 
@@ -73,10 +73,10 @@ def extra_gate(r):
         if not slots:
             break
         had = {slot: r.record["plan"]["runs"] + done.get(slot, 0) for slot in slots}  # numbers follow these
-        made = [gates.run_one(r, *run) for run in gates.order(r.record, r.hosts, r.cases, had, STEP)]
+        before = recorded["run"]["outcome"] + [m for found in passes for m in found["runs"]]
+        made = gates.run_slots(r, list(gates.order(r.record, r.hosts, r.cases, had, STEP)), before)
         for slot in slots:
             done[slot] = done.get(slot, 0) + STEP
-        gates.pinned_stop(r, recorded["run"]["outcome"] + [m for found in passes for m in found["runs"]] + made)
         fresh = r.runs[len(r.runs) - len(made):]
         checked = [gates.check_one(r, m) for m in fresh if m["status"] in ("kept", "made")]
         graded = grades.grade(r, fresh, r.folder / "grades" / r.attempt / f"extra-{number}")

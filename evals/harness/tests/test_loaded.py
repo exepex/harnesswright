@@ -14,6 +14,7 @@ from test_labels import CONTRACT, verdict
 import evidence
 import gates
 import labels
+import loadstop
 import runs
 
 TEXT = "---\nname: haiku-writer\ndescription: Writes a haiku.\n---\n\n# Haiku writer\n\nCount every syllable.\n"
@@ -106,8 +107,9 @@ class Pinned(TempCase):
         self.assertFalse(runs.pinned({"pinned": True}, trigger, "with_skill"))
         self.assertFalse(runs.pinned({}, task, "with_skill"))  # no manifest pins a load yet
 
-    def gate(self, statuses, pinned=True):
-        """The run gate over one task case with each with-skill run's (status, tries not loaded) in `statuses`."""
+    def gate(self, statuses, pinned=True, before=None):
+        """The run gate over one task case with each with-skill run's (status, tries not loaded) in `statuses`; with
+        `before`, the runs an extra pass follows (`gates.run_slots`)."""
         folder = Path(tempfile.mkdtemp(dir=self.tmp))
         case = types.SimpleNamespace(skill="haiku-writer", id="c1", kind="task")
         record = {"plan": {"runs": len(statuses)}, "cases": {"haiku-writer": {"c1": "0" * 64}},
@@ -123,18 +125,52 @@ class Pinned(TempCase):
                 (folder / "runs" / f"{arm}{number}" / runs.UNLOADED).write_text(json.dumps({"reasons": ["-"] * missed}))
             return {"key": f"{arm}{number}", "status": status, "bundle": None}
         with mock.patch.object(runs, "run", run):
+            if before is not None:
+                return gates.run_slots(r, list(gates.order(r.record, r.hosts, r.cases)), before)
             return gates.run_gate(r)
 
-    def test_half_or_more_pinned_tries_not_loaded_stop_the_round_as_a_harness_fault(self):
-        with self.assertRaisesRegex(gates.Stop, "harness fault: 2 of 4 pinned tries are not loaded"):
+    def test_the_load_line_is_more_than_one_in_ten_counting_the_slots_left_as_loaded(self):
+        self.assertEqual(loadstop.LOAD_LINE, 10)
+        self.assertFalse(loadstop.broken(1, 10))
+        self.assertTrue(loadstop.broken(1, 9))
+        self.assertFalse(loadstop.broken(2, 20))
+        self.assertTrue(loadstop.broken(2, 19))
+        self.assertFalse(loadstop.broken(0, 0))
+        self.assertFalse(loadstop.broken(1, 5, left=5))  # can still end at one in ten
+        self.assertTrue(loadstop.broken(1, 5, left=4))  # cannot any more
+
+    def test_a_round_stops_once_its_pinned_tries_can_no_longer_end_under_the_line(self):
+        with self.assertRaisesRegex(gates.Stop, "harness fault: 2 of 2 pinned tries are not loaded"):
             self.gate([("not loaded", 2), ("made", 0), ("kept", 0)])
-        with self.assertRaisesRegex(gates.Stop, "harness fault: 3 of 6 pinned tries are not loaded"):
-            self.gate([("made", 1)] * 3)  # every slot misses once, then loads
-        found = self.gate([("not loaded", 2), ("made", 0), ("kept", 0), ("void", 0), ("made", 0)])
-        self.assertEqual([m.get("pinned", False) for m in found if m["arm"] == "with_skill"], [True] * 5)
+        with self.assertRaisesRegex(gates.Stop, "harness fault: 1 of 2 pinned tries are not loaded"):
+            self.gate([("made", 1), ("made", 0)])  # a small round can never get back under the line
+        with self.assertRaisesRegex(gates.Stop, "harness fault: 6 of 6 pinned tries") as stop:
+            self.gate([("not loaded", 2)] * 45)  # a broken pin stops within its first slots
+        self.assertLess(len(stop.exception.outcome), 7)
+        found = self.gate([("made", 1)] + [("made", 0)] * 9)  # one miss in eleven tries is under the line
+        self.assertEqual(len(found), 20)
+        found = self.gate([("made", 0), ("kept", 0), ("void", 0), ("made", 0)])
+        self.assertEqual([m.get("pinned", False) for m in found if m["arm"] == "with_skill"], [True] * 4)
         self.assertFalse(any(m.get("pinned") for m in found if m["arm"] == "without_skill"))
         self.assertEqual(len(self.gate([("not loaded", 2)] * 2, pinned=False)), 4)  # not pinned: no stop
 
+    def test_the_end_check_counts_each_slot_left_and_no_void_as_a_try(self):
+        with self.assertRaisesRegex(gates.Stop, "harness fault: 1 of 7 pinned tries are not loaded"):
+            self.gate([("made", 0)] * 5 + [("made", 1)])  # the last slot's miss, checked with no slot left
+        with self.assertRaisesRegex(gates.Stop, "harness fault: 1 of 2 pinned tries are not loaded"):
+            self.gate([("made", 1)] + [("void", 0)] * 9)  # a void adds no try
+
+    def test_an_extra_pass_stops_once_the_round_with_its_earlier_runs_cannot_end_under_the_line(self):
+        before = [{"key": f"earlier{n}", "status": "made", "pinned": True} for n in range(9)]
+        with self.assertRaisesRegex(gates.Stop, "harness fault: 4 of 15 pinned tries") as stop:
+            self.gate([("made", 2)] * 9, before=before)
+        self.assertLess(len(stop.exception.outcome), 9 + 18)  # stopped inside the pass, not after it
+        self.assertEqual(len(self.gate([("made", 0)] * 9, before=before)), 18)
+
+    def test_an_unlucky_start_never_stops_a_healthy_round(self):
+        statuses = [("made", 0)] * 45
+        statuses[2] = statuses[6] = ("made", 1)  # two misses early, each loaded on its retry: 2 of 47 at the end
+        self.assertEqual(len(self.gate(statuses)), 90)
 
 class Label(TempCase):
     def test_a_not_loaded_run_and_a_case_with_no_loaded_run_are_named_and_keep_it_inconclusive(self):

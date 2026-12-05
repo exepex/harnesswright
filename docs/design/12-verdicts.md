@@ -118,8 +118,14 @@ A pipeline loads a skill on purpose. A round does the same, and proves it.
 - **Not loaded.** A pinned run with no proven load is `not loaded`. It is tried once more. Still not loaded, the run
   is unscored, never a skill failure and never a pass, and the label is at most `inconclusive`, naming it. A case
   with no loaded run is named the same way. `not loaded` is not a void: voids stay harness faults.
-- If half or more of a round's pinned tries are not loaded, each try counted as the pinned-load rate counts it, the
-  round stops as a harness fault: the pin is broken, not the skill. A pinned-load probe checks the pin before any real run.
+- If more than one in ten of a round's pinned tries are not loaded, each try counted as the pinned-load rate counts
+  it, the round stops as a harness fault: the pin is broken, not the skill. The run gate checks after each run
+  whether the round can still end at or under that line if every pinned run left loads, and stops it as soon as it
+  cannot. So a broken load stops the round within its first few runs, and an unlucky start never stops a healthy
+  round. Extra runs are checked the same way, after each run. In a small round one miss already crosses the line:
+  with fewer than nine pinned slots, one try that is not loaded stops it even if its retry loads, and with fewer
+  than nineteen, one slot that stays not loaded does. The stop is reported, never worked around. A pinned-load
+  probe checks the pin before any real run.
 - The label gives the pinned-load rate per arm.
 - **Trigger runs are not pinned.** Whether a host picks the skill by itself is measured by the trigger cases and
   reported as its own label line: the trigger label. A task verdict never reads it. In a trigger run an inferred
