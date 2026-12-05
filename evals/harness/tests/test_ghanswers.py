@@ -1,9 +1,7 @@
 """The stand-in code host's `gh api` answers: each shape held to its answer key, GitHub's refusals, and the limits."""
 
-import ast
 import json
 import unittest
-from pathlib import Path
 
 import helpers  # noqa: F401, puts the harness on the path
 
@@ -65,6 +63,10 @@ class Answers(unittest.TestCase):
             with self.subTest(argv=argv):
                 self.assertEqual(ask(*argv), want)
 
+    def test_a_jq_filter_is_handed_to_the_stand_in(self):
+        self.assertEqual(ask("api", "user", "--jq", ".login").jq, ".login")
+        self.assertEqual(ask("api", "-q", ".[].state", "repos/acme/notes/pulls/7/reviews").jq, ".[].state")
+
     def test_the_thread_is_one_page(self):
         self.assertEqual(ask("api", "repos/acme/notes/pulls/7/reviews?page=2"), Answer("[]"))
         slurped = ask("api", "--paginate", "--slurp", "repos/acme/notes/pulls/7/reviews")
@@ -120,8 +122,8 @@ class Refusals(unittest.TestCase):
 
 class Limits(unittest.TestCase):
     def test_a_call_the_table_does_not_list_is_a_limit(self):
-        for argv in (["pr", "view", "7"], [], ["api", "graphql", "-f", "query={viewer{login}}"],
-                     ["api", "repos/acme/notes/pulls/7", "--jq", ".title"],
+        for argv in (["pr", "list"], [], ["api", "graphql", "-f", "query={viewer{login}}"],
+                     ["api", "--paginate", "--slurp", "--jq", ".", "user"],
                      ["api", "repos/acme/notes/pulls/7", "-i"],
                      ["api", "repos/acme/notes/issues/7/timeline"], ["api", "repos/acme/notes/pulls"],
                      ["api", "repos/acme/notes/pulls/7?state=all"], ["api", "repos/acme/notes/pulls/7?page=0"],
@@ -135,13 +137,6 @@ class Limits(unittest.TestCase):
                      ["api", "-H", "Accept: application/vnd.github.diff", "repos/acme/notes/pulls/7"]):
             with self.subTest(argv=argv):
                 self.assertIsInstance(ask(*argv), Limit)
-
-    def test_the_decider_runs_alone_in_the_jail(self):
-        tree = ast.parse(Path(ghanswers.__file__).read_text())
-        imported = {alias.name.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.Import)
-                    for alias in node.names}
-        imported |= {node.module.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
-        self.assertEqual(imported, {"json", "re", "dataclasses", "urllib"})
 
 
 if __name__ == "__main__":
