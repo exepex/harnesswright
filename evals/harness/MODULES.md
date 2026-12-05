@@ -8,6 +8,7 @@ Each file of the harness and what it does. How they fit together is in [README.m
 | `cases.py` | Reads `evals/skills/NAME/cases/<case>/case.json` and checks it against one schema |
 | `registry.py` | The kit parts that list what each skill is held to: its kind, its pressure situations, and harnesswright's own checks |
 | `codehost.py` | Reads and checks a thread case's recorded pull request, `thread.json`, the one thread the stand-in code host answers from |
+| `ghanswers.py` | The stand-in code host's one decider: what `gh` prints for a call, from the thread, or a limit for a call it does not list; runs in the jail, standard library only |
 | `skills.py` | Reads a skill folder and its frontmatter, and checks that a folder holds only allowed entries |
 | `world.py` | Plans and builds both arms of a case, and proves each is exactly what the case says |
 | `internal.py` | Builds an internal skill's world: the kit's allow list at its pinned commit, without the skill under test by one rule whose dropped and rewritten lines must equal the kit's approved list, its release rebuilt and checked, every Markdown link inside the world, with the case's own files on top |

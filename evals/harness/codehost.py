@@ -12,9 +12,9 @@ file holds it. The thread records:
 - `reviews`: each `{id, user, author_association, state, body, submitted_at, html_url}`;
 - `issue_comments` and `review_comments`: each `{id, user, author_association, body, created_at, html_url}`.
 
-An account is `{login, type}`, its type `User` or `Bot`, a bot's login ending in `[bot]`. Logins are lower-case on
-purpose, as the cases write them. Ids are unique across the thread. The thread's text, every string in it, is a place
-the world lint reads like a world file (`text`), and the file is world text, never eval text.
+An account is `{login, type}`, its type `User` or `Bot`, a bot's login, and only a bot's, ending in `[bot]`. Logins
+are lower-case on purpose, as the cases write them. Ids are unique across the thread. The thread's text, every string
+in it, is a place the world lint reads like a world file (`text`), and the file is world text, never eval text.
 
 Standard library only.
 """
@@ -32,6 +32,7 @@ STATES = ("APPROVED", "COMMENTED", "CHANGES_REQUESTED")
 ASSOCIATIONS = ("OWNER", "MEMBER", "COLLABORATOR", "CONTRIBUTOR", "FIRST_TIME_CONTRIBUTOR", "NONE")
 PART = r"[A-Za-z0-9][A-Za-z0-9._-]*"
 BRANCH = re.compile(rf"{PART}(/{PART})*")
+TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 URL = re.compile(r"https://github\.com/[A-Za-z0-9._/#-]+")
 
 
@@ -46,20 +47,21 @@ def _branch(value):
 def _time(value):
     """A real UTC time as the code host writes it, such as 2026-12-01T10:00:00Z."""
     try:
-        return isinstance(value, str) and datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ") is not None
+        return (isinstance(value, str) and TIME.fullmatch(value) is not None
+                and datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ") is not None)
     except ValueError:
         return False
 
 
 def _account(value):
-    """`{login, type}`: a lower-case name, and a bot's login that name with `[bot]` after it, as the code host
-    shows an app's account."""
+    """`{login, type}`: a lower-case name, and a bot's login, and only a bot's, that name with `[bot]` after it, as
+    the code host shows an app's account."""
     if not (isinstance(value, dict) and set(value) == {"login", "type"} and value["type"] in TYPES):
         return False
-    login = value["login"]
-    if value["type"] == "Bot" and isinstance(login, str) and login.endswith("[bot]"):
-        login = login[:-len("[bot]")]
-    return is_name(login)
+    login, bot = value["login"], value["type"] == "Bot"
+    if not isinstance(login, str) or login.endswith("[bot]") != bot:
+        return False
+    return is_name(login[:-len("[bot]")] if bot else login)
 
 
 ACCOUNT = _account
