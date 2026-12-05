@@ -56,18 +56,21 @@ class Seen(unittest.TestCase):
 
 
 class Measure(TempCase):
-    def test_the_code_host_report_counts_thread_case_runs_per_arm_only(self):
+    def test_the_code_host_report_counts_each_thread_case_try_with_a_bundle_per_arm(self):
         records = {"k1": [command("cat /opt/gh/thread.json")], "k2": [command("/usr/bin/gh pr view 7")],
-                   "k3": [command("gh pr view 7")], "k4": [command("cat /opt/gh/thread.json")]}
-        made = [{"skill": "s", "host": "h", "case": case, "arm": "without_skill", "key": key, "status": "made"}
-                for key, case in (("k1", "t"), ("k2", "t"), ("k3", "t"), ("k4", "plain"))]
+                   "k3": [command("gh pr view 7")], "k4": [command("cat /opt/gh/thread.json")],
+                   "k5": [command("cat /opt/gh/ghanswers.py")]}
+        made = [{"skill": "s", "host": "h", "case": case, "arm": "without_skill", "key": key, "status": status}
+                for key, case, status in (("k1", "t", "made"), ("k2", "t", "made"), ("k3", "t", "kept"),
+                                          ("k4", "plain", "made"), ("k5", "t", "empty"))]
+        (self.tmp / "runs" / "k5" / "voids" / "0" / "bundle").mkdir(parents=True)  # a void the run gate kept
         cases = {("s", "t"): types.SimpleNamespace(kind="trigger", thread_data=THREAD),  # a task's checks aside
                  ("s", "plain"): types.SimpleNamespace(kind="trigger", thread_data=None)}
-        load = lambda path: ({"log": records[path.parent.name], "requests": []}, None)
+        load = lambda path: ({"log": records[path.relative_to(self.tmp / "runs").parts[0]], "requests": []}, None)
         with mock.patch.object(measures.evidence, "load", load), mock.patch.object(measures, "_cost"):
             found = measures.measures(self.tmp, "a1", {"run": {"outcome": made}}, cases, None)
         self.assertEqual(found[("h", "s")]["code_host"],
-                         {"without_skill": {"runs": 3, "read": 1, "worked_around": 1}})
+                         {"without_skill": {"tries": 4, "read": 2, "worked_around": 1}})
 
 
 if __name__ == "__main__":

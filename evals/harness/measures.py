@@ -24,7 +24,8 @@ Each skill on each host gets (`measures`):
   (`decided`), a check deciding first and a trusted grader answer what no check did; `undecided` counts the rest.
   It is reported here, never in the pass rate. `format_runs`, per arm and case, gives each run's [passed, asked]
   format items, which the format verdict flips run by run (`verdicts.mean`).
-- `code_host`, per arm with runs of thread cases: of those runs made (`runs`), how many read the stand-in code host
+- `code_host`, per arm with runs of thread cases: of their tries that kept a bundle (`tries`: made or kept, and
+  those the run gate kept unscored, a void's or a try not loaded), how many read the stand-in code host
   (`read`) and how many worked around it (`worked_around`), as `ghcalls.seen` reads them from each bundle. It is
   reported only, so a reader sees how often a run went past the stand-in (doc 11, Answers and approvals).
 - `cost`, per arm, of the runs made (`runs`): their `seconds` and token counts by model (`tokens`), and their
@@ -77,13 +78,19 @@ def measures(folder, attempt, gates, cases, price_file):
         own["tries"] += voids + made_now
         own["voids"] += voids
         own["cost"]["voided"] += voids
+        if case.thread_data is not None:  # every try with a bundle: kept, made, or kept unscored by the run gate
+            tried = [run_folder / runs.BUNDLE] if made_now else []
+            tried += sorted(run_folder.glob(f"{runs.VOIDS}/*/{runs.BUNDLE}"))
+            tried += sorted(run_folder.glob(f"{runs.UNLOADED_RUNS}/*/{runs.BUNDLE}"))
+            tally = own["code_host"] or {"tries": 0, "read": 0, "worked_around": 0}
+            for bundle in tried:
+                met = ghcalls.seen(evidence.load(bundle)[0])
+                tally = {key: tally[key] + (1 if key == "tries" else met[key]) for key in tally}
+            own["code_host"] = tally if tally["tries"] else None
         if not made_now:
             continue
         record, _ = evidence.load(run_folder / "bundle")
         _cost(own["cost"], record, price_file)
-        if case.thread_data is not None:
-            met, tally = ghcalls.seen(record), own["code_host"] or {"runs": 0, "read": 0, "worked_around": 0}
-            own["code_host"] = {key: tally[key] + (1 if key == "runs" else met[key]) for key in tally}
         if case.kind != "task":
             continue
         stored = json.loads((run_folder / "checks.json").read_text())
