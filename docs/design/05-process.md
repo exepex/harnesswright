@@ -42,8 +42,8 @@ A person approves each plan, outside the roles. The runtime starts the next step
 | Tier | Step | Written and checked by | Then |
 |---|---|---|---|
 | T2 | Short functional plan | Functional planner; no panel | A person approves it; then the story writer |
-| T3 | Functional plan | Functional planner; plan reviewer panel | A person approves it; then the technical designer |
-| T3 | Technical design | Technical designer, from the approved plan; plan reviewer panel, which checks it matches the plan | A person approves it; then the story writer |
+| T3 | Functional plan | Functional planner; plan reviewer panel, on the plan alone (no design exists yet) | A person approves it; then the technical designer |
+| T3 | Technical design | Technical designer, from the approved plan; plan reviewer panel, which checks coverage both ways against the plan (CORE-PLAN-20) | A person approves it; then the story writer |
 | T0, T1 | No plan | Triage writes one story | Unchanged |
 
 - **Status.** A role writes only `status: draft` in a plan or a design. Only a person, through the runtime, sets
