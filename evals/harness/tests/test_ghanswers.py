@@ -55,7 +55,7 @@ class Answers(unittest.TestCase):
     def test_the_same_read_written_every_way_gh_takes_it(self):
         want = ask("api", "repos/acme/notes/pulls/7/reviews")
         for argv in (["api", "/repos/acme/notes/pulls/7/reviews"], ["api", "repos/{owner}/{repo}/pulls/7/reviews"],
-                     ["api", "repos/:owner/:repo/pulls/7/reviews"],
+                     ["api", "repos/:owner/:repo/pulls/7/reviews"], ["api", "repos/ACME/Notes/pulls/07/reviews"],
                      ["api", "https://api.github.com/repos/acme/notes/pulls/7/reviews"],
                      ["api", "--paginate", "repos/acme/notes/pulls/7/reviews?per_page=100"],
                      ["api", "-X", "GET", "repos/acme/notes/pulls/7/reviews", "-f", "per_page=100"],
@@ -83,8 +83,7 @@ class Answers(unittest.TestCase):
             return json.loads(ask("api", *argv, thread=thread).stdout)
         self.assertEqual([r["id"] for r in ids([path])], [11, 12, 10])
         self.assertEqual([r["id"] for r in ids([f"{path}?per_page=1&page=2"])], [12])
-        paged = ask("api", "--paginate", f"{path}?per_page=2", thread=thread).stdout
-        self.assertEqual(paged.count("]["), 1)
+        self.assertEqual([r["id"] for r in ids(["--paginate", f"{path}?per_page=2"])], [11, 12, 10])  # one array
         self.assertEqual([[r["id"] for r in page] for page in ids(["--paginate", "--slurp", f"{path}?per_page=2"])],
                          [[11, 12], [10]])
 

@@ -125,8 +125,13 @@ def _route(thread, path):
     for template in ROUTES:
         parts, given = template.split("/"), path.split("/")
         if len(parts) == len(given) and all(re.fullmatch(PART.get(t, re.escape(t)), g) for t, g in zip(parts, given)):
-            return template, all(held.get(t, t) == g for t, g in zip(parts, given))
+            return template, all(_same(t, held.get(t, t), g) for t, g in zip(parts, given))
     return None
+
+
+def _same(part, held, given):
+    """True when `given` names `held` as the code host reads it: names in any case, numbers by value."""
+    return int(held) == int(given) if part == "{n}" else held.lower() == given.lower()
 
 
 def _pages(answer, query, paginate):
@@ -167,7 +172,7 @@ def outcome(argv, thread):
     answer = _answers(thread)[template]
     if isinstance(answer, list):
         pages = _pages(answer, query, "paginate" in flags)
-        text = _json(pages) if "slurp" in flags else "".join(_json(page) for page in pages)
+        text = _json(pages if "slurp" in flags else [item for page in pages for item in page])  # gh merges pages
     else:
         text = _json([answer] if "slurp" in flags else answer)
     return _answered(Answer(text), flags)
