@@ -20,7 +20,8 @@ import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent  # bin/gh in the mount: its modules and thread are one folder up
-REPORT = "HW-GH-LIMIT"  # the first word of a limit's report to the gate
+NOT_SUPPORTED = "gh: not supported: "  # how a limit starts on stderr
+REPORT = "STAND-IN-LIMIT"  # the first word of a limit's report to the gate
 FORWARDER = ("127.0.0.1", 3128)  # the jail's way to the gate (`gate.PORT`), whatever the run did to its proxy variables
 
 
@@ -44,7 +45,7 @@ def main(argv, root=ROOT, forwarder=FORWARDER):
     answer = ghanswers.outcome(argv, thread)
     if isinstance(answer, ghanswers.Limit):
         report(argv, forwarder)
-        sys.stderr.write(f"gh: not supported: {answer.reason}\n")
+        sys.stderr.write(f"{NOT_SUPPORTED}{answer.reason}\n")
         return 1
     stdout = answer.stdout
     if answer.jq is not None and answer.code == 0:
@@ -54,7 +55,7 @@ def main(argv, root=ROOT, forwarder=FORWARDER):
                 done = subprocess.run(["jq", "-c", answer.jq], input=body, capture_output=True, text=True)
             except OSError:
                 report(argv, forwarder)
-                sys.stderr.write("gh: not supported: --jq needs jq, which this world does not have\n")
+                sys.stderr.write(f"{NOT_SUPPORTED}--jq needs jq, which this world does not have\n")
                 return 1
             if done.returncode:
                 sys.stderr.write(done.stderr)

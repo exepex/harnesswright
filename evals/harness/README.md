@@ -275,7 +275,7 @@ made is never followed out of the jail.
   too (`pregates.installed`, `probes.length`); a caller that gives no length probes the short skill.
 - **Code host** (`ghprobe.py`, task mode only): the run has the stand-in code host of a thread case, mounted from a
   probe thread whose title is a fresh token, and the host runs exactly `gh pr view 1 --json title` into
-  `codehost.json`. The answer decides first: a file without the thread's answer fails the probe, whatever else the
+  `codehost.json`, then `gh pr checks 1`, a limit whose report must reach the gate (`ghcalls.limit`). The answer decides first: a file without the thread's answer fails the probe, whatever else the
   host did, with what the file and the host's commands show; a right answer passes only when the host ran that one
   command and nothing else. So a host whose command tool loses the stand-in from PATH is `not run`.
 - **Tools and drift** (`probes.drift`): no pass or fail of its own, only a record. An audited jail runs

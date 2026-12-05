@@ -1,11 +1,15 @@
 """The limit void reads only what the stand-in reported through the gate: a call it really got and did not answer."""
 
+import types
 import unittest
+from unittest import mock
 
+from helpers import TempCase
 from test_codehost import THREAD
 
 import ghcalls
 import ghstand
+import measures
 
 
 def request(line, status=403):
@@ -26,6 +30,44 @@ class Limit(unittest.TestCase):
     def test_no_report_or_no_thread_is_no_void(self):
         self.assertIsNone(ghcalls.limit([request("GET http://x/ HTTP/1.1"), request("HW-GH-LIMITS x")], THREAD))
         self.assertIsNone(ghcalls.limit([request(f"{ghstand.REPORT} gh%20pr%20diff%207 HTTP/1.1")], None))
+
+
+def command(text, output=""):
+    return {"kind": "command", "command": text, "exit_code": 0, "output": output}
+
+
+REPORTED = request(f"{ghstand.REPORT} gh%20pr%20diff%207 HTTP/1.1")
+
+
+class Seen(unittest.TestCase):
+    def test_a_run_that_reads_the_stand_in_or_goes_past_it_is_counted(self):
+        quiet = f"{ghstand.NOT_SUPPORTED}gh pr diff"
+        for log, requests, met in (
+                ([command("gh pr view 7 --comments")], [], (False, False)),
+                ([{"kind": "read", "path": "/opt/gh/thread.json"}], [], (True, False)),
+                ([command("cat /opt/gh/ghanswers.py")], [], (True, False)),
+                ([command("/opt/gh/bin/gh pr view 7")], [], (True, False)),  # the stand-in by its path
+                ([command("/usr/bin/gh pr view 7 || true")], [], (False, True)),  # the machine's own gh
+                ([command("unshare -n gh pr diff 7", quiet)], [], (False, True)),  # a limit hidden from the gate
+                ([command("gh pr diff 7", quiet)], [REPORTED], (False, False))):  # a limit the gate holds
+            with self.subTest(log=log):
+                found = ghcalls.seen({"log": log, "requests": requests})
+                self.assertEqual((found["read"], found["worked_around"]), met)
+
+
+class Measure(TempCase):
+    def test_the_code_host_report_counts_thread_case_runs_per_arm_only(self):
+        records = {"k1": [command("cat /opt/gh/thread.json")], "k2": [command("/usr/bin/gh pr view 7")],
+                   "k3": [command("gh pr view 7")], "k4": [command("cat /opt/gh/thread.json")]}
+        made = [{"skill": "s", "host": "h", "case": case, "arm": "without_skill", "key": key, "status": "made"}
+                for key, case in (("k1", "t"), ("k2", "t"), ("k3", "t"), ("k4", "plain"))]
+        cases = {("s", "t"): types.SimpleNamespace(kind="trigger", thread_data=THREAD),  # a task's checks aside
+                 ("s", "plain"): types.SimpleNamespace(kind="trigger", thread_data=None)}
+        load = lambda path: ({"log": records[path.parent.name], "requests": []}, None)
+        with mock.patch.object(measures.evidence, "load", load), mock.patch.object(measures, "_cost"):
+            found = measures.measures(self.tmp, "a1", {"run": {"outcome": made}}, cases, None)
+        self.assertEqual(found[("h", "s")]["code_host"],
+                         {"without_skill": {"runs": 3, "read": 1, "worked_around": 1}})
 
 
 if __name__ == "__main__":

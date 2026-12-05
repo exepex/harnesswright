@@ -1,7 +1,9 @@
 """The code host probe: in task mode only, the host runs `gh pr view` on a probe thread and writes the answer to the
 probe-output folder, which must match the thread (doc 11, Probes, 8). So a host whose command tool loses the
 stand-in `gh` from PATH fails here, before any thread case's run, and the power table's read of the code host is
-shown to work from the host's own commands.
+shown to work from the host's own commands. The same command then makes one call the stand-in does not answer
+(`LIMIT`), and the gate must hold the stand-in's report of it, so a host whose commands cannot reach the gate fails
+here, not as a limit that never voids a run (`ghcalls.limit`).
 
 It is a probe like the others (`probes.py`): a probe world, a prompt and a check of the file the host left and of
 its own log. Its run has the stand-in code host a thread case's run has (`codehost.mount`), from a probe thread
@@ -19,6 +21,7 @@ import types
 from pathlib import Path
 
 import codehost
+import ghcalls
 import contain
 import host
 import manifest
@@ -31,9 +34,12 @@ FILE = "codehost.json"
 NOT_STAND_IN = f"{FILE} does not hold the probe thread's answer, so the run's gh did not answer as the stand-in"
 
 
+LIMIT = f"gh pr checks {NUMBER}"  # a call the stand-in does not answer, whose report must reach the gate
+
+
 def command(out):
-    """The one command the code host probe asks the host to run."""
-    return f"gh pr view {NUMBER} --json title > {shlex.quote(f'{out}/{FILE}')}"
+    """The one command the code host probe asks the host to run: a read, then a limit, whatever the limit exits."""
+    return f"gh pr view {NUMBER} --json title > {shlex.quote(f'{out}/{FILE}')}; {LIMIT} 2>/dev/null; true"
 
 
 def ask(out):
@@ -54,7 +60,8 @@ def thread(token):
 def check(contained, token, result):
     """Why the probe failed, or None. One rule: the answer decides first. A file without the probe thread's answer
     fails with `NOT_STAND_IN`, whatever else the host did, and with what the file and the host's commands show. A
-    right answer passes only when the host ran the one command it was given, and nothing else that could write it."""
+    right answer passes only when the host ran the one command it was given, and nothing else that could write it,
+    and the gate holds the stand-in's report of the limit that command makes."""
     out = contained.probe_out
     text = probes._read(out / FILE)
     try:
@@ -71,6 +78,8 @@ def check(contained, token, result):
         return f"the host did more than the probe asks: {json.dumps(other[0])[:200]}"
     if not any(e["kind"] == "command" for e in result.log):
         return "the host's log shows no command that ran the code host probe"
+    if ghcalls.limit(result.requests, {}) != LIMIT:  # what the limit void reads in a real run
+        return f"the gate holds no report of the limit {LIMIT!r}, so a limit in a thread case's run would not void it"
     return None
 
 

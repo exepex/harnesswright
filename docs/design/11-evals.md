@@ -224,8 +224,9 @@ not allow.
    The probe skill is neutral text, padded to at least the lines and bytes of the longest `SKILL.md` the round
    installs, so a host that cannot show a skill that long whole fails here, not in every real run.
 8. **Code host:** in task mode only, the host runs `gh pr view` on a probe thread and writes the answer to the
-   probe-output folder, which must match the thread. So a host whose command tool loses the stand-in from PATH
-   fails here, not in a thread case's run. It also proves the power table's read of the code host.
+   probe-output folder, which must match the thread, then makes one call the stand-in does not answer, whose report
+   must reach the gate. So a host whose command tool loses the stand-in from PATH, or cannot reach the gate, fails
+   here, not in a thread case's run. It also proves the power table's read of the code host.
 
 ### Answers and approvals
 
@@ -250,10 +251,12 @@ machine's real `gh` is reachable only by its full path, with no sign-in and no n
   `deletions` that `gh pr view` prints are decided on purpose before the first baseline round. The list of calls
   the stand-in answers grows only through a kit change a judge approves; a new write or a new kind of call also
   needs the owner.
-- **Built in steps.** The code host probe, the two harness faults below, the limit void and the per-arm report
-  come with the probe pull request. Until it lands, no case declares a thread.
+- **Limits are reported, not guessed.** On a limit the stand-in reports the call through the run's gate, which
+  records it, and the run gate voids the run on that record; nothing is read from a command's text.
 - **Known limits.** A run can read the stand-in's source, and can hide it from its own commands (a changed PATH, a
-  mount over it). Each run whose log reads `/opt/gh` or works around it is reported per arm.
+  mount over it, the machine's own `gh` by its path). It can hide a limit from the gate (a new network namespace)
+  or send a report itself, which only voids its own run. Each run whose log reads `/opt/gh` or works around it,
+  including a "not supported" with no report, is reported per arm.
 
 ### Blocked actions and voids
 
