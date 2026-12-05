@@ -69,7 +69,8 @@ skill or its previous version, in a round whose manifest pins the load) whose ev
 (`evidence.loaded`) is `not loaded`, never a void: its bundle goes to `not-loaded/<n>/bundle`, never scored, and
 `not-loaded.json` lists why. It is tried once more at once; not loaded again, the slot stays unscored. When more
 than one in ten of the pinned tries are not loaded, counted as the pinned-load rate counts them, the run gate stops
-the round as a harness fault; it checks after each run from the tenth pinned try on, and once more at the end.
+the round as a harness fault. It checks after each run and stops as soon as the round can no longer end at or under
+that line, even if every pinned run left loads (`loadstop.py`).
 A pinned run's prompt starts with the adapter's lead line (`runs.lead`, through `host.lead`), which
 the run key holds with the manifest's `pinned` flag; the case keeps its own prompt, which the grader page shows.
 Every round planned now records `pinned: true`; a manifest without it resumes unpinned.

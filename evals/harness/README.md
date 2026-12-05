@@ -23,6 +23,7 @@ allowed connections.
 | `stated.py` | Holds a case's texts to its built world: a version is the world's v2/VERSION or one raise of it, a commit is of its history or spelled by a world file, and no world line is named by its number |
 | `teamnotes.py` | Holds a team world's notes to the team's own rules: no harnesswright rule ID or rule text outside `.harness/` |
 | `teamrelease.py` | Proves a team skill's folder, and the run-time files its world's profile asks for, against the release manifest's hashes |
+| `loadstop.py` | The load stop: the one rule for when a round stops because its pinned runs do not load the skill |
 | `lint.py` | Rejects a case whose world or prompt is unsound, from one list of what the run can see |
 | `cited.py` | What a case's expectations cite, held where it is cited; a task case has a contract expectation |
 | `textruns.py` | Text as the lint reads it: folded words and runs of consecutive words |
