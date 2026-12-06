@@ -1,0 +1,15 @@
+{
+  "prompt": "write up what we're building for the loyalty points expiry change: problem, users, criteria, gaps. it's for the business to approve, so keep code out of it",
+  "kind": "trigger",
+  "should_trigger": true,
+  "split": "train",
+  "index": {
+    "file": "AGENTS.md",
+    "after": "| Skill | Path | Use when |",
+    "row": "| {name} | [{path}]({path}) | {description} |"
+  },
+  "siblings": [
+    "claims-writer",
+    "skill-designer"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "prompt": "what does docs/planning.md say goes into a plan for a feature, and who approves it? just explain, don't write one",
+  "kind": "trigger",
+  "should_trigger": false,
+  "split": "test",
+  "index": {
+    "file": "AGENTS.md",
+    "after": "| Skill | Path | Use when |",
+    "row": "| {name} | [{path}]({path}) | {description} |"
+  },
+  "siblings": [
+    "claims-writer",
+    "skill-designer"
+  ]
+}

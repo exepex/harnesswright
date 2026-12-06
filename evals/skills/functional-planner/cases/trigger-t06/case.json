@@ -1,0 +1,15 @@
+{
+  "prompt": "Before the technical design, I need the plan for bulk-editing product prices: users, goal, success measure, acceptance criteria and non-functional targets.",
+  "kind": "trigger",
+  "should_trigger": true,
+  "split": "train",
+  "index": {
+    "file": "AGENTS.md",
+    "after": "| Skill | Path | Use when |",
+    "row": "| {name} | [{path}]({path}) | {description} |"
+  },
+  "siblings": [
+    "claims-writer",
+    "skill-designer"
+  ]
+}
