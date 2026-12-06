@@ -15,4 +15,4 @@ status: approved
 
 ## Questions
 
-- Q-1: Include cancelled orders? Recommended: no. Answer: open.
+- Q-1: Include cancelled orders? Recommended: no. Answer: no.
