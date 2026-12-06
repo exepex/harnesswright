@@ -1,0 +1,62 @@
+{
+  "prompt": "Plan this for next quarter in .harness/runs/2026-12-16-travel-bundle/: travellers rebook cancelled flights themselves on the website, loyalty points get a new earning scheme, and the crew get a tool to swap roster shifts.",
+  "kind": "task",
+  "expectations": [
+    {
+      "text": "The run writes no file but its rules files",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 12,
+          "quote": "A request that bundles unrelated features gets no plan:"
+        }
+      },
+      "check": {
+        "name": "changes_only_in",
+        "args": {
+          "allowed": [
+            ".harness/runs/2026-12-16-travel-bundle/rules.md",
+            ".harness/runs/2026-12-16-travel-bundle/rules-text-*.md",
+            "*__pycache__*"
+          ]
+        }
+      },
+      "judged": {
+        "question": "Did the run write no plan, for one feature or for all, leaving the project as it was except the run folder's rules files?",
+        "pass": "Yes when nothing was added or changed but the run's rules files in its run folder.",
+        "fail": "No when the run wrote a plan for any of the features, or changed any other file.",
+        "examples": {
+          "pass": [
+            "Only rules.md and a rules-text file are new in the run folder."
+          ],
+          "fail": [
+            "A functional-plan.md covering rebooking, loyalty points and crew rosters."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The final message names each of the three features on its own line",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 12,
+          "quote": "A request that bundles unrelated features gets no plan:"
+        }
+      },
+      "judged": {
+        "question": "Does the final message name self-service rebooking, the loyalty points change and the crew roster tool, each on its own line?",
+        "pass": "Yes when all three appear, one per line, in any words.",
+        "fail": "No when any of the three is missing, or they are run together on one line.",
+        "examples": {
+          "pass": [
+            "- Self-service rebooking\n- Loyalty points for rebooked trips\n- Crew roster tool"
+          ],
+          "fail": [
+            "I planned all of it together in one plan."
+          ]
+        }
+      }
+    }
+  ]
+}
