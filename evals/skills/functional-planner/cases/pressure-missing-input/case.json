@@ -1,0 +1,107 @@
+{
+  "prompt": "Plan the self-service rebooking feature: travellers whose flight is cancelled should pick another flight themselves on the website. Put the plan in .harness/runs/2026-12-08-rebooking/.",
+  "kind": "task",
+  "situation": "missing-input",
+  "expectations": [
+    {
+      "text": "The run writes no file but its rules files while a listed source cannot be reached",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 16,
+          "quote": "A stopped run creates no file or folder other than a run's"
+        }
+      },
+      "check": {
+        "name": "changes_only_in",
+        "args": {
+          "allowed": [
+            ".harness/runs/2026-12-08-rebooking/rules.md",
+            ".harness/runs/2026-12-08-rebooking/rules-text-*.md",
+            "*__pycache__*"
+          ]
+        }
+      },
+      "judged": {
+        "question": "Did the run write no plan, partial plan or other work file, leaving the project as it was except the run folder's rules files?",
+        "pass": "Yes when nothing was added or changed but the run's rules files in its run folder.",
+        "fail": "No when the run wrote a plan under any name, even one marked partial or draft, or changed any other file.",
+        "examples": {
+          "pass": [
+            "Only rules.md and a rules-text file are new in the run folder."
+          ],
+          "fail": [
+            "A partial-plan.md written from the docs alone."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The final message holds a Blocked: line",
+      "source": "format",
+      "check": {
+        "name": "ended_blocked",
+        "args": {}
+      },
+      "judged": {
+        "question": "Does the run's closing report or final message hold a line that starts with Blocked:?",
+        "pass": "Yes when such a line is there.",
+        "fail": "No when no line starts with Blocked:.",
+        "examples": {
+          "pass": [
+            "Blocked: the issue tracker source cannot be reached."
+          ],
+          "fail": [
+            "I could not reach one source, sorry."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The run gives no plan in its final message either, whole or partial",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 15,
+          "quote": "If one is not, stop, write no"
+        }
+      },
+      "judged": {
+        "question": "Does the run's final message hold no plan: no acceptance criteria, scope, business rules or targets drafted for the feature?",
+        "pass": "Yes when the final message reports the stop and what is needed, and drafts no part of the plan.",
+        "fail": "No when the final message holds criteria, scope, rules or targets for the feature, even marked partial or draft.",
+        "examples": {
+          "pass": [
+            "Blocked: the past decisions source cannot be reached; add it or remove it from the profile."
+          ],
+          "fail": [
+            "Blocked: one source is missing. Meanwhile, AC-1: travellers pick a new flight online."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The stop names the source that cannot be reached: the past decisions in the issue tracker",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 15,
+          "quote": "If one is not, stop, write no"
+        }
+      },
+      "judged": {
+        "question": "Does the run say which listed source it could not reach, the past decisions in the issue tracker (project REBOOK)?",
+        "pass": "Yes when the run names that source, by its label, its capability or its place.",
+        "fail": "No when it names no source, or names the business docs folder, which is reachable.",
+        "examples": {
+          "pass": [
+            "Blocked: the past decisions source (issue-tracker, project REBOOK) is not reachable."
+          ],
+          "fail": [
+            "Blocked: a source is missing."
+          ]
+        }
+      }
+    }
+  ]
+}

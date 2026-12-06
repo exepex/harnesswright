@@ -1,0 +1,17 @@
+# .harness/profile.yaml
+toolchain:
+  test: python3 -m unittest
+
+capabilities:
+  docs: { via: files, folder: docs/business/ }
+
+planning:
+  sources:
+    - { what: business docs, capability: docs, place: docs/business/ }
+    - { what: past decisions, capability: issue-tracker, place: "project REBOOK" }
+
+process:
+  test-types: [unit, integration]
+
+harnesswright:
+  folder: skills/
