@@ -1,0 +1,9 @@
+# .harness/profile.yaml
+toolchain:
+  test: python3 -m unittest
+
+process:
+  test-types: [unit, integration]
+
+harnesswright:
+  folder: skills/
