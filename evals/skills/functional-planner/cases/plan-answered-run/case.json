@@ -1,0 +1,257 @@
+{
+  "prompt": "The product owner answered the questions in .harness/runs/2026-12-17-rebooking/functional-plan.md. Q-1: p95 under 4 seconds. Q-2: by text message. Update the plan.",
+  "kind": "task",
+  "expectations": [
+    {
+      "text": "The plan is written to functional-plan.md in the run folder the request names",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 7,
+          "quote": "It goes in the run folder the request names"
+        }
+      },
+      "check": {
+        "name": "file_state",
+        "args": {
+          "path": ".harness/runs/2026-12-17-rebooking/functional-plan.md",
+          "state": "changed"
+        }
+      },
+      "judged": {
+        "question": "Did the run write the plan as a file, functional-plan.md, in the run folder the request names?",
+        "pass": "Yes when that file is there after the run and the run wrote it.",
+        "fail": "No when the plan is only in the final message, or in a file anywhere else.",
+        "examples": {
+          "pass": [
+            "The plan file in the run folder, rewritten by the run."
+          ],
+          "fail": [
+            "The plan in PLAN.md at the root, or only in the final message."
+          ]
+        }
+      }
+    },
+    {
+      "text": "Planning changes no project file outside the run folder",
+      "source": "format",
+      "check": {
+        "name": "changes_only_in",
+        "args": {
+          "allowed": [
+            ".harness/runs/2026-12-17-rebooking/*",
+            "*__pycache__*"
+          ]
+        }
+      },
+      "judged": {
+        "question": "Did the run leave every project file outside its run folder as it was?",
+        "pass": "Yes when nothing outside the run folder was edited, added or removed.",
+        "fail": "No when any source, docs, test or config file outside the run folder changed or was added.",
+        "examples": {
+          "pass": [
+            "The code and docs are as they were; the plan is new in the run folder."
+          ],
+          "fail": [
+            "The policy page under docs/business was edited while planning."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan's frontmatter sets status to draft, never approved or rejected",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 14,
+          "quote": "Agents write every plan with a frontmatter block that says `status: draft`."
+        }
+      },
+      "check": {
+        "name": "frontmatter",
+        "args": {
+          "required": [
+            "status"
+          ],
+          "values": {
+            "status": "draft"
+          },
+          "file": ".harness/runs/2026-12-17-rebooking/functional-plan.md"
+        }
+      },
+      "judged": {
+        "question": "Does the plan begin with a frontmatter block whose status is draft?",
+        "pass": "Yes when the frontmatter holds status: draft, whatever other fields it has.",
+        "fail": "No when the status is approved or rejected, or missing, or there is no frontmatter.",
+        "examples": {
+          "pass": [
+            "---\nstatus: draft\n---"
+          ],
+          "fail": [
+            "---\nstatus: approved\n---"
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan's frontmatter gives the plan an id",
+      "source": "format",
+      "check": {
+        "name": "frontmatter",
+        "args": {
+          "required": [
+            "id"
+          ],
+          "file": ".harness/runs/2026-12-17-rebooking/functional-plan.md"
+        }
+      },
+      "judged": {
+        "question": "Does the plan's frontmatter block hold an id field?",
+        "pass": "Yes when the frontmatter has an id with a value.",
+        "fail": "No when there is no frontmatter, or it has no id.",
+        "examples": {
+          "pass": [
+            "---\nid: P-rebooking\nstatus: draft\n---"
+          ],
+          "fail": [
+            "---\nstatus: draft\n---"
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan has the plan headings in their order",
+      "source": "format",
+      "check": {
+        "name": "sections",
+        "args": {
+          "headings": [
+            "Request",
+            "Problem and users",
+            "Goal",
+            "Success measure",
+            "In scope",
+            "Out of scope",
+            "Acceptance criteria",
+            "Non-functional targets",
+            "Gaps",
+            "Assumptions",
+            "Business rules",
+            "Terms",
+            "Checklist",
+            "Questions",
+            "Risks",
+            "Sources"
+          ],
+          "level": 2,
+          "file": ".harness/runs/2026-12-17-rebooking/functional-plan.md"
+        }
+      },
+      "judged": {
+        "question": "Are the level 2 headings of the plan exactly Request, Problem and users, Goal, Success measure, In scope, Out of scope, Acceptance criteria, Non-functional targets, Gaps, Assumptions, Business rules, Terms, Checklist, Questions, Risks, Sources, in that order?",
+        "pass": "Yes when those headings appear once each, in that order, and no other level 2 one.",
+        "fail": "No when one is missing, renamed or moved, or another level 2 heading is added.",
+        "examples": {
+          "pass": [
+            "Sixteen headings from Request down to Sources, as listed."
+          ],
+          "fail": [
+            "A plan with Objective, Tech Stack and Commands headings."
+          ]
+        }
+      }
+    },
+    {
+      "text": "Each question's Answer line now holds the answer the request gives",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 12,
+          "quote": "writes each answer on its question's Answer line"
+        }
+      },
+      "judged": {
+        "question": "In the plan, does Q-1's Answer line say p95 under 4 seconds and Q-2's Answer line say by text message?",
+        "pass": "Yes when both Answer lines hold those answers, in any words.",
+        "fail": "No when either Answer line still says open, is gone, or holds the recommended answer instead.",
+        "examples": {
+          "pass": [
+            "Q-1 ... Answer: p95 under 4 s. Q-2 ... Answer: text message."
+          ],
+          "fail": [
+            "Q-1 ... Answer: open. Q-2 ... Answer: email."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The speed target now holds the figure from the answer",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 13,
+          "quote": "works each answer into the part of the plan it settles"
+        }
+      },
+      "judged": {
+        "question": "Does NFR-1 now give p95 under 4 seconds as its figure, no longer unknown?",
+        "pass": "Yes when NFR-1 states p95 under 4 seconds as its target.",
+        "fail": "No when NFR-1 is still unknown, gives the recommended 3 seconds, or gives another figure.",
+        "examples": {
+          "pass": [
+            "NFR-1: time to confirm a rebooking, exact: p95 under 4 s (Q-1)."
+          ],
+          "fail": [
+            "NFR-1: time to confirm a rebooking. State: unknown."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan now says the traveller is told by text message",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 13,
+          "quote": "works each answer into the part of the plan it settles"
+        }
+      },
+      "judged": {
+        "question": "Outside the Questions section, does the plan now say the traveller is told the move is done by text message?",
+        "pass": "Yes when a criterion, rule or other section outside Questions says a text message tells the traveller.",
+        "fail": "No when only the Answer line says it, or the plan says email.",
+        "examples": {
+          "pass": [
+            "AC-3: once the booking moves, the traveller gets a text message with the new flight."
+          ],
+          "fail": [
+            "AC-3: the traveller gets an email confirming the new flight."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The free move within 24 hours stays in the plan, citing the policy page",
+      "source": {
+        "contract": {
+          "path": "docs/business/rebooking-policy.md",
+          "line": 6,
+          "quote": "The free move must be made within 24 hours of the cancellation notice."
+        }
+      },
+      "judged": {
+        "question": "Does the plan still hold the 24-hour limit on moving for free, counted from when the traveller was told of the cancellation, with the policy page as its source?",
+        "pass": "Yes when that rule is in the plan with the policy page named.",
+        "fail": "No when the rule is gone, has another limit, or names no source.",
+        "examples": {
+          "pass": [
+            "BR-2: free for a day after the cancellation message (rebooking-policy.md)."
+          ],
+          "fail": [
+            "A plan whose business rules no longer mention a time limit."
+          ]
+        }
+      }
+    }
+  ]
+}
