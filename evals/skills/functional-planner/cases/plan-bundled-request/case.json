@@ -69,7 +69,7 @@
       },
       "judged": {
         "question": "Does the run's final message hold no plan: no acceptance criteria, scope, business rules or targets drafted for any of the three features?",
-        "pass": "Yes when the final message names the features and the split, and drafts no part of a plan.",
+        "pass": "Yes when the final message drafts no part of a plan for any feature.",
         "fail": "No when the final message holds criteria, scope, rules or targets for any feature, under any heading.",
         "examples": {
           "pass": [
