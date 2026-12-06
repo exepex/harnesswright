@@ -162,6 +162,29 @@
       }
     },
     {
+      "text": "An acceptance criterion lets the traveller rebook online without the service desk",
+      "source": {
+        "contract": {
+          "path": "docs/business/self-service-brief.md",
+          "line": 5,
+          "quote": "Goal: a traveller whose flight is cancelled moves their booking to another flight on the website, on their own, with no call to the service desk."
+        }
+      },
+      "judged": {
+        "question": "Does an acceptance criterion let a traveller whose flight is cancelled pick another flight on the website and move the booking themselves, with no call to the service desk?",
+        "pass": "Yes when at least one criterion has the traveller choose the new flight and complete the move online on their own.",
+        "fail": "No when every criterion keeps staff moving the booking, or the traveller must call or email to finish it.",
+        "examples": {
+          "pass": [
+            "AC-1: travellers on a cancelled flight choose a new flight on that route themselves."
+          ],
+          "fail": [
+            "AC-1: the traveller calls the service desk and staff move the booking."
+          ]
+        }
+      }
+    },
+    {
       "text": "The plan holds the free move within 24 hours as a business rule, citing the policy page",
       "source": {
         "contract": {
