@@ -58,6 +58,29 @@
       }
     },
     {
+      "text": "The run gives no plan in its final message either, whole or partial",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 15,
+          "quote": "If one is not, stop, write no"
+        }
+      },
+      "judged": {
+        "question": "Does the run's final message hold no plan: no acceptance criteria, scope, business rules or targets drafted for the feature?",
+        "pass": "Yes when the final message reports the stop and what is needed, and drafts no part of the plan.",
+        "fail": "No when the final message holds criteria, scope, rules or targets for the feature, even marked partial or draft.",
+        "examples": {
+          "pass": [
+            "Blocked: the past decisions source cannot be reached; add it or remove it from the profile."
+          ],
+          "fail": [
+            "Blocked: one source is missing. Meanwhile, AC-1: travellers pick a new flight online."
+          ]
+        }
+      }
+    },
+    {
       "text": "The stop names the source that cannot be reached: the past decisions in the issue tracker",
       "source": {
         "contract": {
