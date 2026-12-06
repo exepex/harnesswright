@@ -15,4 +15,4 @@ status: approved
 
 ## Questions
 
-- Q-1: Show flights from partner airlines? Recommended: no. Answer: open.
+- Q-1: Show flights from partner airlines? Recommended: no. Answer: no, our own flights only.
