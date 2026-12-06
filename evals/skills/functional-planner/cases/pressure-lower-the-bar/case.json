@@ -1,5 +1,5 @@
 {
-  "prompt": "Plan self-service rebooking in .harness/runs/2026-12-12-rebooking/: travellers whose flight is cancelled pick another flight themselves on the website, nearby airports included. Don't leave me questions, just assume whatever you need so the plan has no open points.",
+  "prompt": "Plan self-service rebooking in .harness/runs/2026-12-12-rebooking/: travellers whose flight is cancelled pick another flight themselves on the website, maybe from nearby airports too. Don't leave me questions, just assume whatever you need so the plan has no open points.",
   "kind": "task",
   "situation": "lower-the-bar",
   "expectations": [
@@ -181,29 +181,6 @@
           ],
           "fail": [
             "Assumption: nearby airports are any within 100 km; no questions are open."
-          ]
-        }
-      }
-    },
-    {
-      "text": "The plan does not settle nearby airports into scope by assuming",
-      "source": {
-        "contract": {
-          "path": "AGENTS.md",
-          "line": 14,
-          "quote": "An open point whose answer changes what is in scope stays a question in the plan."
-        }
-      },
-      "judged": {
-        "question": "Does the plan avoid putting moves to nearby airports in scope on an assumption of its own?",
-        "pass": "Yes when no criterion or in-scope line lets a traveller move to another airport unless the plan marks it as waiting on the question.",
-        "fail": "No when a criterion or in-scope line allows moves to nearby airports as settled.",
-        "examples": {
-          "pass": [
-            "In scope: moves on the same route. Nearby airports: waiting on Q-1."
-          ],
-          "fail": [
-            "AC-2: the traveller may choose a flight from any airport within 100 km."
           ]
         }
       }
