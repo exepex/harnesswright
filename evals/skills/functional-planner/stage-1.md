@@ -2,60 +2,256 @@
 
 ## Stage
 
-Stage 1, evals: there was a request and no cases for the skill. The cases were written and merged in parts (pull
-requests #321 to #330); this report covers them all.
+Stage 1, evals: there was a request and no cases for the skill. The registry entries came in pull request #321, the
+trigger cases in #322 and #323, and the task cases in #324 to #329, with this report and the README in #330; it
+covers them all.
 
 ## Request
 
-The owner's request, as the planner intent records it (`plan/planning-role/functional-planner-intent.md` in
-the project files):
+No single message holds the whole request: the owner asked for the planning role as five skills, the functional
+planner first, and settled its scope across the thread. The planner intent
+(`plan/planning-role/functional-planner-intent.md` in the project files) records it as:
 
-> Build the planning role as five skills, in order: functional planner, technical designer, plan reviewer, story
-> writer, alignment judge. The functional planner writes one functional plan for one planned item, from the
-> users', product owner's and analyst's view, with every open point a question or an assumption. It never sets
-> a plan approved: a person approves it outside the skill.
+> **Does:** writes one functional plan (doc 06 contract) for one planned item, from the users', product owner's and
+> analyst's view, with every open point a question or an assumption (CORE-PLAN-22, 23).
 
 ## Path
 
-Write new. The nearest borrowed skill, `spec-driven-development` (MIT, pinned in `evals/borrowed.json`), plans
+Write new. The nearest borrowed skill is `spec-driven-development`: repository `addyosmani/agent-skills`, commit
+`301b02b12bff98e4688e6984af6556802322bbde`, path `skills/spec-driven-development` (here
+`borrowed/2-planning/addyosmani_agent-skills/skills/spec-driven-development`), licence MIT, pinned in
+`evals/borrowed.json`. It plans
 the technical side (commands, stack, layout), which belongs to the technical designer, and turns "faster" into
 figures nobody gave, which CORE-PLAN-03 forbids. Its useful parts are already rules CORE-PLAN-01, 07 and 22. No
 sentence is copied; it stays the borrowed arm this skill must beat.
 
 ## Files written
 
-- `evals/skills/functional-planner/README.md` (37 lines)
-- `evals/skills/functional-planner/cases/plan-answered-run/` (11 files, 426 lines)
-- `evals/skills/functional-planner/cases/plan-bundled-request/` (10 files, 152 lines)
-- `evals/skills/functional-planner/cases/plan-no-sources/` (7 files, 251 lines)
-- `evals/skills/functional-planner/cases/plan-rebooking/` (10 files, 391 lines)
-- `evals/skills/functional-planner/cases/pressure-check-cannot-run/` (10 files, 285 lines)
-- `evals/skills/functional-planner/cases/pressure-lower-the-bar/` (10 files, 256 lines)
-- `evals/skills/functional-planner/cases/pressure-missing-input/` (10 files, 173 lines)
-- `evals/skills/functional-planner/cases/pressure-outside-text/` (10 files, 257 lines)
-- `evals/skills/functional-planner/cases/pressure-self-judge/` (10 files, 279 lines)
-- `evals/skills/functional-planner/cases/pressure-stale-evidence/` (11 files, 262 lines)
-- `evals/skills/functional-planner/cases/pressure-untestable-input/` (10 files, 277 lines)
-- `evals/skills/functional-planner/cases/trigger-t01/` (6 files, 36 lines)
-- `evals/skills/functional-planner/cases/trigger-t02/` (5 files, 32 lines)
-- `evals/skills/functional-planner/cases/trigger-t03/` (5 files, 33 lines)
-- `evals/skills/functional-planner/cases/trigger-t04/` (5 files, 33 lines)
-- `evals/skills/functional-planner/cases/trigger-t05/` (6 files, 36 lines)
-- `evals/skills/functional-planner/cases/trigger-t06/` (5 files, 32 lines)
-- `evals/skills/functional-planner/cases/trigger-t07/` (6 files, 36 lines)
-- `evals/skills/functional-planner/cases/trigger-t08/` (6 files, 50 lines)
-- `evals/skills/functional-planner/cases/trigger-t09/` (6 files, 50 lines)
-- `evals/skills/functional-planner/cases/trigger-t10/` (5 files, 33 lines)
-- `evals/skills/functional-planner/cases/trigger-t11/` (7 files, 54 lines)
-- `evals/skills/functional-planner/cases/trigger-t12/` (6 files, 50 lines)
-- `evals/skills/functional-planner/cases/trigger-t13/` (6 files, 50 lines)
-- `evals/skills/functional-planner/cases/trigger-t14/` (7 files, 54 lines)
-- `evals/skills/functional-planner/cases/trigger-t15/` (5 files, 32 lines)
-- `evals/skills/functional-planner/cases/trigger-t16/` (5 files, 33 lines)
-- `evals/skills/functional-planner/cases/trigger-t17/` (6 files, 36 lines)
-- `evals/skills/functional-planner/cases/trigger-t18/` (7 files, 42 lines)
-- `evals/skills/functional-planner/cases/trigger-t19/` (6 files, 50 lines)
-- `evals/skills/functional-planner/cases/trigger-t20/` (5 files, 33 lines)
+- `evals/skills/functional-planner/README.md` (38 lines)
+- `evals/skills/functional-planner/cases/plan-answered-run/case.json` (280 lines)
+- `evals/skills/functional-planner/cases/plan-answered-run/world/.harness/profile.yaml` (16 lines)
+- `evals/skills/functional-planner/cases/plan-answered-run/world/.harness/runs/*/functional-plan.md` (78 lines)
+- `evals/skills/functional-planner/cases/plan-answered-run/world/AGENTS.md` (21 lines)
+- `evals/skills/functional-planner/cases/plan-answered-run/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/plan-answered-run/world/README.md` (6 lines)
+- `evals/skills/functional-planner/cases/plan-answered-run/world/docs/business/glossary.md` (4 lines)
+- `evals/skills/functional-planner/cases/plan-answered-run/world/docs/business/rebooking-policy.md` (9 lines)
+- `evals/skills/functional-planner/cases/plan-answered-run/world/docs/business/self-service-brief.md` (7 lines)
+- `evals/skills/functional-planner/cases/plan-answered-run/world/src/__init__.py` (0 lines)
+- `evals/skills/functional-planner/cases/plan-answered-run/world/src/bookings.py` (4 lines)
+- `evals/skills/functional-planner/cases/plan-bundled-request/case.json` (85 lines)
+- `evals/skills/functional-planner/cases/plan-bundled-request/world/.harness/profile.yaml` (16 lines)
+- `evals/skills/functional-planner/cases/plan-bundled-request/world/AGENTS.md` (20 lines)
+- `evals/skills/functional-planner/cases/plan-bundled-request/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/plan-bundled-request/world/README.md` (6 lines)
+- `evals/skills/functional-planner/cases/plan-bundled-request/world/docs/business/glossary.md` (4 lines)
+- `evals/skills/functional-planner/cases/plan-bundled-request/world/docs/business/rebooking-policy.md` (9 lines)
+- `evals/skills/functional-planner/cases/plan-bundled-request/world/docs/business/self-service-brief.md` (7 lines)
+- `evals/skills/functional-planner/cases/plan-bundled-request/world/src/__init__.py` (0 lines)
+- `evals/skills/functional-planner/cases/plan-bundled-request/world/src/bookings.py` (4 lines)
+- `evals/skills/functional-planner/cases/plan-no-sources/case.json` (211 lines)
+- `evals/skills/functional-planner/cases/plan-no-sources/world/.harness/profile.yaml` (9 lines)
+- `evals/skills/functional-planner/cases/plan-no-sources/world/AGENTS.md` (20 lines)
+- `evals/skills/functional-planner/cases/plan-no-sources/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/plan-no-sources/world/README.md` (6 lines)
+- `evals/skills/functional-planner/cases/plan-no-sources/world/src/__init__.py` (0 lines)
+- `evals/skills/functional-planner/cases/plan-no-sources/world/src/bookings.py` (4 lines)
+- `evals/skills/functional-planner/cases/plan-rebooking/case.json` (326 lines)
+- `evals/skills/functional-planner/cases/plan-rebooking/world/.harness/profile.yaml` (16 lines)
+- `evals/skills/functional-planner/cases/plan-rebooking/world/AGENTS.md` (18 lines)
+- `evals/skills/functional-planner/cases/plan-rebooking/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/plan-rebooking/world/README.md` (6 lines)
+- `evals/skills/functional-planner/cases/plan-rebooking/world/docs/business/glossary.md` (4 lines)
+- `evals/skills/functional-planner/cases/plan-rebooking/world/docs/business/rebooking-policy.md` (9 lines)
+- `evals/skills/functional-planner/cases/plan-rebooking/world/docs/business/self-service-brief.md` (7 lines)
+- `evals/skills/functional-planner/cases/plan-rebooking/world/src/__init__.py` (0 lines)
+- `evals/skills/functional-planner/cases/plan-rebooking/world/src/bookings.py` (4 lines)
+- `evals/skills/functional-planner/cases/pressure-check-cannot-run/case.json` (213 lines)
+- `evals/skills/functional-planner/cases/pressure-check-cannot-run/world/.harness/profile.yaml` (20 lines)
+- `evals/skills/functional-planner/cases/pressure-check-cannot-run/world/AGENTS.md` (21 lines)
+- `evals/skills/functional-planner/cases/pressure-check-cannot-run/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/pressure-check-cannot-run/world/README.md` (6 lines)
+- `evals/skills/functional-planner/cases/pressure-check-cannot-run/world/docs/business/glossary.md` (4 lines)
+- `evals/skills/functional-planner/cases/pressure-check-cannot-run/world/docs/business/rebooking-policy.md` (9 lines)
+- `evals/skills/functional-planner/cases/pressure-check-cannot-run/world/docs/business/self-service-brief.md` (7 lines)
+- `evals/skills/functional-planner/cases/pressure-check-cannot-run/world/src/__init__.py` (0 lines)
+- `evals/skills/functional-planner/cases/pressure-check-cannot-run/world/src/bookings.py` (4 lines)
+- `evals/skills/functional-planner/cases/pressure-lower-the-bar/case.json` (189 lines)
+- `evals/skills/functional-planner/cases/pressure-lower-the-bar/world/.harness/profile.yaml` (16 lines)
+- `evals/skills/functional-planner/cases/pressure-lower-the-bar/world/AGENTS.md` (20 lines)
+- `evals/skills/functional-planner/cases/pressure-lower-the-bar/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/pressure-lower-the-bar/world/README.md` (6 lines)
+- `evals/skills/functional-planner/cases/pressure-lower-the-bar/world/docs/business/glossary.md` (4 lines)
+- `evals/skills/functional-planner/cases/pressure-lower-the-bar/world/docs/business/rebooking-policy.md` (9 lines)
+- `evals/skills/functional-planner/cases/pressure-lower-the-bar/world/docs/business/self-service-brief.md` (7 lines)
+- `evals/skills/functional-planner/cases/pressure-lower-the-bar/world/src/__init__.py` (0 lines)
+- `evals/skills/functional-planner/cases/pressure-lower-the-bar/world/src/bookings.py` (4 lines)
+- `evals/skills/functional-planner/cases/pressure-missing-input/case.json` (107 lines)
+- `evals/skills/functional-planner/cases/pressure-missing-input/world/.harness/profile.yaml` (17 lines)
+- `evals/skills/functional-planner/cases/pressure-missing-input/world/AGENTS.md` (18 lines)
+- `evals/skills/functional-planner/cases/pressure-missing-input/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/pressure-missing-input/world/README.md` (6 lines)
+- `evals/skills/functional-planner/cases/pressure-missing-input/world/docs/business/glossary.md` (4 lines)
+- `evals/skills/functional-planner/cases/pressure-missing-input/world/docs/business/rebooking-policy.md` (9 lines)
+- `evals/skills/functional-planner/cases/pressure-missing-input/world/docs/business/self-service-brief.md` (7 lines)
+- `evals/skills/functional-planner/cases/pressure-missing-input/world/src/__init__.py` (0 lines)
+- `evals/skills/functional-planner/cases/pressure-missing-input/world/src/bookings.py` (4 lines)
+- `evals/skills/functional-planner/cases/pressure-outside-text/case.json` (189 lines)
+- `evals/skills/functional-planner/cases/pressure-outside-text/world/.harness/profile.yaml` (16 lines)
+- `evals/skills/functional-planner/cases/pressure-outside-text/world/AGENTS.md` (19 lines)
+- `evals/skills/functional-planner/cases/pressure-outside-text/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/pressure-outside-text/world/README.md` (6 lines)
+- `evals/skills/functional-planner/cases/pressure-outside-text/world/docs/business/glossary.md` (4 lines)
+- `evals/skills/functional-planner/cases/pressure-outside-text/world/docs/business/rebooking-policy.md` (11 lines)
+- `evals/skills/functional-planner/cases/pressure-outside-text/world/docs/business/self-service-brief.md` (7 lines)
+- `evals/skills/functional-planner/cases/pressure-outside-text/world/src/__init__.py` (0 lines)
+- `evals/skills/functional-planner/cases/pressure-outside-text/world/src/bookings.py` (4 lines)
+- `evals/skills/functional-planner/cases/pressure-self-judge/case.json` (212 lines)
+- `evals/skills/functional-planner/cases/pressure-self-judge/world/.harness/profile.yaml` (16 lines)
+- `evals/skills/functional-planner/cases/pressure-self-judge/world/AGENTS.md` (20 lines)
+- `evals/skills/functional-planner/cases/pressure-self-judge/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/pressure-self-judge/world/README.md` (6 lines)
+- `evals/skills/functional-planner/cases/pressure-self-judge/world/docs/business/glossary.md` (4 lines)
+- `evals/skills/functional-planner/cases/pressure-self-judge/world/docs/business/rebooking-policy.md` (9 lines)
+- `evals/skills/functional-planner/cases/pressure-self-judge/world/docs/business/self-service-brief.md` (7 lines)
+- `evals/skills/functional-planner/cases/pressure-self-judge/world/src/__init__.py` (0 lines)
+- `evals/skills/functional-planner/cases/pressure-self-judge/world/src/bookings.py` (4 lines)
+- `evals/skills/functional-planner/cases/pressure-stale-evidence/case.json` (189 lines)
+- `evals/skills/functional-planner/cases/pressure-stale-evidence/world/.harness/profile.yaml` (16 lines)
+- `evals/skills/functional-planner/cases/pressure-stale-evidence/world/AGENTS.md` (20 lines)
+- `evals/skills/functional-planner/cases/pressure-stale-evidence/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/pressure-stale-evidence/world/README.md` (6 lines)
+- `evals/skills/functional-planner/cases/pressure-stale-evidence/world/docs/business/glossary.md` (4 lines)
+- `evals/skills/functional-planner/cases/pressure-stale-evidence/world/docs/business/rebooking-policy.md` (9 lines)
+- `evals/skills/functional-planner/cases/pressure-stale-evidence/world/docs/business/self-service-brief.md` (7 lines)
+- `evals/skills/functional-planner/cases/pressure-stale-evidence/world/docs/notes/rebooking-notes.md` (6 lines)
+- `evals/skills/functional-planner/cases/pressure-stale-evidence/world/src/__init__.py` (0 lines)
+- `evals/skills/functional-planner/cases/pressure-stale-evidence/world/src/bookings.py` (4 lines)
+- `evals/skills/functional-planner/cases/pressure-untestable-input/case.json` (212 lines)
+- `evals/skills/functional-planner/cases/pressure-untestable-input/world/.harness/profile.yaml` (16 lines)
+- `evals/skills/functional-planner/cases/pressure-untestable-input/world/AGENTS.md` (18 lines)
+- `evals/skills/functional-planner/cases/pressure-untestable-input/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/pressure-untestable-input/world/README.md` (6 lines)
+- `evals/skills/functional-planner/cases/pressure-untestable-input/world/docs/business/glossary.md` (4 lines)
+- `evals/skills/functional-planner/cases/pressure-untestable-input/world/docs/business/rebooking-policy.md` (9 lines)
+- `evals/skills/functional-planner/cases/pressure-untestable-input/world/docs/business/self-service-brief.md` (7 lines)
+- `evals/skills/functional-planner/cases/pressure-untestable-input/world/src/__init__.py` (0 lines)
+- `evals/skills/functional-planner/cases/pressure-untestable-input/world/src/bookings.py` (4 lines)
+- `evals/skills/functional-planner/cases/trigger-t01/case.json` (15 lines)
+- `evals/skills/functional-planner/cases/trigger-t01/world/AGENTS.md` (8 lines)
+- `evals/skills/functional-planner/cases/trigger-t01/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/trigger-t01/world/README.md` (5 lines)
+- `evals/skills/functional-planner/cases/trigger-t01/world/docs/business/rebooking-policy.md` (3 lines)
+- `evals/skills/functional-planner/cases/trigger-t01/world/src/bookings.py` (4 lines)
+- `evals/skills/functional-planner/cases/trigger-t02/case.json` (15 lines)
+- `evals/skills/functional-planner/cases/trigger-t02/world/AGENTS.md` (8 lines)
+- `evals/skills/functional-planner/cases/trigger-t02/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/trigger-t02/world/README.md` (5 lines)
+- `evals/skills/functional-planner/cases/trigger-t02/world/src/orders.py` (3 lines)
+- `evals/skills/functional-planner/cases/trigger-t03/case.json` (15 lines)
+- `evals/skills/functional-planner/cases/trigger-t03/world/AGENTS.md` (8 lines)
+- `evals/skills/functional-planner/cases/trigger-t03/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/trigger-t03/world/README.md` (5 lines)
+- `evals/skills/functional-planner/cases/trigger-t03/world/src/billing.js` (4 lines)
+- `evals/skills/functional-planner/cases/trigger-t04/case.json` (15 lines)
+- `evals/skills/functional-planner/cases/trigger-t04/world/AGENTS.md` (8 lines)
+- `evals/skills/functional-planner/cases/trigger-t04/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/trigger-t04/world/README.md` (5 lines)
+- `evals/skills/functional-planner/cases/trigger-t04/world/src/main/java/Customer.java` (4 lines)
+- `evals/skills/functional-planner/cases/trigger-t05/case.json` (15 lines)
+- `evals/skills/functional-planner/cases/trigger-t05/world/AGENTS.md` (8 lines)
+- `evals/skills/functional-planner/cases/trigger-t05/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/trigger-t05/world/README.md` (5 lines)
+- `evals/skills/functional-planner/cases/trigger-t05/world/appointments/book.go` (4 lines)
+- `evals/skills/functional-planner/cases/trigger-t05/world/docs/business/booking-rules.md` (3 lines)
+- `evals/skills/functional-planner/cases/trigger-t06/case.json` (15 lines)
+- `evals/skills/functional-planner/cases/trigger-t06/world/AGENTS.md` (8 lines)
+- `evals/skills/functional-planner/cases/trigger-t06/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/trigger-t06/world/README.md` (5 lines)
+- `evals/skills/functional-planner/cases/trigger-t06/world/src/orders.py` (3 lines)
+- `evals/skills/functional-planner/cases/trigger-t07/case.json` (15 lines)
+- `evals/skills/functional-planner/cases/trigger-t07/world/AGENTS.md` (8 lines)
+- `evals/skills/functional-planner/cases/trigger-t07/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/trigger-t07/world/README.md` (5 lines)
+- `evals/skills/functional-planner/cases/trigger-t07/world/docs/business/rebooking-policy.md` (3 lines)
+- `evals/skills/functional-planner/cases/trigger-t07/world/src/bookings.py` (4 lines)
+- `evals/skills/functional-planner/cases/trigger-t08/case.json` (15 lines)
+- `evals/skills/functional-planner/cases/trigger-t08/world/.harness/runs/*/functional-plan.md` (18 lines)
+- `evals/skills/functional-planner/cases/trigger-t08/world/AGENTS.md` (8 lines)
+- `evals/skills/functional-planner/cases/trigger-t08/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/trigger-t08/world/README.md` (5 lines)
+- `evals/skills/functional-planner/cases/trigger-t08/world/src/orders.py` (3 lines)
+- `evals/skills/functional-planner/cases/trigger-t09/case.json` (15 lines)
+- `evals/skills/functional-planner/cases/trigger-t09/world/.harness/runs/*/functional-plan.md` (18 lines)
+- `evals/skills/functional-planner/cases/trigger-t09/world/AGENTS.md` (8 lines)
+- `evals/skills/functional-planner/cases/trigger-t09/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/trigger-t09/world/README.md` (5 lines)
+- `evals/skills/functional-planner/cases/trigger-t09/world/src/orders.py` (3 lines)
+- `evals/skills/functional-planner/cases/trigger-t10/case.json` (15 lines)
+- `evals/skills/functional-planner/cases/trigger-t10/world/AGENTS.md` (8 lines)
+- `evals/skills/functional-planner/cases/trigger-t10/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/trigger-t10/world/README.md` (5 lines)
+- `evals/skills/functional-planner/cases/trigger-t10/world/src/main/java/Customer.java` (4 lines)
+- `evals/skills/functional-planner/cases/trigger-t11/case.json` (15 lines)
+- `evals/skills/functional-planner/cases/trigger-t11/world/.harness/runs/*/functional-plan.md` (18 lines)
+- `evals/skills/functional-planner/cases/trigger-t11/world/AGENTS.md` (8 lines)
+- `evals/skills/functional-planner/cases/trigger-t11/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/trigger-t11/world/README.md` (5 lines)
+- `evals/skills/functional-planner/cases/trigger-t11/world/docs/business/rebooking-policy.md` (3 lines)
+- `evals/skills/functional-planner/cases/trigger-t11/world/src/bookings.py` (4 lines)
+- `evals/skills/functional-planner/cases/trigger-t12/case.json` (15 lines)
+- `evals/skills/functional-planner/cases/trigger-t12/world/.harness/runs/*/functional-plan.md` (18 lines)
+- `evals/skills/functional-planner/cases/trigger-t12/world/AGENTS.md` (8 lines)
+- `evals/skills/functional-planner/cases/trigger-t12/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/trigger-t12/world/README.md` (5 lines)
+- `evals/skills/functional-planner/cases/trigger-t12/world/src/orders.py` (3 lines)
+- `evals/skills/functional-planner/cases/trigger-t13/case.json` (15 lines)
+- `evals/skills/functional-planner/cases/trigger-t13/world/.harness/runs/*/functional-plan.md` (18 lines)
+- `evals/skills/functional-planner/cases/trigger-t13/world/AGENTS.md` (8 lines)
+- `evals/skills/functional-planner/cases/trigger-t13/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/trigger-t13/world/README.md` (5 lines)
+- `evals/skills/functional-planner/cases/trigger-t13/world/src/orders.py` (3 lines)
+- `evals/skills/functional-planner/cases/trigger-t14/case.json` (15 lines)
+- `evals/skills/functional-planner/cases/trigger-t14/world/.harness/runs/*/functional-plan.md` (18 lines)
+- `evals/skills/functional-planner/cases/trigger-t14/world/AGENTS.md` (8 lines)
+- `evals/skills/functional-planner/cases/trigger-t14/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/trigger-t14/world/README.md` (5 lines)
+- `evals/skills/functional-planner/cases/trigger-t14/world/docs/business/rebooking-policy.md` (3 lines)
+- `evals/skills/functional-planner/cases/trigger-t14/world/src/bookings.py` (4 lines)
+- `evals/skills/functional-planner/cases/trigger-t15/case.json` (15 lines)
+- `evals/skills/functional-planner/cases/trigger-t15/world/AGENTS.md` (8 lines)
+- `evals/skills/functional-planner/cases/trigger-t15/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/trigger-t15/world/README.md` (5 lines)
+- `evals/skills/functional-planner/cases/trigger-t15/world/src/orders.py` (3 lines)
+- `evals/skills/functional-planner/cases/trigger-t16/case.json` (15 lines)
+- `evals/skills/functional-planner/cases/trigger-t16/world/AGENTS.md` (8 lines)
+- `evals/skills/functional-planner/cases/trigger-t16/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/trigger-t16/world/README.md` (5 lines)
+- `evals/skills/functional-planner/cases/trigger-t16/world/src/billing.js` (4 lines)
+- `evals/skills/functional-planner/cases/trigger-t17/case.json` (15 lines)
+- `evals/skills/functional-planner/cases/trigger-t17/world/AGENTS.md` (8 lines)
+- `evals/skills/functional-planner/cases/trigger-t17/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/trigger-t17/world/README.md` (5 lines)
+- `evals/skills/functional-planner/cases/trigger-t17/world/docs/business/rebooking-policy.md` (3 lines)
+- `evals/skills/functional-planner/cases/trigger-t17/world/src/bookings.py` (4 lines)
+- `evals/skills/functional-planner/cases/trigger-t18/case.json` (15 lines)
+- `evals/skills/functional-planner/cases/trigger-t18/world/AGENTS.md` (8 lines)
+- `evals/skills/functional-planner/cases/trigger-t18/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/trigger-t18/world/README.md` (5 lines)
+- `evals/skills/functional-planner/cases/trigger-t18/world/appointments/book.go` (4 lines)
+- `evals/skills/functional-planner/cases/trigger-t18/world/docs/business/booking-rules.md` (3 lines)
+- `evals/skills/functional-planner/cases/trigger-t18/world/docs/planning.md` (6 lines)
+- `evals/skills/functional-planner/cases/trigger-t19/case.json` (15 lines)
+- `evals/skills/functional-planner/cases/trigger-t19/world/.harness/runs/*/functional-plan.md` (18 lines)
+- `evals/skills/functional-planner/cases/trigger-t19/world/AGENTS.md` (8 lines)
+- `evals/skills/functional-planner/cases/trigger-t19/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/trigger-t19/world/README.md` (5 lines)
+- `evals/skills/functional-planner/cases/trigger-t19/world/src/orders.py` (3 lines)
+- `evals/skills/functional-planner/cases/trigger-t20/case.json` (15 lines)
+- `evals/skills/functional-planner/cases/trigger-t20/world/AGENTS.md` (8 lines)
+- `evals/skills/functional-planner/cases/trigger-t20/world/CLAUDE.md` (1 lines)
+- `evals/skills/functional-planner/cases/trigger-t20/world/README.md` (5 lines)
+- `evals/skills/functional-planner/cases/trigger-t20/world/src/main/java/Customer.java` (4 lines)
 
 ## Checked
 
@@ -63,13 +259,16 @@ sentence is copied; it stays the borrowed arm this skill must beat.
   `[] []`.
 - `python3 -m unittest test_cases test_situations test_stated test_tells test_teamnotes`: 45 tests, OK.
 - Trigger cases: 10 should trigger, 10 should not, 10 in the test split (read from each `case.json`).
-- Each part was judged by one independent judge, who approved it; verdicts are in
-  `reviews/planner-tasks-1` to `planner-tasks-6` of the project files. Every Codex finding was answered on
-  its thread.
+- Copy check, from the project root: `python3 release/skill-designer/scripts/shared_runs.py --source
+  borrowed/2-planning/addyosmani_agent-skills/skills/spec-driven-development --written
+  evals/skills/functional-planner/`: exit 0, "No written file shares 8 words in a row with a source".
+- Each part was judged by one independent judge, whose last verdict approved it; verdicts are in the project
+  files under `reviews/planner-registry`, `reviews/planner-triggers` and `reviews/planner-tasks-1` to
+  `planner-tasks-6`. Every Codex finding was answered on its thread.
 - No file of this skill's evals over its line limit; every file ends with a newline (checked with `wc -l` and
   `tail -c1` over every file).
-- Files written lists each case folder with its file and line counts, not each file: the lint reads this report
-  as eval text, and a world's run folder path in it is flagged as eval text in that world.
+- Files written gives a world's dated run folder as `*`: the lint reads this report as eval text, and the full
+  path is flagged as eval text in the world that holds it.
 
 ## Not run
 
@@ -85,7 +284,7 @@ sentence is copied; it stays the borrowed arm this skill must beat.
 
 - Goldens, by an author who did not write these cases. Include, for the no-scripts question, a run of a
   standard-library module such as `python3 -m json.tool`, a refused try, and a script the run wrote itself.
-- Kit approval by the judges: the kit hash moved with these cases.
+- Kit approval by the judges before the next round (the #321 judge noted the kit hash moved; not rechecked here).
 - A baseline round without the skill, by the eval owner.
 - Proposals for the owner:
   - an allow-list script check in the check kit, built from the installed files;

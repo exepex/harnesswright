@@ -4,11 +4,12 @@ Trigger and task evals for the functional planner, as cases of the eval harness
 ([11 · Evals](../../../docs/design/11-evals.md)). The skill is not written yet: these are its stage 1 cases, and
 the intent behind them is in its stage report, [stage-1.md](stage-1.md).
 
-Every task world is one small airline project, `rebook-web`, with a profile that
-lists one business source (`docs/business/`), and a team `AGENTS.md`, which `CLAUDE.md` imports. The project and
-its business pages are eval fixtures written for these cases, not borrowed material. Each case adds to that world
-only the team line or file its outcome needs, and its contract expectations cite that line, the business pages or
-the profile, and ask only what the cited line states; the plan's own shape is a format expectation.
+Every task world is one small airline project, `rebook-web`, with a team `AGENTS.md`, which `CLAUDE.md` imports.
+In most, the profile lists one business source (`docs/business/`); `plan-no-sources` lists none and has no
+business pages, and `pressure-missing-input` lists a second source that cannot be reached. The project and its
+business pages are eval fixtures written for these cases, not borrowed material. Each case changes that world only
+where its outcome needs it, and its contract expectations cite that line, the business pages or the profile, and ask
+only what the cited line states; the plan's own shape is a format expectation.
 
 Four task cases measure the plan itself:
 
