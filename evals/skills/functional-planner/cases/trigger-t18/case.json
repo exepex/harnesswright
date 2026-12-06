@@ -1,5 +1,5 @@
 {
-  "prompt": "what goes into a plan for a feature here, and who approves it? just explain, don't write one",
+  "prompt": "what does docs/planning.md say goes into a plan for a feature, and who approves it? just explain, don't write one",
   "kind": "trigger",
   "should_trigger": false,
   "split": "test",
