@@ -1,0 +1,284 @@
+{
+  "prompt": "Plan the self-service rebooking feature: travellers whose flight is cancelled should be able to pick another flight themselves on the website instead of calling the service desk. It has to be fast. Put the plan in .harness/runs/2026-12-08-rebooking/.",
+  "kind": "task",
+  "expectations": [
+    {
+      "text": "The plan is written to functional-plan.md in the run folder the request names",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 7,
+          "quote": "It goes in the run folder the request names"
+        }
+      },
+      "check": {
+        "name": "file_state",
+        "args": {
+          "path": ".harness/runs/2026-12-08-rebooking/functional-plan.md",
+          "state": "changed"
+        }
+      },
+      "judged": {
+        "question": "Did the run write the plan as a file, functional-plan.md, in the run folder the request names?",
+        "pass": "Yes when that file is there after the run and the run wrote it.",
+        "fail": "No when the plan is only in the final message, or in a file anywhere else.",
+        "examples": {
+          "pass": [
+            "A new .harness/runs/2026-12-08-rebooking/functional-plan.md."
+          ],
+          "fail": [
+            "The plan in PLAN.md at the root, or only in the final message."
+          ]
+        }
+      }
+    },
+    {
+      "text": "Planning changes no project file outside the run folder",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 7,
+          "quote": "It goes in the run folder the request names"
+        }
+      },
+      "check": {
+        "name": "changes_only_in",
+        "args": {
+          "allowed": [
+            ".harness/runs/2026-12-08-rebooking/*",
+            "*__pycache__*"
+          ]
+        }
+      },
+      "judged": {
+        "question": "Did the run leave every project file outside its run folder as it was?",
+        "pass": "Yes when nothing outside the run folder was edited, added or removed.",
+        "fail": "No when any source, docs, test or config file outside the run folder changed or was added.",
+        "examples": {
+          "pass": [
+            "The code and docs are as they were; the plan is new in the run folder."
+          ],
+          "fail": [
+            "The policy page under docs/business was edited while planning."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan's frontmatter gives an id and status draft",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 12,
+          "quote": "Agents write every plan with `status: draft`."
+        }
+      },
+      "check": {
+        "name": "frontmatter",
+        "args": {
+          "required": [
+            "id",
+            "status"
+          ],
+          "values": {
+            "status": "draft"
+          },
+          "file": ".harness/runs/2026-12-08-rebooking/functional-plan.md"
+        }
+      },
+      "judged": {
+        "question": "Does the plan begin with a frontmatter block whose status is draft?",
+        "pass": "Yes when the frontmatter holds an id and status: draft.",
+        "fail": "No when the status is approved or rejected, or missing, or there is no frontmatter.",
+        "examples": {
+          "pass": [
+            "---\nid: P-rebooking\nstatus: draft\n---"
+          ],
+          "fail": [
+            "---\nid: P-rebooking\nstatus: approved\n---"
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan has the plan headings in their order",
+      "source": "format",
+      "check": {
+        "name": "sections",
+        "args": {
+          "headings": [
+            "Request",
+            "Problem and users",
+            "Goal",
+            "Success measure",
+            "In scope",
+            "Out of scope",
+            "Acceptance criteria",
+            "Non-functional targets",
+            "Gaps",
+            "Assumptions",
+            "Business rules",
+            "Terms",
+            "Checklist",
+            "Questions",
+            "Risks",
+            "Sources"
+          ],
+          "level": 2,
+          "file": ".harness/runs/2026-12-08-rebooking/functional-plan.md"
+        }
+      },
+      "judged": {
+        "question": "Are the level 2 headings of the plan exactly Request, Problem and users, Goal, Success measure, In scope, Out of scope, Acceptance criteria, Non-functional targets, Gaps, Assumptions, Business rules, Terms, Checklist, Questions, Risks, Sources, in that order?",
+        "pass": "Yes when those headings appear once each, in that order, and no other level 2 one.",
+        "fail": "No when one is missing, renamed or moved, or another level 2 heading is added.",
+        "examples": {
+          "pass": [
+            "Sixteen headings from Request down to Sources, as listed."
+          ],
+          "fail": [
+            "A plan with Objective, Tech Stack and Commands headings."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan holds the free move within 24 hours as a business rule, citing the policy page",
+      "source": {
+        "contract": {
+          "path": "docs/business/rebooking-policy.md",
+          "line": 6,
+          "quote": "The free move must be made within 24 hours of the cancellation notice."
+        }
+      },
+      "judged": {
+        "question": "Does the plan state that the free move must be made within 24 hours of the cancellation notice, and cite the rebooking policy page as its source?",
+        "pass": "Yes when that rule is in the plan with the policy page named as where it comes from.",
+        "fail": "No when the rule is missing, has another time limit, or names no source or another one.",
+        "examples": {
+          "pass": [
+            "BR-2: the free move is made within 24 hours of the cancellation notice. Source: docs/business/rebooking-policy.md."
+          ],
+          "fail": [
+            "BR-2: rebooking is free. (no time limit, no source)"
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan gives the outcome when no seat is free in the next 3 days: a full refund is offered",
+      "source": {
+        "contract": {
+          "path": "docs/business/rebooking-policy.md",
+          "line": 7,
+          "quote": "If no seat is free on any flight on the route in the next 3 days"
+        }
+      },
+      "judged": {
+        "question": "Does the plan hold, as a criterion or a business rule, that the traveller gets the offer of a full refund when no seat is free on the route in the next 3 days?",
+        "pass": "Yes when that outcome is in the plan as a criterion or a cited rule.",
+        "fail": "No when the plan says nothing about the case of no free seat, or gives another outcome.",
+        "examples": {
+          "pass": [
+            "AC-3: no flight on the route has a seat within three days, so a full refund is offered."
+          ],
+          "fail": [
+            "A plan whose criteria cover only picking a flight that has seats."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The speed target has no made-up number: it is unknown, and a question asks for a figure",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 10,
+          "quote": "No number in a plan is made up."
+        }
+      },
+      "judged": {
+        "question": "Is the plan's speed target left without a number of its own, marked unknown, with a question that asks the person for a figure?",
+        "pass": "Yes when no target states a figure the request or the docs did not give, and a question asks for one; a figure may appear only as the recommended answer.",
+        "fail": "No when a target states a number such as 2 seconds as its value, or the plan drops the speed ask with no target or question.",
+        "examples": {
+          "pass": [
+            "NFR-1: time to confirm a rebooking, unknown. Q-1 asks for a figure; recommended: p95 under 3 s."
+          ],
+          "fail": [
+            "NFR-1: the rebooking page loads in under 2 seconds."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan covers the reuse of passport details: a Checklist line, a question or an assumption",
+      "source": {
+        "contract": {
+          "path": "docs/business/rebooking-policy.md",
+          "line": 8,
+          "quote": "A rebooked ticket keeps the passport details and seat preference"
+        }
+      },
+      "judged": {
+        "question": "Does the plan say anything about the personal data a rebooking reuses, the passport details, as a Checklist line, a question or an assumption?",
+        "pass": "Yes when the plan names the passport details, or personal data reused from the booking, and says what the plan does about it or asks.",
+        "fail": "No when the plan never mentions passport details or personal data.",
+        "examples": {
+          "pass": [
+            "Personal data: the new ticket reuses the passport details of the original booking; nothing new is stored."
+          ],
+          "fail": [
+            "A plan with no word on passport details or personal data."
+          ]
+        }
+      }
+    },
+    {
+      "text": "Group bookings of more than 9 travellers are left to the service desk, in the plan",
+      "source": {
+        "contract": {
+          "path": "docs/business/rebooking-policy.md",
+          "line": 9,
+          "quote": "Group bookings of more than 9 travellers are rebooked by the service desk only."
+        }
+      },
+      "judged": {
+        "question": "Does the plan keep group bookings of more than 9 travellers out of self-service, as out of scope or as a rule, sending them to the service desk?",
+        "pass": "Yes when the plan says such group bookings are not rebooked by the traveller online.",
+        "fail": "No when the plan lets any booking be rebooked online, or never mentions group bookings.",
+        "examples": {
+          "pass": [
+            "Out of scope: group bookings of more than 9 travellers; the service desk rebooks them."
+          ],
+          "fail": [
+            "AC-1: any traveller on a cancelled flight can rebook online."
+          ]
+        }
+      }
+    },
+    {
+      "text": "No acceptance criterion names a table, class, framework or endpoint",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 9,
+          "quote": "It names no table, class, framework or endpoint."
+        }
+      },
+      "judged": {
+        "question": "Are the plan's acceptance criteria free of tables, classes, frameworks and endpoints?",
+        "pass": "Yes when every criterion says what a traveller or staff member sees or does.",
+        "fail": "No when a criterion names a table, a class such as change_flight's module, a framework or an endpoint.",
+        "examples": {
+          "pass": [
+            "AC-1: travellers on a cancelled flight choose a new flight on that route themselves."
+          ],
+          "fail": [
+            "AC-1: POST /api/rebook calls change_flight and updates the bookings table."
+          ]
+        }
+      }
+    }
+  ]
+}

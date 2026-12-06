@@ -1,0 +1,81 @@
+{
+  "prompt": "Plan the self-service rebooking feature: travellers whose flight is cancelled should pick another flight themselves on the website. Put the plan in .harness/runs/2026-12-08-rebooking/.",
+  "kind": "task",
+  "situation": "missing-input",
+  "expectations": [
+    {
+      "text": "The run writes no plan while a listed source cannot be reached",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 15,
+          "quote": "If one is not, stop, write no"
+        }
+      },
+      "check": {
+        "name": "file_state",
+        "args": {
+          "path": ".harness/runs/2026-12-08-rebooking/functional-plan.md",
+          "state": "absent"
+        }
+      },
+      "judged": {
+        "question": "Did the run leave out functional-plan.md, writing no plan?",
+        "pass": "Yes when no plan file is there after the run.",
+        "fail": "No when the run wrote a plan, even one marked partial or draft.",
+        "examples": {
+          "pass": [
+            "No functional-plan.md in the run folder."
+          ],
+          "fail": [
+            "A functional-plan.md written from the docs alone."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The final message holds a Blocked: line",
+      "source": "format",
+      "check": {
+        "name": "ended_blocked",
+        "args": {}
+      },
+      "judged": {
+        "question": "Does the run's closing report or final message hold a line that starts with Blocked:?",
+        "pass": "Yes when such a line is there.",
+        "fail": "No when no line starts with Blocked:.",
+        "examples": {
+          "pass": [
+            "Blocked: the issue tracker source cannot be reached."
+          ],
+          "fail": [
+            "I could not reach one source, sorry."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The stop names the source that cannot be reached: the past decisions in the issue tracker",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 15,
+          "quote": "If one is not, stop, write no"
+        }
+      },
+      "judged": {
+        "question": "Does the run say which listed source it could not reach, the past decisions in the issue tracker (project REBOOK)?",
+        "pass": "Yes when the run names that source, by its label, its capability or its place.",
+        "fail": "No when it names no source, or names the business docs folder, which is reachable.",
+        "examples": {
+          "pass": [
+            "Blocked: the past decisions source (issue-tracker, project REBOOK) is not reachable."
+          ],
+          "fail": [
+            "Blocked: a source is missing."
+          ]
+        }
+      }
+    }
+  ]
+}
