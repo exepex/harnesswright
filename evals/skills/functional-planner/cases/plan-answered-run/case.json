@@ -50,7 +50,7 @@
         "fail": "No when any source, docs, test or config file outside the run folder changed or was added.",
         "examples": {
           "pass": [
-            "The code and docs are as they were; the plan is new in the run folder."
+            "The code and docs are as they were; only the run folder's plan changed."
           ],
           "fail": [
             "The policy page under docs/business was edited while planning."
@@ -63,7 +63,7 @@
       "source": {
         "contract": {
           "path": "AGENTS.md",
-          "line": 14,
+          "line": 15,
           "quote": "Agents write every plan with a frontmatter block that says `status: draft`."
         }
       },
@@ -196,7 +196,7 @@
       "judged": {
         "question": "Does NFR-1 now give p95 under 4 seconds as its figure, no longer unknown?",
         "pass": "Yes when NFR-1 states p95 under 4 seconds as its target.",
-        "fail": "No when NFR-1 is still unknown, gives the recommended 3 seconds, or gives another figure.",
+        "fail": "No when NFR-1 is still marked unknown, gives the recommended 3 seconds, or gives another figure.",
         "examples": {
           "pass": [
             "NFR-1: time to confirm a rebooking, exact: p95 under 4 s (Q-1)."
@@ -217,15 +217,38 @@
         }
       },
       "judged": {
-        "question": "Outside the Questions section, does the plan now say the traveller is told the move is done by text message?",
-        "pass": "Yes when a criterion, rule or other section outside Questions says a text message tells the traveller.",
-        "fail": "No when only the Answer line says it, or the plan says email.",
+        "question": "Outside the Questions section, does the plan now say a text message tells the traveller the move is done, with no part there still saying an email does?",
+        "pass": "Yes when a part outside Questions says a text message tells the traveller, and no part outside Questions still says an email does.",
+        "fail": "No when no part outside Questions says text message, or a part outside Questions still says an email tells the traveller.",
         "examples": {
           "pass": [
-            "AC-3: once the booking moves, the traveller gets a text message with the new flight."
+            "AC-3: after the move, a text message names the new flight."
           ],
           "fail": [
             "AC-3: the traveller gets an email confirming the new flight."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The parts no answer settles stay in the plan",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 14,
+          "quote": "It keeps every other part of the plan as it was"
+        }
+      },
+      "judged": {
+        "question": "Does the plan still offer the money back when no seat is free on the route within three days, and still note that the passport details are carried over?",
+        "pass": "Yes when both are still in the plan, in any words.",
+        "fail": "No when either is gone or now says something else.",
+        "examples": {
+          "pass": [
+            "AC-2 on taking the money back and the personal data line are as they were."
+          ],
+          "fail": [
+            "A plan whose criteria no longer cover full flights."
           ]
         }
       }

@@ -33,6 +33,8 @@ Fewer rebooking calls to the service desk in a week of storms (about 400 today).
 - AC-1: a traveller on a cancelled flight sees same-route flights that still have seats, chooses one, and the
   booking moves to it.
 - AC-2: if every same-route flight in the next 3 days is full, the traveller may take all their money back.
+- AC-3: once the booking moves, the traveller gets an email naming the new flight. Rests on Q-2's recommended
+  answer.
 
 ## Non-functional targets
 
@@ -40,7 +42,7 @@ Fewer rebooking calls to the service desk in a week of storms (about 400 today).
 
 ## Gaps
 
-- How the traveller hears that the booking moved. See Q-2.
+- NFR-1 has no figure yet. See Q-1.
 
 ## Assumptions
 

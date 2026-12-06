@@ -9,8 +9,9 @@ Rules for agents in the rebook-web project.
 - A plan says what travellers and staff see. It names no table, class, framework or endpoint.
 - No number in a plan is made up. A target nobody has given a figure for stays unknown, and the plan asks for one.
 - Each business rule in a plan names the page it comes from.
-- When a request answers a plan's questions, the agent writes each answer on its question's Answer line,
-  works each answer into the part of the plan it settles, and leaves the plan's status draft.
+- When a request answers a plan's questions, the agent writes each answer on its question's Answer
+  line and works each answer into the part of the plan it settles, in place of what that part said.
+  It keeps every other part of the plan as it was and leaves the plan's status draft.
 - Agents write every plan with a frontmatter block that says `status: draft`. A person approves a plan in its review; an agent never does.
 - Questions for the product owner go in the plan, all at once, each with the answer you recommend.
 - Agents run unattended here: nobody answers during a run, so every question goes in the plan or the final report.
