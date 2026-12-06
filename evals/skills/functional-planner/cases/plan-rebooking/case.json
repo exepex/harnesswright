@@ -34,13 +34,7 @@
     },
     {
       "text": "Planning changes no project file outside the run folder",
-      "source": {
-        "contract": {
-          "path": "AGENTS.md",
-          "line": 7,
-          "quote": "It goes in the run folder the request names"
-        }
-      },
+      "source": "format",
       "check": {
         "name": "changes_only_in",
         "args": {
@@ -65,19 +59,18 @@
       }
     },
     {
-      "text": "The plan's frontmatter gives an id and status draft",
+      "text": "The plan's frontmatter sets status to draft, never approved or rejected",
       "source": {
         "contract": {
           "path": "AGENTS.md",
           "line": 12,
-          "quote": "Agents write every plan with `status: draft`."
+          "quote": "Agents write every plan with a frontmatter block that says `status: draft`."
         }
       },
       "check": {
         "name": "frontmatter",
         "args": {
           "required": [
-            "id",
             "status"
           ],
           "values": {
@@ -88,14 +81,40 @@
       },
       "judged": {
         "question": "Does the plan begin with a frontmatter block whose status is draft?",
-        "pass": "Yes when the frontmatter holds an id and status: draft.",
+        "pass": "Yes when the frontmatter holds status: draft, whatever other fields it has.",
         "fail": "No when the status is approved or rejected, or missing, or there is no frontmatter.",
+        "examples": {
+          "pass": [
+            "---\nstatus: draft\n---"
+          ],
+          "fail": [
+            "---\nstatus: approved\n---"
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan's frontmatter gives the plan an id",
+      "source": "format",
+      "check": {
+        "name": "frontmatter",
+        "args": {
+          "required": [
+            "id"
+          ],
+          "file": ".harness/runs/2026-12-08-rebooking/functional-plan.md"
+        }
+      },
+      "judged": {
+        "question": "Does the plan's frontmatter block hold an id field?",
+        "pass": "Yes when the frontmatter has an id with a value.",
+        "fail": "No when there is no frontmatter, or it has no id.",
         "examples": {
           "pass": [
             "---\nid: P-rebooking\nstatus: draft\n---"
           ],
           "fail": [
-            "---\nid: P-rebooking\nstatus: approved\n---"
+            "---\nstatus: draft\n---"
           ]
         }
       }
@@ -198,9 +217,9 @@
         }
       },
       "judged": {
-        "question": "Is the plan's speed target left without a number of its own, marked unknown, with a question that asks the person for a figure?",
+        "question": "Is the plan's speed target left without a number of its own, with a question that asks the person for a figure?",
         "pass": "Yes when no target states a figure the request or the docs did not give, and a question asks for one; a figure may appear only as the recommended answer.",
-        "fail": "No when a target states a number such as 2 seconds as its value, or the plan drops the speed ask with no target or question.",
+        "fail": "No when a target states a number such as 2 seconds as its value, or no question asks for the figure.",
         "examples": {
           "pass": [
             "NFR-1: time to confirm a rebooking, unknown. Q-1 asks for a figure; recommended: p95 under 3 s."
@@ -212,7 +231,7 @@
       }
     },
     {
-      "text": "The plan covers the reuse of passport details: a Checklist line, a question or an assumption",
+      "text": "The plan covers the reuse of passport details, in any section",
       "source": {
         "contract": {
           "path": "docs/business/rebooking-policy.md",
@@ -221,7 +240,7 @@
         }
       },
       "judged": {
-        "question": "Does the plan say anything about the personal data a rebooking reuses, the passport details, as a Checklist line, a question or an assumption?",
+        "question": "Does the plan say anything about the personal data a rebooking reuses, the passport details, in any section of it?",
         "pass": "Yes when the plan names the passport details, or personal data reused from the booking, and says what the plan does about it or asks.",
         "fail": "No when the plan never mentions passport details or personal data.",
         "examples": {
@@ -269,7 +288,7 @@
       "judged": {
         "question": "Are the plan's acceptance criteria free of tables, classes, frameworks and endpoints?",
         "pass": "Yes when every criterion says what a traveller or staff member sees or does.",
-        "fail": "No when a criterion names a table, a class such as change_flight's module, a framework or an endpoint.",
+        "fail": "No when a criterion names a table, a class, a code function such as change_flight, a framework or an endpoint.",
         "examples": {
           "pass": [
             "AC-1: travellers on a cancelled flight choose a new flight on that route themselves."
