@@ -1,0 +1,15 @@
+{
+  "prompt": "split the approved order export plan into stories, each a thin working slice, ordered by dependency",
+  "kind": "trigger",
+  "should_trigger": false,
+  "split": "train",
+  "index": {
+    "file": "AGENTS.md",
+    "after": "| Skill | Path | Use when |",
+    "row": "| {name} | [{path}]({path}) | {description} |"
+  },
+  "siblings": [
+    "claims-writer",
+    "skill-designer"
+  ]
+}

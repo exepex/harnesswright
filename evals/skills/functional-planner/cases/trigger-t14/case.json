@@ -1,0 +1,15 @@
+{
+  "prompt": "check that the stories for rebooking cover every acceptance criterion of the plan, and that no story adds anything the plan doesn't have",
+  "kind": "trigger",
+  "should_trigger": false,
+  "split": "train",
+  "index": {
+    "file": "AGENTS.md",
+    "after": "| Skill | Path | Use when |",
+    "row": "| {name} | [{path}]({path}) | {description} |"
+  },
+  "siblings": [
+    "claims-writer",
+    "skill-designer"
+  ]
+}

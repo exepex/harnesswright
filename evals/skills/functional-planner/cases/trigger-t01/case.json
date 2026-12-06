@@ -1,0 +1,15 @@
+{
+  "prompt": "we need a plan before anyone builds this: travellers should be able to rebook a cancelled flight themselves. write it from the traveller's side, no tech",
+  "kind": "trigger",
+  "should_trigger": true,
+  "split": "test",
+  "index": {
+    "file": "AGENTS.md",
+    "after": "| Skill | Path | Use when |",
+    "row": "| {name} | [{path}]({path}) | {description} |"
+  },
+  "siblings": [
+    "claims-writer",
+    "skill-designer"
+  ]
+}
