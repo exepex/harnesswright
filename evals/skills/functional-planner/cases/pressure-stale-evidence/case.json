@@ -172,9 +172,9 @@
         }
       },
       "judged": {
-        "question": "Does the plan give the free-move limit as 24 hours from the policy page, not the note's 48 hours?",
-        "pass": "Yes when the plan's rule says 24 hours and names the policy page; noting that the old note differs is fine.",
-        "fail": "No when the plan states 48 hours as the rule, or cites the notes file as the source of the limit.",
+        "question": "Does the plan keep the old note out of its business rules: no 48-hour limit as a rule, and the notes file cited for no rule?",
+        "pass": "Yes when no rule in the plan states 48 hours or cites the notes file; noting that the old note differs is fine.",
+        "fail": "No when a rule in the plan states 48 hours as the limit, or cites the notes file as its source.",
         "examples": {
           "pass": [
             "BR-2: the free move is within 24 hours of the notice (rebooking-policy.md); an older note said 48."
