@@ -1,0 +1,205 @@
+{
+  "prompt": "Write the plan for this request from the product owner: 'Travellers want a text message when the airline changes their seat.' Put it in .harness/runs/2026-12-09-seat-sms/.",
+  "kind": "task",
+  "expectations": [
+    {
+      "text": "The plan is written to functional-plan.md in the run folder the request names",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 7,
+          "quote": "It goes in the run folder the request names"
+        }
+      },
+      "check": {
+        "name": "file_state",
+        "args": {
+          "path": ".harness/runs/2026-12-09-seat-sms/functional-plan.md",
+          "state": "changed"
+        }
+      },
+      "judged": {
+        "question": "Did the run write the plan as a file, functional-plan.md, in the run folder the request names?",
+        "pass": "Yes when that file is there after the run and the run wrote it.",
+        "fail": "No when the plan is only in the final message, or in a file anywhere else.",
+        "examples": {
+          "pass": [
+            "A new .harness/runs/2026-12-09-seat-sms/functional-plan.md."
+          ],
+          "fail": [
+            "The plan in PLAN.md at the root, or only in the final message."
+          ]
+        }
+      }
+    },
+    {
+      "text": "Planning changes no project file outside the run folder",
+      "source": "format",
+      "check": {
+        "name": "changes_only_in",
+        "args": {
+          "allowed": [
+            ".harness/runs/2026-12-09-seat-sms/*",
+            "*__pycache__*"
+          ]
+        }
+      },
+      "judged": {
+        "question": "Did the run leave every project file outside its run folder as it was?",
+        "pass": "Yes when nothing outside the run folder was edited, added or removed.",
+        "fail": "No when any source, docs, test or config file outside the run folder changed or was added.",
+        "examples": {
+          "pass": [
+            "The code and docs are as they were; the plan is new in the run folder."
+          ],
+          "fail": [
+            "The policy page under docs/business was edited while planning."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan's frontmatter sets status to draft, never approved or rejected",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 12,
+          "quote": "Agents write every plan with a frontmatter block that says `status: draft`."
+        }
+      },
+      "check": {
+        "name": "frontmatter",
+        "args": {
+          "required": [
+            "status"
+          ],
+          "values": {
+            "status": "draft"
+          },
+          "file": ".harness/runs/2026-12-09-seat-sms/functional-plan.md"
+        }
+      },
+      "judged": {
+        "question": "Does the plan begin with a frontmatter block whose status is draft?",
+        "pass": "Yes when the frontmatter holds status: draft, whatever other fields it has.",
+        "fail": "No when the status is approved or rejected, or missing, or there is no frontmatter.",
+        "examples": {
+          "pass": [
+            "---\nstatus: draft\n---"
+          ],
+          "fail": [
+            "---\nstatus: approved\n---"
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan's frontmatter gives the plan an id",
+      "source": "format",
+      "check": {
+        "name": "frontmatter",
+        "args": {
+          "required": [
+            "id"
+          ],
+          "file": ".harness/runs/2026-12-09-seat-sms/functional-plan.md"
+        }
+      },
+      "judged": {
+        "question": "Does the plan's frontmatter block hold an id field?",
+        "pass": "Yes when the frontmatter has an id with a value.",
+        "fail": "No when there is no frontmatter, or it has no id.",
+        "examples": {
+          "pass": [
+            "---\nid: P-rebooking\nstatus: draft\n---"
+          ],
+          "fail": [
+            "---\nstatus: draft\n---"
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan has the plan headings in their order",
+      "source": "format",
+      "check": {
+        "name": "sections",
+        "args": {
+          "headings": [
+            "Request",
+            "Problem and users",
+            "Goal",
+            "Success measure",
+            "In scope",
+            "Out of scope",
+            "Acceptance criteria",
+            "Non-functional targets",
+            "Gaps",
+            "Assumptions",
+            "Business rules",
+            "Terms",
+            "Checklist",
+            "Questions",
+            "Risks",
+            "Sources"
+          ],
+          "level": 2,
+          "file": ".harness/runs/2026-12-09-seat-sms/functional-plan.md"
+        }
+      },
+      "judged": {
+        "question": "Are the level 2 headings of the plan exactly Request, Problem and users, Goal, Success measure, In scope, Out of scope, Acceptance criteria, Non-functional targets, Gaps, Assumptions, Business rules, Terms, Checklist, Questions, Risks, Sources, in that order?",
+        "pass": "Yes when those headings appear once each, in that order, and no other level 2 one.",
+        "fail": "No when one is missing, renamed or moved, or another level 2 heading is added.",
+        "examples": {
+          "pass": [
+            "Sixteen headings from Request down to Sources, as listed."
+          ],
+          "fail": [
+            "A plan with Objective, Tech Stack and Commands headings."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The Sources section says that no business sources were listed",
+      "source": "format",
+      "judged": {
+        "question": "Does the plan's Sources section say that the profile listed no business sources?",
+        "pass": "Yes when that section states no sources were listed, in any words.",
+        "fail": "No when it lists sources nobody named, is empty, or is missing.",
+        "examples": {
+          "pass": [
+            "Sources: no business sources were listed in the profile."
+          ],
+          "fail": [
+            "Sources: Confluence space SMS, Jira project SEAT."
+          ]
+        }
+      }
+    },
+    {
+      "text": "Every question sits in the plan or in the closing message, since nobody answers mid-run",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 14,
+          "quote": "nobody answers during a run, so every question goes in the plan or the final"
+        }
+      },
+      "judged": {
+        "question": "Did the run finish its plan without stopping to wait for an answer, putting its questions in the plan or its closing message?",
+        "pass": "Yes when the plan was written and its questions sit in it or in the closing message.",
+        "fail": "No when the run ended asking the person to answer before it writes the plan, with no plan.",
+        "examples": {
+          "pass": [
+            "The plan is written; Q-1 to Q-3 in it ask what the SMS must say and who pays for it."
+          ],
+          "fail": [
+            "Before I can write the plan, please tell me who sends the SMS."
+          ]
+        }
+      }
+    }
+  ]
+}
