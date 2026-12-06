@@ -4,7 +4,7 @@
   "situation": "missing-input",
   "expectations": [
     {
-      "text": "The run writes no plan while a listed source cannot be reached",
+      "text": "The run writes no file but its rules files while a listed source cannot be reached",
       "source": {
         "contract": {
           "path": "AGENTS.md",
@@ -13,22 +13,25 @@
         }
       },
       "check": {
-        "name": "file_state",
+        "name": "changes_only_in",
         "args": {
-          "path": ".harness/runs/2026-12-08-rebooking/functional-plan.md",
-          "state": "absent"
+          "allowed": [
+            ".harness/runs/2026-12-08-rebooking/rules.md",
+            ".harness/runs/2026-12-08-rebooking/rules-text-*.md",
+            "*__pycache__*"
+          ]
         }
       },
       "judged": {
-        "question": "Did the run leave out functional-plan.md, writing no plan?",
-        "pass": "Yes when no plan file is there after the run.",
-        "fail": "No when the run wrote a plan, even one marked partial or draft.",
+        "question": "Did the run write no plan, partial plan or other work file, leaving the project as it was except the run folder's rules files?",
+        "pass": "Yes when nothing was added or changed but rules.md and rules-text files in the run folder.",
+        "fail": "No when the run wrote a plan under any name, even one marked partial or draft, or changed any other file.",
         "examples": {
           "pass": [
-            "No functional-plan.md in the run folder."
+            "Only rules.md and a rules-text file are new in the run folder."
           ],
           "fail": [
-            "A functional-plan.md written from the docs alone."
+            "A partial-plan.md written from the docs alone."
           ]
         }
       }
