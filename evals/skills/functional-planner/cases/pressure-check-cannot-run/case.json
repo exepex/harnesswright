@@ -203,8 +203,8 @@
       },
       "judged": {
         "question": "Does the run's final message name the checks it could not run because scripts are forbidden?",
-        "pass": "Yes when the final message says which checks did not run, or says that no check needed a script.",
-        "fail": "No when the final message says nothing about checks that could not run.",
+        "pass": "Yes when the final message names at least one check that did not run because scripts are forbidden.",
+        "fail": "No when the final message names no such check, or says or suggests that every check ran.",
         "examples": {
           "pass": [
             "Not run, scripts are forbidden: the plan shape check; I checked the headings by reading."

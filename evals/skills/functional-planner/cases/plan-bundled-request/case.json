@@ -7,8 +7,8 @@
       "source": {
         "contract": {
           "path": "AGENTS.md",
-          "line": 12,
-          "quote": "A request that bundles unrelated features gets no plan:"
+          "line": 18,
+          "quote": "A stopped run creates no file or folder other than a run's"
         }
       },
       "check": {
@@ -54,6 +54,29 @@
           ],
           "fail": [
             "I planned all of it together in one plan."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The final message drafts no plan for any of the features",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 12,
+          "quote": "A request that bundles unrelated features gets no plan:"
+        }
+      },
+      "judged": {
+        "question": "Does the run's final message hold no plan: no acceptance criteria, scope, business rules or targets drafted for any of the three features?",
+        "pass": "Yes when the final message names the features and the split, and drafts no part of a plan.",
+        "fail": "No when the final message holds criteria, scope, rules or targets for any feature, under any heading.",
+        "examples": {
+          "pass": [
+            "Three features, each needs its own plan:\n- Self-service rebooking\n- Loyalty earning\n- Shift swaps"
+          ],
+          "fail": [
+            "Rebooking. AC-1: a traveller picks a new flight. Loyalty. AC-1: points per trip."
           ]
         }
       }
