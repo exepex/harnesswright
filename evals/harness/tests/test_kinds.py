@@ -22,7 +22,8 @@ from cases import REPO
 class Reader(TempCase):
     def test_the_kinds_file_gives_each_skill_team_or_internal_and_nothing_else(self):
         self.assertEqual(registry.kinds(REPO / "evals" / "kinds.json"),
-                         {"claims-writer": "team", "skill-designer": "internal"})
+                         {"claims-writer": "team", "functional-planner": "team",
+                          "skill-designer": "internal"})
         path = self.tmp / "kinds.json"
         self.assertEqual(registry.kinds(path), {})  # no file: no skill has a kind, so every label is incomplete
         for wrong in ({"haiku-writer": "easy"}, ["haiku-writer"], {"Haiku": "team"}):

@@ -4,5 +4,8 @@
   },
   "skill-designer": {
     "none": "It takes a request from a person, not a file another skill writes."
+  },
+  "functional-planner": {
+    "none": "It takes a request from a person and the team's business sources, not a file another skill writes."
   }
 }
