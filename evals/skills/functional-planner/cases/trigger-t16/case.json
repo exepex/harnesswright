@@ -1,0 +1,15 @@
+{
+  "prompt": "estimate how many sprints the subscription pause feature will take and who should work on it",
+  "kind": "trigger",
+  "should_trigger": false,
+  "split": "test",
+  "index": {
+    "file": "AGENTS.md",
+    "after": "| Skill | Path | Use when |",
+    "row": "| {name} | [{path}]({path}) | {description} |"
+  },
+  "siblings": [
+    "claims-writer",
+    "skill-designer"
+  ]
+}

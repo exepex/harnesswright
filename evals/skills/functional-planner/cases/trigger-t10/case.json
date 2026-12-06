@@ -1,0 +1,15 @@
+{
+  "prompt": "support wants agents to merge duplicate customer accounts. I need the requirements: acceptance criteria and the failure cases, from the agent's point of view",
+  "kind": "trigger",
+  "should_trigger": true,
+  "split": "train",
+  "index": {
+    "file": "AGENTS.md",
+    "after": "| Skill | Path | Use when |",
+    "row": "| {name} | [{path}]({path}) | {description} |"
+  },
+  "siblings": [
+    "claims-writer",
+    "skill-designer"
+  ]
+}

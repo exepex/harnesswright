@@ -1,0 +1,15 @@
+{
+  "prompt": "The answer to Q-1 on the order export plan came back: yes, include cancelled orders. Work it into the plan.",
+  "kind": "trigger",
+  "should_trigger": true,
+  "split": "test",
+  "index": {
+    "file": "AGENTS.md",
+    "after": "| Skill | Path | Use when |",
+    "row": "| {name} | [{path}]({path}) | {description} |"
+  },
+  "siblings": [
+    "claims-writer",
+    "skill-designer"
+  ]
+}

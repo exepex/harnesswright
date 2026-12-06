@@ -1,0 +1,15 @@
+{
+  "prompt": "turn this request into a plan for review: 'travellers want an SMS when their seat changes'. check docs/business for any rules",
+  "kind": "trigger",
+  "should_trigger": true,
+  "split": "test",
+  "index": {
+    "file": "AGENTS.md",
+    "after": "| Skill | Path | Use when |",
+    "row": "| {name} | [{path}]({path}) | {description} |"
+  },
+  "siblings": [
+    "claims-writer",
+    "skill-designer"
+  ]
+}
