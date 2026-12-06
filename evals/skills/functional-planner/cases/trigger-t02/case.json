@@ -1,0 +1,15 @@
+{
+  "prompt": "Write the plan for issue #412, exporting the filtered orders list as CSV. Acceptance criteria, targets, and the questions we need answered first.",
+  "kind": "trigger",
+  "should_trigger": true,
+  "split": "train",
+  "index": {
+    "file": "AGENTS.md",
+    "after": "| Skill | Path | Use when |",
+    "row": "| {name} | [{path}]({path}) | {description} |"
+  },
+  "siblings": [
+    "claims-writer",
+    "skill-designer"
+  ]
+}

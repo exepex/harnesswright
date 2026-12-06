@@ -1,0 +1,15 @@
+{
+  "prompt": "PO wants shop owners to be able to pause their subscription for up to 3 months. turn that into a plan with acceptance criteria and whatever questions need answering before design starts",
+  "kind": "trigger",
+  "should_trigger": true,
+  "split": "test",
+  "index": {
+    "file": "AGENTS.md",
+    "after": "| Skill | Path | Use when |",
+    "row": "| {name} | [{path}]({path}) | {description} |"
+  },
+  "siblings": [
+    "claims-writer",
+    "skill-designer"
+  ]
+}

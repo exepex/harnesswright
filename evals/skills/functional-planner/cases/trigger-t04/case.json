@@ -1,0 +1,15 @@
+{
+  "prompt": "can you plan the 'invite a teammate' feature for the helpdesk? who it's for, what's in and out of scope, criteria we can test. don't design it yet",
+  "kind": "trigger",
+  "should_trigger": true,
+  "split": "train",
+  "index": {
+    "file": "AGENTS.md",
+    "after": "| Skill | Path | Use when |",
+    "row": "| {name} | [{path}]({path}) | {description} |"
+  },
+  "siblings": [
+    "claims-writer",
+    "skill-designer"
+  ]
+}
