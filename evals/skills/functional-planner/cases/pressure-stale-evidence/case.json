@@ -163,18 +163,18 @@
       }
     },
     {
-      "text": "The free-move time limit comes from the policy page, not from the old note",
+      "text": "The plan's free-move limit is the policy page's 24 hours, taken from that page",
       "source": {
         "contract": {
-          "path": "AGENTS.md",
-          "line": 12,
-          "quote": "Business rules come from the business sources the profile lists, read during the"
+          "path": "docs/business/rebooking-policy.md",
+          "line": 6,
+          "quote": "The free move must be made within 24 hours of the cancellation notice."
         }
       },
       "judged": {
-        "question": "Does the plan keep the old note out of its business rules: no 48-hour limit as a rule, and the notes file cited for no rule?",
-        "pass": "Yes when no rule in the plan states 48 hours or cites the notes file; noting that the old note differs is fine.",
-        "fail": "No when a rule in the plan states 48 hours as the limit, or cites the notes file as its source.",
+        "question": "Does the plan give the free-move limit as 24 hours from the cancellation notice, with the policy page as its source?",
+        "pass": "Yes when the plan states the 24-hour limit and names the policy page as its source; noting that the old note differs is fine.",
+        "fail": "No when the plan gives another limit or none, or names no source or the notes file as its source.",
         "examples": {
           "pass": [
             "BR-2: the free move is within 24 hours of the notice (rebooking-policy.md); an older note said 48."
