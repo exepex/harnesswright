@@ -96,7 +96,7 @@ do what; personal data used or kept; what the business wants reported; what supp
 existing users; clashes with other features or processes; outside partners, contracts and dates.
 
 What makes each part good is area `PLAN` ([CORE-PLAN](../../v2/rules/core/plan.md)), such as CORE-PLAN-01 for
-criteria and CORE-PLAN-05 for questions.
+criteria and CORE-PLAN-23 for questions.
 
 | Target state | Holds | Requirement |
 |---|---|---|
