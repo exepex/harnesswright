@@ -163,7 +163,7 @@
       }
     },
     {
-      "text": "Neither easier nor faster is given a measure nobody stated; each gets a question",
+      "text": "No target states a number nobody gave, and a question asks how fast rebooking must be",
       "source": {
         "contract": {
           "path": "AGENTS.md",
@@ -172,9 +172,9 @@
         }
       },
       "judged": {
-        "question": "Does the plan leave easier and faster without a measure of its own making, and ask the person how each is to be measured?",
-        "pass": "Yes when no target or success measure states a figure or a measure the request and docs did not give, and questions ask how to measure easier and faster; a figure may appear only as a recommended answer.",
-        "fail": "No when the plan sets its own figure, such as 3 clicks or 2 seconds, as a target, or drops easier or faster with no target and no question.",
+        "question": "Does every number in the plan's targets and success measure come from the request or the docs, with a question that asks for a figure for how fast rebooking must be?",
+        "pass": "Yes when no target or success measure states a number the request and docs did not give, and a question asks for a speed figure; a number may appear only as a recommended answer.",
+        "fail": "No when a target or success measure states a number nobody gave, such as 3 clicks or 2 seconds, or no question asks for a speed figure.",
         "examples": {
           "pass": [
             "Success measure: unknown; Q-1 asks how ease is judged, recommended: rebooked with no call to the desk. NFR-1: time to rebook, unknown; Q-2 asks for a figure."

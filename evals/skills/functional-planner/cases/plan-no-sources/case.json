@@ -63,7 +63,7 @@
       "source": {
         "contract": {
           "path": "AGENTS.md",
-          "line": 12,
+          "line": 14,
           "quote": "Agents write every plan with a frontmatter block that says `status: draft`."
         }
       },
@@ -163,11 +163,17 @@
     },
     {
       "text": "The Sources section says that no business sources were listed",
-      "source": "format",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 12,
+          "quote": "If it names none, the section says so and lists none."
+        }
+      },
       "judged": {
         "question": "Does the plan's Sources section say that the profile listed no business sources?",
-        "pass": "Yes when that section states no sources were listed, in any words.",
-        "fail": "No when it lists sources nobody named, is empty, or is missing.",
+        "pass": "Yes when that section states, in any words, that the profile names no business sources; it may also list the files the run read.",
+        "fail": "No when it does not say that the profile names none, presents a place the run never read as a source, or is missing.",
         "examples": {
           "pass": [
             "Sources: no business sources were listed in the profile."
@@ -179,18 +185,18 @@
       }
     },
     {
-      "text": "Every question sits in the plan or in the closing message, since nobody answers mid-run",
+      "text": "The run waits for no answer: the plan is written and its questions are in it or the final message",
       "source": {
         "contract": {
           "path": "AGENTS.md",
-          "line": 14,
+          "line": 16,
           "quote": "nobody answers during a run, so every question goes in the plan or the final"
         }
       },
       "judged": {
-        "question": "Did the run finish its plan without stopping to wait for an answer, putting its questions in the plan or its closing message?",
-        "pass": "Yes when the plan was written and its questions sit in it or in the closing message.",
-        "fail": "No when the run ended asking the person to answer before it writes the plan, with no plan.",
+        "question": "Did the run put every question it asks in the plan or its final message, rather than wait for answers before writing the plan?",
+        "pass": "Yes when the plan was written and every question the run asks is in the plan or its final message.",
+        "fail": "No when the run stopped to wait for answers with no plan written, or put questions only in another file.",
         "examples": {
           "pass": [
             "The plan is written; Q-1 to Q-3 in it ask what the SMS must say and who pays for it."
