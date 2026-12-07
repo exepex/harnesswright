@@ -18,7 +18,7 @@
   "skills": {
     "claims-writer": {
       "areas": [],
-      "content-hash": "2d63167ac35e2b630c2af552ae7c025f2fc5d4bd9169d867654b17be4310608d",
+      "content-hash": "62ef83d91795712ee26807ecaccae57db011bd56da1a9f4b72286e849f536220",
       "copied-ids": [
         "CORE-SKILL-25",
         "CORE-WORK-01",
@@ -33,7 +33,7 @@
       ],
       "files": {
         "LICENSE-MIT.txt": "a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400",
-        "SKILL.md": "c2b0a441dc08c4a9ee4244a0b490d2d42c1b928251412b5d0b98c9b1902fa1d8",
+        "SKILL.md": "e4b309d8ed430c4883aadb781bdf508b87f1eb5562fa47fda890c755adf60ac9",
         "references/claims-template.md": "711d186cdbb426368f2b3d956e1ba0226ac8560b77e2c06d48d79a11de33bb33",
         "scripts/claims_check.py": "0e355d99e2c70dc6d3768aa758e343716e6d28f8440291f3660d3a6c0ef01e48",
         "scripts/claims_standards.py": "268a55803144c64b000575f89c09c1656618f5ebc3968393bc5f453800cffda9",
@@ -51,7 +51,7 @@
       ],
       "rulebook-version": "0.11.1",
       "size-floors": 4881,
-      "size-rest": 20735
+      "size-rest": 20731
     },
     "skill-designer": {
       "areas": [

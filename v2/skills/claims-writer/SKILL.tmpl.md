@@ -32,7 +32,7 @@ This skill does not:
 - write, fix or refactor code or tests. If a requirement is not met, the claims say so; fixing it is separate work,
   after which the claims are written again;
 - write stories, plans, verdicts, commit messages or the pull request description. It hands its list of open proof
-  items over; the coordinator puts it at the top of the description;
+  items over; the runtime puts it at the top of the description;
 - judge the change. The story judge does that, independently.
 
 ## Inputs
