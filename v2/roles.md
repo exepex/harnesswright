@@ -4,6 +4,9 @@ This file is the one list of roles and jobs. A rule's Applies to, a template's `
 step may name only what is listed here; the check fails any other name. What each model class means, the
 independence rules and each role's access are in [04 · Roles](../docs/design/04-roles.md).
 
+No role runs the pipeline. The runtime, outside harnesswright, starts roles, counts votes, enforces limits and
+escalates ([01 · Charter](../docs/design/01-charter.md), Non-goals).
+
 ## Format
 
 - Names are lowercase and match exactly as written here. A skill's name follows CORE-TEMPLATE-03.
@@ -22,7 +25,6 @@ independence rules and each role's access are in [04 · Roles](../docs/design/04
 | rule writer | foundation | Writes a new or changed rule, or finds the rule that already says it | A rule with its test case, or "cite this ID" | Gate a rule | deep | no |
 | rule keeper | foundation | Gates every rule change | Pass or fail, with findings and the list of affected skills and rules | Write or edit a rule; judge a skill | deep | yes |
 | standards reader | foundation | Combines the layers for one application and one skill run | The resolved standards file and each skill's rules text | Judge anything | fast | no |
-| coordinator | run | Runs the pipeline: starts roles, counts votes, enforces limits, escalates | Run log, escalations | Judge; run tools | standard | no |
 | triage | run | Chooses the change type and risk tier, and so the pipeline | Change type and risk tier; for small changes, one story | Plan | fast | no |
 | toolchain check | run | Runs the build, tests, linters and scanners | Build, test, lint and scan results as facts | Judge | fast | no |
 | functional planner | planning | Writes the functional plan of a planned item | Functional plan | Design | deep | no |

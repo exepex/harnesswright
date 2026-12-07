@@ -211,7 +211,7 @@ in the planning thread), are about business sources, open points and questions.
 - **Rule:** Where one design element or story uses another, the design names the interface between them: the
   names, inputs and outputs. It holds no function bodies or test code; the implementer writes those. When one
   story would use another through an interface the design does not name, the story writer does not name it: it
-  stops and reports the missing interface to the coordinator, for the technical designer to add.
+  stops and reports the missing interface in its report, for the technical designer to add.
 - **Why:** Stories built apart must agree on names, while code in a plan is paid for twice and goes stale.
 - **Check:** Does each element another uses have its names, inputs and outputs, and is the design free of bodies?
 - **Good:** "TD-2 gives TD-3 `exportRows(filter) -> stream of rows`."

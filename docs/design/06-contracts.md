@@ -198,7 +198,7 @@ be proven.
 **Open proof items** are proof that cannot be made in the pull request, such as a full load run on staging or tests
 in a repository the agent cannot reach. Each one says what is unproven (with the requirement ID and test type when
 it stands in for a test), where and when the proof will come from, and who owns it. Each is numbered `OP-1`,
-`OP-2`, … The claims writer also lists them in its report, and the coordinator puts that list at the top of the
+`OP-2`, … The claims writer also lists them in its report, and the runtime puts that list at the top of the
 pull request description. Nothing tracks an open proof item after merge.
 
 **Standards** holds the entries below. Each skill entry and each rule and waiver line names its source: `this run`,
@@ -268,7 +268,7 @@ no test, unless that test is an approved open proof item.
 
 A verdict applies to the content of the commit it names, outside the run folder. A later commit keeps the verdict
 valid only if it changes nothing outside `.harness/runs/`, which holds the verdict files themselves and the
-removal of the run folder before merge. The coordinator checks this with
+removal of the run folder before merge. The runtime checks this with
 `git diff --name-only <commit> HEAD -- . ':(exclude).harness/runs'`: any file listed means the judged content
 changed, and the change needs a new verdict.
 

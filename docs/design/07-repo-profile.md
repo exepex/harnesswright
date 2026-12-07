@@ -128,12 +128,11 @@ provided in this repository.
 | Capability | What it gives | Typical providers |
 |---|---|---|
 | `code-host` | Pull requests, reviews, comments, CI status | `gh` CLI, a GitHub or GitLab MCP server |
-| `issue-tracker` | Read issues and stories; optionally update status | Jira, Linear or GitHub Issues, by MCP or CLI |
+| `issue-tracker` | Read issues and stories, read-only | Jira, Linear or GitHub Issues, by MCP or CLI |
 | `ci` | Pipeline results and logs | The code host, a CI CLI |
 | `observability` | Logs, metrics and traces, read-only | A Datadog or Grafana MCP server |
 | `incident` | Incident records | A ServiceNow or PagerDuty MCP server |
 | `docs` | Team wiki pages, read-only | A Confluence or Notion MCP server |
-| `chat` | Post a summary or an escalation | A Slack MCP server |
 
 A provider is `mcp` (with a server name), `cli` (with a tool name), `files` (with a `folder` in the repository,
 for a `docs` capability whose pages are files there) or `none`.

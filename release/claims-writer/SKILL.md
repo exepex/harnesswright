@@ -9,12 +9,12 @@ metadata:
   source-licence: MIT
   sourcing: adapted
   copied-ids: "CORE-SKILL-25, CORE-WORK-01, CORE-WORK-02, CORE-WORK-03, CORE-WORK-04, CORE-WORK-05, CORE-WORK-06, CORE-WORK-07, CORE-SKILL-28, CORE-WORK-08"
-  rulebook-version: "0.11.0"
-  content-hash: "bf558a3d07dea59d4d8e10779bf14a431159343f3ddd144a511d09b02491001a"
+  rulebook-version: "0.11.1"
+  content-hash: "62ef83d91795712ee26807ecaccae57db011bd56da1a9f4b72286e849f536220"
   size-floors: "4881"
-  size-rest: "20735"
+  size-rest: "20731"
 ---
-<!-- Generated from v2/skills/claims-writer/SKILL.tmpl.md at version 0.11.0. Do not edit. -->
+<!-- Generated from v2/skills/claims-writer/SKILL.tmpl.md at version 0.11.1. Do not edit. -->
 
 # Claims writer
 
@@ -160,7 +160,7 @@ This skill does not:
 - write, fix or refactor code or tests. If a requirement is not met, the claims say so; fixing it is separate work,
   after which the claims are written again;
 - write stories, plans, verdicts, commit messages or the pull request description. It hands its list of open proof
-  items over; the coordinator puts it at the top of the description;
+  items over; the runtime puts it at the top of the description;
 - judge the change. The story judge does that, independently.
 
 ## Inputs

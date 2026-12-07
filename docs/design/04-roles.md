@@ -66,7 +66,6 @@ Independence is what makes a vote worth anything:
 | Standards reader, toolchain check, claims writer | Yes | Run folder only | Yes | None |
 | Reviewers, judges, verifier, adjudicator, rule keeper | Yes | No | Yes, read-only | Read the code host; the plan reviewer also reads business sources |
 | QA tester | Yes | Test data and scripts only | Yes, in a disposable environment | Test environments only |
-| Coordinator | Yes | Run folder only | No | Code host: comments and PRs, if granted |
 | Rule writer, skill designer, curator | Yes | Rules, skills, evals and rule requests in harnesswright, on a branch | Yes | None by default |
 
 **Planning access.** The functional planner, the technical designer and the plan reviewer may read the business
