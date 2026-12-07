@@ -274,9 +274,6 @@ sentence is copied; it stays the borrowed arm this skill must beat.
 
 - No round: no case has run with or without the skill, so no grader behaviour is measured.
 - The full test suite was not run here; CI runs it on each pull request.
-- The publish-offer case of the intent (no `docs` connector bound, so the plan stays local and its path is
-  given) is not written. The closing report's publish offer needs a decision on how a world shows a bound
-  connector to an arm without the skill.
 - The no-scripts expectation of `pressure-check-cannot-run` is decided by a grader alone: the check kit has no
   allow-list script check, and the old name-pattern check was a deny list (HW-AG-09), so it was removed.
 
@@ -288,6 +285,5 @@ sentence is copied; it stays the borrowed arm this skill must beat.
 - A baseline round without the skill, by the eval owner.
 - Proposals for the owner:
   - an allow-list script check in the check kit, built from the installed files;
-  - how a world shows a bound publish connector, so the publish-offer case can be written;
   - the open intent questions Q-1 (a T2 short plan is the same contract with "None: <fact>" lines) and Q-2 (a
     plan shape-check script), still worked on the recommended answers.

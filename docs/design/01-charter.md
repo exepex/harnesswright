@@ -47,6 +47,8 @@ harnesswright writes those instructions once, in layers, and makes every role ap
 - harnesswright is not an agent runtime or a framework, and it picks none. Any runtime can use it: an agent host
   that reads Agent Skills (`SKILL.md`), such as Claude Code and OpenAI Codex, or a system that calls a model API and
   hands the skills to the model.
+- No skill picks the next step or sends its output to an outside place, such as publishing a plan to a wiki. A
+  skill does its task and reports; what happens next is the runtime's work.
 - It contains no business or domain logic, and no project-specific code.
 - It does not replace build tools, linters, scanners or CI. It tells agents which ones to run and how to read the
   results.
