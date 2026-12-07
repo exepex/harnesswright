@@ -132,11 +132,11 @@ provided in this repository.
 | `ci` | Pipeline results and logs | The code host, a CI CLI |
 | `observability` | Logs, metrics and traces, read-only | A Datadog or Grafana MCP server |
 | `incident` | Incident records | A ServiceNow or PagerDuty MCP server |
-| `docs` | Team wiki pages: read; and, for the functional planner and the technical designer only, publishing their plan for review | A Confluence or Notion MCP server |
+| `docs` | Team wiki pages, read-only | A Confluence or Notion MCP server |
 | `chat` | Post a summary or an escalation | A Slack MCP server |
 
 A provider is `mcp` (with a server name), `cli` (with a tool name), `files` (with a `folder` in the repository,
-for a `docs` capability whose pages are files there; read-only, so a plan is never published through it) or `none`.
+for a `docs` capability whose pages are files there) or `none`.
 
 Why capabilities instead of naming MCP servers in roles:
 

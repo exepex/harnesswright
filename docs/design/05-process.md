@@ -51,8 +51,9 @@ A person approves each plan, outside the roles. The runtime starts the next step
   ([12 · Verdicts](12-verdicts.md), Stop and prerequisites). This keeps the order; it does not check who approved.
 - **A change after approval.** A role that changes an approved plan or design sets `status: draft` again, and it
   goes through its row of the table again. A changed plan also returns the design to `draft`.
-- **Writing and publishing.** A plan is always written first as a file in the run folder. The planner's closing
-  report gives its path and offers to publish it for review where the person names ([04 · Roles](04-roles.md)).
+- **Where a plan goes.** A plan is written as a file in the run folder, and the planner's closing report gives its
+  path. Sending it anywhere else, such as a wiki for review, is the runtime's step ([01 · Charter](01-charter.md),
+  Non-goals).
 
 ## Facts are checked; judgments are voted on
 
