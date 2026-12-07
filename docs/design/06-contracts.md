@@ -24,6 +24,8 @@ Each run has a folder, `.harness/runs/<run-id>/`, on the change's branch:
 └── log.md
 ```
 
+The runtime writes `log.md`, the run log; no role writes it ([01 · Charter](01-charter.md), Non-goals).
+
 Whether the run folder stays in the repository after merge is an open question (see [09 · Roadmap](09-roadmap.md)).
 
 ## Approvals
