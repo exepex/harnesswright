@@ -36,7 +36,7 @@ Rules:
 The harness exists so that you stop repeating instructions. The learning loop turns repeated corrections into
 rules:
 
-1. When a human corrects an agent, or an escalation is settled, the coordinator records it.
+1. When a human corrects an agent, or an escalation is settled, the runtime records it.
 2. The curator groups similar corrections. A correction seen twice becomes a **rule proposal**, placed in the
    lowest layer that fits: application, team, department, company, language, then principles.
 3. A human approves or rejects each proposal. Nothing joins the standards without approval.

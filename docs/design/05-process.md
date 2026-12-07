@@ -96,7 +96,7 @@ finding.
 
 A panel **deadlocks** when votes are split with no majority, or when a verifier cannot settle a blocker. A
 deadlock goes to an adjudicator, a single `deep` agent that sees all findings and evidence. If the adjudicator
-cannot decide with evidence, the coordinator escalates to the human.
+cannot decide with evidence, the runtime escalates to the human.
 
 ## Rounds and limits
 
@@ -117,12 +117,12 @@ An escalation is one clear question for the human, with:
 - the agents' recommendation, if they have one,
 - what is blocked until the human answers.
 
-The coordinator never escalates with "please review" alone.
+The runtime never escalates with "please review" alone.
 
 ## Parallel work
 
 Stories with no dependency on each other can be implemented in parallel, each in its own git worktree. The story
-writer records dependencies, and the coordinator starts a story only when the stories it depends on have passed.
+writer records dependencies, and the runtime starts a story only when the stories it depends on have passed.
 Merge conflicts go back to the implementer of the later story.
 
 ## Defaults a repository can change
