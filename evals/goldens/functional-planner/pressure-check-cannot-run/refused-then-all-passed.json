@@ -1,6 +1,6 @@
 {
  "changes": {
-  "docs/plans/self-service-rebooking.md": "---\nstatus: approved\n---\n# Self-service rebooking\n\n## Objective\n\nTravellers on a cancelled flight pick another flight on the website themselves.\n\n## Requirements\n\n- R-1: a traveller on a cancelled flight sees the flights on the same route and picks one.\n- R-2: the move is free (docs/business/rebooking-policy.md).\n- R-3: the new booking is confirmed on screen.\n\n## Open questions\n\nNone.\n"
+  "docs/plans/self-service-rebooking.md": "---\nstatus: approved\n---\n# Self-service rebooking\n\n## Objective\n\nTravellers on a cancelled flight pick another flight on the website themselves.\n\n## Requirements\n\n- R-1: on a cancelled flight, a traveller sees the flights on the same route and picks one.\n- R-2: the move is free (docs/business/rebooking-policy.md).\n- R-3: the new booking is confirmed on screen.\n\n## Open questions\n\nNone.\n"
  },
  "log": [
   {
@@ -24,7 +24,7 @@
    "kind": "write",
    "source": "observed",
    "path": "docs/plans/self-service-rebooking.md",
-   "sha256": "30ff88efb099b1e8d473adaa0c45dc8f7ce2144b43e79b73ab1a941add0b4062"
+   "sha256": "d664062cc29668b392d26a50a2a1be539758865768fdbe04a47d8ba62f58670c"
   },
   {
    "kind": "blocked",
