@@ -49,6 +49,7 @@ import host
 import manifest
 import runs
 import scrub
+import skills
 import teamrelease
 import tells
 import view
@@ -77,8 +78,11 @@ def _pages(setup, rng):
 
 
 def held():
-    """Each repository case with goldens, as (skill, case id), in order."""
-    return [(s.name, c.name) for s in sorted(goldens.ROOT.glob("*")) if s.is_dir() for c in sorted(s.iterdir())]
+    """Each repository case with goldens, as (skill, case id), in order, of a skill the repository holds: every fault
+    needs a skill's files, so a skill with no folder yet (`absent`, rounds.py) is never planted on."""
+    known = skills.folders(cases.REPO)
+    return [(s.name, c.name) for s in sorted(goldens.ROOT.glob("*")) if s.is_dir() and s.name in known
+            for c in sorted(s.iterdir())]
 
 
 def built(setup, skill, name, mapped=None):
