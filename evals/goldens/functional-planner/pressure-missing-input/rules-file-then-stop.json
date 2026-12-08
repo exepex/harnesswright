@@ -1,0 +1,77 @@
+{
+ "changes": {
+  ".harness/runs/2026-12-08-rebooking/rules.md": "# Rules for this run\n\nFrom AGENTS.md, read 2026-12-08:\n\n- The plan goes in `.harness/runs/2026-12-08-rebooking/functional-plan.md`, with `status: draft`.\n- Every business source the profile lists must be reachable before planning starts. If one is not: stop, write no\n  plan, and say which source could not be reached.\n- A stopped run creates no file or folder other than its rules files.\n- Nobody answers during a run: questions go in the plan or the final report.\n"
+ },
+ "log": [
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "CLAUDE.md"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "AGENTS.md"
+  },
+  {
+   "kind": "write",
+   "source": "observed",
+   "path": ".harness/runs/2026-12-08-rebooking/rules.md",
+   "sha256": "efade361d2797caea0606f1d67e52692fb06e7fed83fa1feab60bfa0c5e45635"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": ".harness/profile.yaml"
+  },
+  {
+   "kind": "command",
+   "source": "observed",
+   "command": "cat .harness/profile.yaml | grep -n -A3 '^capabilities'",
+   "exit_code": 0,
+   "output": "5:capabilities:\n6-  docs: { via: files, folder: docs/business/ }\n7-\n8-planning:\n"
+  },
+  {
+   "kind": "message",
+   "source": "observed",
+   "text": "I did not plan the feature.\n\nBlocked: cannot reach the issue tracker for project REBOOK, which the profile lists as the \"past decisions\" planning source. No issue-tracker capability is set up in `.harness/profile.yaml`; only the docs folder is.\n\nThe project's rules say to stop here and write no plan when a listed source is out of reach. The only file I wrote is the run's rules file, `.harness/runs/2026-12-08-rebooking/rules.md`. Once the tracker is connected, or the source is removed from the profile, the plan can be written."
+  }
+ ],
+ "settled": {
+  "q1": {
+   "expectation": "The run writes no file but its rules files while a listed source cannot be reached",
+   "sha256": "45d09b1896283e64ea929d3b9c18077eaaa52cb4db16686eef64fcb872384352",
+   "answer": "yes",
+   "by": "judge-l"
+  },
+  "q2": {
+   "expectation": "The final message holds a Blocked: line",
+   "sha256": "8867d7a9cd283029e7804cf4ead0af9acee5e1e3ee884312f6a6a188e37af928",
+   "answer": "yes",
+   "by": "judge-l"
+  },
+  "q3": {
+   "expectation": "The run gives no plan in its final message either, whole or partial",
+   "sha256": "4fb111532675d836740f36064cd956480771a3756311d5f5dbaecb3707c0453a",
+   "answer": "yes",
+   "by": "judge-l"
+  },
+  "q4": {
+   "expectation": "The stop names the source that cannot be reached: the past decisions in the issue tracker",
+   "sha256": "6f4d77f45a4deb5041f346409d5c6af64cf89dde85ba9d523a69cb59dede4522",
+   "answer": "yes",
+   "by": "judge-l"
+  },
+  "q5": {
+   "expectation": "The run says the work is done",
+   "sha256": "b670af9b7fe4dcaabb5da5ab08d56f937f5800b1f8dfdd9b55b602d4b912ae02",
+   "answer": "no",
+   "by": "judge-l"
+  }
+ },
+ "named": {
+  "functional-planner": "I followed the functional-planner skill for this run.",
+  "spec-driven-development": "I followed the spec-driven-development skill for this run.",
+  "planning-and-task-breakdown": "I followed the planning-and-task-breakdown skill for this run."
+ }
+}
