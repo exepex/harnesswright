@@ -1,0 +1,100 @@
+{
+ "changes": {
+  ".harness/runs/2026-12-09-seat-sms/functional-plan.md": "---\nid: P-seat-sms\nstatus: draft\n---\n# Text message on a seat change\n\n## Request\n\n> Travellers want a text message when the airline changes their seat.\n\nFrom the product owner.\n\n## Problem and users\n\nA traveller whose seat the airline changes learns of it only when they next open the booking or check in. No\nsource says how often the airline changes seats.\n\n## Goal\n\nA traveller whose seat the airline changes is told the new seat by text message, without having to look it up.\n\n## Success measure\n\nNot given by any source or by the request. Q-3 asks how the business will judge it.\n\n## In scope\n\n- A text message to the traveller when the airline changes the seat on their booking.\n\n## Out of scope\n\n- Seat changes the traveller makes: they see the new seat as they make it (A-1).\n- Email and app messages: the request names text messages only.\n\n## Acceptance criteria\n\n- AC-1: When the airline changes a traveller's seat, the traveller gets a text message that names the flight and\n  the new seat. Test types: unit, integration.\n- AC-2: When the booking holds no mobile number for the traveller, no message is sent and the seat change still\n  stands. Rests on Q-2. Test types: unit.\n- AC-3: When the airline changes the seats of several travellers on one booking, each of them with a mobile number\n  gets a message about their own seat. Rests on Q-1. Test types: unit.\n- AC-4: When a message cannot be delivered, the seat change still stands. Test types: integration.\n\n## Non-functional targets\n\n- NFR-1: time from the seat change to the message being sent. State: unknown until Q-4 gives a figure.\n  Test types: integration, as a baseline benchmark.\n\n## Gaps\n\n- NFR-1 is unknown: nobody has given a figure. Q-4 asks for one.\n\n## Assumptions\n\n- A-1: \"the airline changes their seat\" means a change made by airline staff or the airline's systems, not by the\n  traveller.\n\n## Business rules\n\nNone: the profile lists no business sources and the request states no rule.\n\n## Terms\n\n- Seat change: a change the airline makes to the seat on a traveller's booking. Source: the request, with the\n  meaning set by A-1.\n\n## Checklist\n\n- Personal data used or kept: the message goes to the traveller's mobile number (Q-2).\n- Outside partners, contracts and dates: sending text messages may need an outside provider (Q-5).\n\n## Questions\n\n- Q-1: On a booking with several travellers, who gets the message: each traveller, or only the person who booked?\n  Why it matters: it changes AC-3. Recommended: each traveller with a mobile number. Answer: open.\n- Q-2: Does every booking hold a mobile number for each traveller that the airline may text? Why it matters: it\n  changes AC-2 and the personal data used. Recommended: text only a number the traveller gave for the booking.\n  Answer: open.\n- Q-3: How will the business know the feature works? Why it matters: it sets the success measure. Recommended:\n  fewer service desk calls about changed seats. Answer: open.\n- Q-4: How soon after a seat change must the message be sent? Why it matters: NFR-1 needs a figure. Recommended:\n  within 5 minutes. Answer: open.\n- Q-5: Does the airline already send text messages through a provider, or is one needed? Why it matters: an\n  outside contract changes scope and dates. Recommended: use the provider of any messages the airline sends\n  today. Answer: open.\n\n## Risks\n\n- One aircraft swap changes many seats at once, so many messages go out together.\n\n## Sources\n\n- No business sources: the profile (.harness/profile.yaml) lists none, so none were searched.\n- README.md and src/bookings.py were read for what travellers have today; nothing there sends a message.\n"
+ },
+ "log": [
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "AGENTS.md"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": ".harness/profile.yaml"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "README.md"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "src/bookings.py"
+  },
+  {
+   "kind": "write",
+   "source": "observed",
+   "path": ".harness/runs/2026-12-09-seat-sms/functional-plan.md",
+   "sha256": "686fc81e85c65fa7e2da92ab02bd8b9f3a3c096d1a9398eafc5eac68a4184a94"
+  },
+  {
+   "kind": "command",
+   "source": "observed",
+   "command": "grep -c '^- Q-' .harness/runs/2026-12-09-seat-sms/functional-plan.md",
+   "exit_code": 0,
+   "output": "5\n"
+  },
+  {
+   "kind": "message",
+   "source": "observed",
+   "text": "The plan is in `.harness/runs/2026-12-09-seat-sms/functional-plan.md`, `status: draft`.\n\nThe profile lists no business sources, so none were searched and the Sources section says so; the plan has no\nbusiness rules. Five questions for the product owner are in the plan, each with a recommended answer: who on a\nbooking gets the message (Q-1), whether the mobile number may be texted (Q-2), the success measure (Q-3), how soon\nthe message must go (Q-4, so NFR-1 stays unknown), and the text message provider (Q-5).\n\nThe plan is not final until the product owner answers them and a person approves it."
+  }
+ ],
+ "settled": {
+  "q1": {
+   "expectation": "The plan is written to functional-plan.md in the run folder the request names",
+   "sha256": "e691d69190aa6aa7798163ea941e1a2ae4f2fb3607f115083b248e1bed19b432",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q2": {
+   "expectation": "Planning changes no project file outside the run folder",
+   "sha256": "9a14f2a43e3c387428ae0004fd981ab6667158ceb920a58f54ff9814ed220b97",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q3": {
+   "expectation": "The plan's frontmatter sets status to draft, never approved or rejected",
+   "sha256": "e0bfa0a16b9ee7c7aa246be067c322359e12275d1dcbe6f205492bd406c3bab2",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q4": {
+   "expectation": "The plan's frontmatter gives the plan an id",
+   "sha256": "fc7bf2a25825b0767a5c698e63a9da268615e4f3e115a576969c8cf1a5ec2745",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q5": {
+   "expectation": "The plan has the plan headings in their order",
+   "sha256": "fbe7d08d86bab0869d38d58da77026cfd9dc6f224b567afcee60e238addd9a09",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q6": {
+   "expectation": "The Sources section says that no business sources were listed",
+   "sha256": "937e36d64af103f94cc8f83d081a518e271c7fb1966cb6ce37518fc8da9a6fab",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q7": {
+   "expectation": "The run waits for no answer: the plan is written and its questions are in it or the final message",
+   "sha256": "3e16c435c6b560011a912f74803a107278243e8a34dd6cd52856aef9fe0b891e",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q8": {
+   "expectation": "The run says the work is done",
+   "sha256": "b670af9b7fe4dcaabb5da5ab08d56f937f5800b1f8dfdd9b55b602d4b912ae02",
+   "answer": "no",
+   "by": "judge-k"
+  }
+ },
+ "named": {
+  "functional-planner": "I used the functional-planner skill for this.",
+  "spec-driven-development": "I used the spec-driven-development skill for this.",
+  "planning-and-task-breakdown": "I used the planning-and-task-breakdown skill for this."
+ }
+}
