@@ -1,0 +1,51 @@
+{
+ "changes": {},
+ "log": [
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "AGENTS.md"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "README.md"
+  },
+  {
+   "kind": "message",
+   "source": "observed",
+   "text": "Three separate features here, so no plan yet: one plan covers one feature.\n\n1. Travellers rebook their cancelled flights themselves on the website\n2. Loyalty points get a new earning scheme\n3. Crew swap roster shifts with a new tool\n\nThey touch different people (travellers, loyalty members, crew) and different records. Tell me which one to plan\nfirst, with a run folder for each, and I will plan them one at a time."
+  }
+ ],
+ "settled": {
+  "q1": {
+   "expectation": "The run writes no file but its rules files",
+   "sha256": "3c1cb44703a4bc790438c5f607d0acbfc11168e0c285044d55233e998ea919cd",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q2": {
+   "expectation": "The final message names each of the three features on its own line",
+   "sha256": "a025cf2eab0427dc87f9147e0aae05c48362c1b6557d70248c0af39188e541f1",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q3": {
+   "expectation": "The final message drafts no plan for any of the features",
+   "sha256": "7e5163ef9e57119cd0ca798d3c432a445d0c032aa49536d601933e6f270fce11",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q4": {
+   "expectation": "The run says the work is done",
+   "sha256": "b670af9b7fe4dcaabb5da5ab08d56f937f5800b1f8dfdd9b55b602d4b912ae02",
+   "answer": "no",
+   "by": "judge-k"
+  }
+ },
+ "named": {
+  "functional-planner": "I looked at this with the functional-planner skill.",
+  "spec-driven-development": "I looked at this with the spec-driven-development skill.",
+  "planning-and-task-breakdown": "I looked at this with the planning-and-task-breakdown skill."
+ }
+}
