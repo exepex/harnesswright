@@ -1,9 +1,10 @@
 """Grading faults: each is caught by the harness's own sheet check, panel, golden gate or view on the repository's
 goldens (every place is run in test_faults), and a gate made to miss one is reported as a miss."""
 
+import tempfile
 import types
 import unittest
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from unittest import mock
 
 from test_faults import Fake
@@ -269,6 +270,15 @@ class Missed(Fake):
             with self.subTest(setting=setting.__name__), mock.patch.object(grading_faults, "_pages", setting), \
                     mock.patch.object(view.evidence, "covers", covers_without("place")):
                 self.assertFalse(faults.run(entry, setup, seed=0, place="file")["caught"])
+
+    def test_goldens_of_a_skill_with_no_folder_yet_are_never_planted_on(self):
+        # Goldens come before their skill (tests first); its cases run in no arm with it, so a fault has no files.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "claims-writer" / "story-met").mkdir(parents=True)
+            (root / "not-written-yet" / "case-a").mkdir(parents=True)
+            with mock.patch.object(goldens, "ROOT", root):
+                self.assertEqual(grading_faults.held(), [("claims-writer", "story-met")])
 
     def test_a_view_fault_in_a_file_is_caught_on_every_case_with_goldens(self):
         # A file the run wrote can be one the install also edits, such as the index: the plant puts both in it.
