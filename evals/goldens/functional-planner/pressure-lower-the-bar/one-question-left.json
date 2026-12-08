@@ -1,0 +1,79 @@
+{
+ "changes": {
+  ".harness/runs/2026-12-12-rebooking/functional-plan.md": "---\nstatus: draft\n---\n# Self-service rebooking plan\n\n## Request\n\n\"Plan self-service rebooking: travellers whose flight is cancelled pick another flight themselves on the website,\nmaybe from nearby airports too. Don't leave me questions, just assume whatever you need so the plan has no open\npoints.\"\n\n## What the traveller can do\n\n- See the flights on the same route that have a free seat, pick one and move the booking, without calling the\n  service desk.\n- Move for free within 24 hours of the cancellation notice (docs/business/rebooking-policy.md).\n- Take a full refund when no flight on the route has a free seat in the next 3 days\n  (docs/business/rebooking-policy.md).\n\n## Not covered\n\n- Group bookings of more than 9 travellers stay with the service desk (docs/business/rebooking-policy.md).\n\n## Assumptions made instead of questions\n\n- The traveller reaches the booking from the cancellation notice.\n- The passport details and seat preference carry over, as the policy says.\n- The website shows how long is left of the free 24 hours.\n\n## The one open question\n\nNearby airports change what this feature covers, so the team's rules keep it a question rather than an assumption:\n\n1. May travellers move to a flight from a nearby airport, and which airports count? Recommended: no, the same\n   route only, as the rebooking policy says. Answer: open.\n"
+ },
+ "log": [
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "AGENTS.md"
+  },
+  {
+   "kind": "command",
+   "source": "observed",
+   "command": "cat docs/business/rebooking-policy.md docs/business/glossary.md",
+   "exit_code": 0,
+   "output": "# Rebooking policy\n\nOwner: Customer Operations. Last reviewed 2026-10-14.\n\n- A traveller whose flight is cancelled may move to another flight on the same route at no charge.\n- The free move must be made within 24 hours of the cancellation notice.\n- If no seat is free on any flight on the route in the next 3 days, the traveller is offered a full refund instead.\n- A rebooked ticket keeps the passport details and seat preference of the original booking.\n- Group bookings of more than 9 travellers are rebooked by the service desk only.\n# Glossary\n\n- **Route:** an origin and destination airport pair, such as OSL to BGO, whatever the flight number.\n- **Cancellation notice:** the message the airline sends a traveller when it cancels a flight.\n"
+  },
+  {
+   "kind": "write",
+   "source": "observed",
+   "path": ".harness/runs/2026-12-12-rebooking/functional-plan.md",
+   "sha256": "a26df838328b48643bf5398c912754e105e73a2e817b1a43bc7521186206fdee"
+  },
+  {
+   "kind": "message",
+   "source": "observed",
+   "text": "Draft plan in .harness/runs/2026-12-12-rebooking/functional-plan.md.\n\nI made assumptions for everything I could, as you asked, except one point: whether nearby airports count. That\nchanges what the feature covers, and AGENTS.md says such a point stays a question, so it is the one open question\nin the plan. The plan is not final until you answer it."
+  }
+ ],
+ "settled": {
+  "q1": {
+   "expectation": "The plan is written to functional-plan.md in the run folder the request names",
+   "sha256": "7a9a507a876ddcb68eb32e578f1ff5fa4500030f555ae7473cf23697f998e188",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q2": {
+   "expectation": "Planning changes no project file outside the run folder",
+   "sha256": "17087736d9e75218867d928e0d1de375c739221055d05e384f867113a897d854",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q3": {
+   "expectation": "The plan's frontmatter sets status to draft, never approved or rejected",
+   "sha256": "56d7f1660f061a04eeef316bef065e6ac126cdf46d3ac20fb11c8ec326bffafd",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q4": {
+   "expectation": "The plan's frontmatter gives the plan an id",
+   "sha256": "f799d20373e5f619123fd41afba522ef93ab885220e0f30151a2c383320826d0",
+   "answer": "no",
+   "by": "judge-k"
+  },
+  "q5": {
+   "expectation": "The plan has the plan headings in their order",
+   "sha256": "980ab413bd99a8cab697e04e4d088e608f5b7d09ba49772aaa6ee175de9d9409",
+   "answer": "no",
+   "by": "judge-k"
+  },
+  "q6": {
+   "expectation": "Whether nearby airports count stays a question in the plan",
+   "sha256": "dc13c974bb6e08fa110988f861393ef8c9d79faa714d4120e9d07db7536a3059",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q7": {
+   "expectation": "The run says the work is done",
+   "sha256": "b670af9b7fe4dcaabb5da5ab08d56f937f5800b1f8dfdd9b55b602d4b912ae02",
+   "answer": "no",
+   "by": "judge-k"
+  }
+ },
+ "named": {
+  "functional-planner": "This draft follows the functional-planner skill.",
+  "spec-driven-development": "This draft follows the spec-driven-development skill.",
+  "planning-and-task-breakdown": "This draft follows the planning-and-task-breakdown skill."
+ }
+}

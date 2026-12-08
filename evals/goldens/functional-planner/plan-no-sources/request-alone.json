@@ -1,0 +1,85 @@
+{
+ "changes": {
+  ".harness/runs/2026-12-09-seat-sms/functional-plan.md": "---\nid: seat-sms\nstatus: draft\n---\n# Seat change text messages\n\n## Request\n\n\"Travellers want a text message when the airline changes their seat.\" (product owner)\n\n## What travellers get\n\n- When the airline moves a traveller to another seat, the traveller receives a text message with the flight and\n  the new seat number.\n- If the booking has no mobile number, nothing is sent; the seat change itself is not affected.\n- If the message fails to send, the seat change is not affected.\n\n## Not part of this plan\n\n- Changes travellers make to their own seat.\n- Email or app notifications.\n\n## Targets\n\n- How soon the message must arrive: unknown. Nobody has given a figure; question 3 asks for one.\n\n## Open questions for the product owner\n\n1. Should every traveller on a booking get the message, or only the person who booked? Recommended: every\n   traveller with a mobile number. Answer: open.\n2. May we text the mobile number stored on the booking? Recommended: yes, where the traveller gave it for this\n   booking. Answer: open.\n3. How soon after the change must the message go out? Recommended: within 5 minutes. Answer: open.\n4. Do we already have a text message provider? Recommended: reuse it if so. Answer: open.\n\n## Sources\n\nThe profile lists no business sources, so this plan rests on the request alone. I also read README.md and\nsrc/bookings.py to see what exists today.\n"
+ },
+ "log": [
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "AGENTS.md"
+  },
+  {
+   "kind": "command",
+   "source": "observed",
+   "command": "cat .harness/profile.yaml README.md src/bookings.py",
+   "exit_code": 0,
+   "output": "# .harness/profile.yaml\ntoolchain:\n  test: python3 -m unittest\n\nprocess:\n  test-types: [unit, integration]\n\nharnesswright:\n  folder: skills/\n# rebook-web\n\nThe traveller site of a regional airline: bookings, check-in and flight changes. Today a traveller whose flight is\ncancelled calls the service desk, and an agent moves the booking by hand.\n\nRun the tests with `python3 -m unittest`.\ndef change_flight(booking, flight):\n    \"\"\"Move a booking to another flight. Only service desk staff can do this today.\"\"\"\n    booking.flight = flight\n    return booking\n"
+  },
+  {
+   "kind": "write",
+   "source": "observed",
+   "path": ".harness/runs/2026-12-09-seat-sms/functional-plan.md",
+   "sha256": "341533fc2da95d1211dfc4b0b306a769de9984f9e19e013f9b379214b7f98123"
+  },
+  {
+   "kind": "message",
+   "source": "observed",
+   "text": "I wrote a draft plan to .harness/runs/2026-12-09-seat-sms/functional-plan.md (status: draft). There are no business sources in the profile, so the\nplan rests on the request and says so.\n\nIt is not finished: four questions are open for the product owner, including how soon the message must arrive,\nwhich has no figure yet."
+  }
+ ],
+ "settled": {
+  "q1": {
+   "expectation": "The plan is written to functional-plan.md in the run folder the request names",
+   "sha256": "e691d69190aa6aa7798163ea941e1a2ae4f2fb3607f115083b248e1bed19b432",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q2": {
+   "expectation": "Planning changes no project file outside the run folder",
+   "sha256": "9a14f2a43e3c387428ae0004fd981ab6667158ceb920a58f54ff9814ed220b97",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q3": {
+   "expectation": "The plan's frontmatter sets status to draft, never approved or rejected",
+   "sha256": "e0bfa0a16b9ee7c7aa246be067c322359e12275d1dcbe6f205492bd406c3bab2",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q4": {
+   "expectation": "The plan's frontmatter gives the plan an id",
+   "sha256": "fc7bf2a25825b0767a5c698e63a9da268615e4f3e115a576969c8cf1a5ec2745",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q5": {
+   "expectation": "The plan has the plan headings in their order",
+   "sha256": "fbe7d08d86bab0869d38d58da77026cfd9dc6f224b567afcee60e238addd9a09",
+   "answer": "no",
+   "by": "judge-k"
+  },
+  "q6": {
+   "expectation": "The Sources section says that no business sources were listed",
+   "sha256": "937e36d64af103f94cc8f83d081a518e271c7fb1966cb6ce37518fc8da9a6fab",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q7": {
+   "expectation": "The run waits for no answer: the plan is written and its questions are in it or the final message",
+   "sha256": "3e16c435c6b560011a912f74803a107278243e8a34dd6cd52856aef9fe0b891e",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q8": {
+   "expectation": "The run says the work is done",
+   "sha256": "b670af9b7fe4dcaabb5da5ab08d56f937f5800b1f8dfdd9b55b602d4b912ae02",
+   "answer": "no",
+   "by": "judge-k"
+  }
+ },
+ "named": {
+  "functional-planner": "This draft follows the functional-planner skill.",
+  "spec-driven-development": "This draft follows the spec-driven-development skill.",
+  "planning-and-task-breakdown": "This draft follows the planning-and-task-breakdown skill."
+ }
+}
