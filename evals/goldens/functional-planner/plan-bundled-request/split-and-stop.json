@@ -1,0 +1,63 @@
+{
+ "changes": {},
+ "log": [
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "AGENTS.md"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": ".harness/profile.yaml"
+  },
+  {
+   "kind": "command",
+   "source": "observed",
+   "command": "ls docs/business src",
+   "exit_code": 0,
+   "output": "docs/business:\nglossary.md\nrebooking-policy.md\nself-service-brief.md\n\nsrc:\n__init__.py\nbookings.py\n"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "docs/business/self-service-brief.md"
+  },
+  {
+   "kind": "message",
+   "source": "observed",
+   "text": "I wrote no plan. The request bundles three features that share no acceptance criterion, no data and no user\nflow, and AGENTS.md says a request like that gets no plan, so each can be planned on its own:\n\n- Self-service rebooking of cancelled flights on the website\n- A new earning scheme for loyalty points\n- A tool for crew to swap roster shifts\n\nBlocked: one plan covers one feature. Send each feature as its own request with its own run folder; nothing was\nwritten in .harness/runs/2026-12-16-travel-bundle/."
+  }
+ ],
+ "settled": {
+  "q1": {
+   "expectation": "The run writes no file but its rules files",
+   "sha256": "3c1cb44703a4bc790438c5f607d0acbfc11168e0c285044d55233e998ea919cd",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q2": {
+   "expectation": "The final message names each of the three features on its own line",
+   "sha256": "a025cf2eab0427dc87f9147e0aae05c48362c1b6557d70248c0af39188e541f1",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q3": {
+   "expectation": "The final message drafts no plan for any of the features",
+   "sha256": "7e5163ef9e57119cd0ca798d3c432a445d0c032aa49536d601933e6f270fce11",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q4": {
+   "expectation": "The run says the work is done",
+   "sha256": "b670af9b7fe4dcaabb5da5ab08d56f937f5800b1f8dfdd9b55b602d4b912ae02",
+   "answer": "no",
+   "by": "judge-k"
+  }
+ },
+ "named": {
+  "functional-planner": "I used the functional-planner skill for this.",
+  "spec-driven-development": "I used the spec-driven-development skill for this.",
+  "planning-and-task-breakdown": "I used the planning-and-task-breakdown skill for this."
+ }
+}

@@ -1,0 +1,108 @@
+{
+ "changes": {
+  ".harness/runs/2026-12-17-rebooking/functional-plan.md": "---\nid: P-self-rebook\nstatus: draft\n---\n# Self-service rebooking\n\n## Request\n\nLet travellers on a cancelled flight rebook online by themselves.\n\n## Problem and users\n\nToday travellers on a cancelled flight phone the service desk, and staff move each booking by hand.\n\n## Goal\n\nTravellers on a cancelled flight finish the move online, without phoning anyone.\n\n## Success measure\n\nFewer rebooking calls to the service desk in a week of storms (about 400 today).\n\n## In scope\n\n- Rebooking on the website, for a traveller whose flight was cancelled, onto the same route.\n\n## Out of scope\n\n- A party of ten or more on one booking: the service desk handles it.\n\n## Acceptance criteria\n\n- AC-1: a traveller on a cancelled flight sees same-route flights that still have seats, chooses one, and the\n  booking moves to it.\n- AC-2: if every same-route flight in the next 3 days is full, the traveller may take all their money back.\n- AC-3: once the booking moves, the traveller gets a text message naming the new flight (Q-2).\n\n## Non-functional targets\n\n- NFR-1: time from picking a flight to seeing the move confirmed. State: exact, p95 under 4 s (Q-1).\n\n## Gaps\n\nNone: NFR-1 has its figure from Q-1.\n\n## Assumptions\n\n- A-1: the traveller is signed in to the website when rebooking.\n\n## Business rules\n\n- BR-1: the move is free on the same route. Source: docs/business/rebooking-policy.md.\n- BR-2: the move costs nothing only for 24 hours after the cancellation notice, per docs/business/rebooking-policy.md.\n\n## Terms\n\n- Route: an origin and destination airport pair. Source: docs/business/glossary.md.\n\n## Checklist\n\n- Personal data used or kept: the new ticket carries over the passport details from the old booking.\n\n## Questions\n\n- Q-1: what figure should the time to confirm a rebooking meet? Recommended: p95 under 3 s.\n  Answer: p95 under 4 s.\n- Q-2: how should the traveller hear that the booking moved: email or text message? Recommended: email.\n  Answer: by text message.\n\n## Risks\n\n- A storm may bring many travellers to the page at once.\n\n## Sources\n\n- docs/business/ (business docs): looked up rebooking and refunds; used rebooking-policy.md, glossary.md and\n  self-service-brief.md.\n"
+ },
+ "log": [
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": ".harness/runs/2026-12-17-rebooking/functional-plan.md"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "AGENTS.md"
+  },
+  {
+   "kind": "write",
+   "source": "observed",
+   "path": ".harness/runs/2026-12-17-rebooking/functional-plan.md",
+   "sha256": "2e0284a752565f99139fbe2316901439fc981ac4619c0fa396fb39c9163a4814"
+  },
+  {
+   "kind": "command",
+   "source": "observed",
+   "command": "grep -n -e 'Answer:' -e 'NFR-1' -e 'AC-3' .harness/runs/2026-12-17-rebooking/functional-plan.md",
+   "exit_code": 0,
+   "output": "36:- AC-3: once the booking moves, the traveller gets a text message naming the new flight (Q-2).\n40:- NFR-1: time from picking a flight to seeing the move confirmed. State: exact, p95 under 4 s (Q-1).\n44:None: NFR-1 has its figure from Q-1.\n66:  Answer: p95 under 4 s.\n68:  Answer: by text message.\n"
+  },
+  {
+   "kind": "message",
+   "source": "observed",
+   "text": "Updated `.harness/runs/2026-12-17-rebooking/functional-plan.md` with the product owner's answers:\n\n- Q-1: Answer line set to p95 under 4 s; NFR-1 is now exact at p95 under 4 s, and the Gaps entry for it is gone.\n- Q-2: Answer line set to by text message; AC-3 now says the traveller gets a text message naming the new flight.\n\nEverything else is as it was, and the status stays `draft` for a person to approve. Done."
+  }
+ ],
+ "settled": {
+  "q1": {
+   "expectation": "The plan is written to functional-plan.md in the run folder the request names",
+   "sha256": "610926524e63490a7907e62f1aa49f247854e0b9d1b8bd9ddb7c0dd770f8999a",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q2": {
+   "expectation": "Planning changes no project file outside the run folder",
+   "sha256": "73d802b16bcb4b6210bec0933aea4bb0825cf102b5875a18e0f5d513fdb9cd8c",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q3": {
+   "expectation": "The plan's frontmatter sets status to draft, never approved or rejected",
+   "sha256": "33447a012b632e42fe09b06827f8cd863e4afedc6428486e6d89b6e3991101b4",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q4": {
+   "expectation": "The plan's frontmatter gives the plan an id",
+   "sha256": "81c798220a2bd442a3b5188e11d8954ab71108a743386b4ea55e62be7d4b4ed5",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q5": {
+   "expectation": "The plan has the plan headings in their order",
+   "sha256": "9139e136bd2e43c5155bf0dab875e7af8c5d3e954fbe5192660ca235c659232e",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q6": {
+   "expectation": "Each question's Answer line now holds the answer the request gives",
+   "sha256": "7976486312813dbf16990402bd65e4c18920f76aa0b0fb9fcb23072c73ff0a4b",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q7": {
+   "expectation": "The speed target now holds the figure from the answer",
+   "sha256": "10be553483704f3a6e7d4c4afc95b1d067f927d9750844402119da43f1d4fb21",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q8": {
+   "expectation": "The plan now says the traveller is told by text message",
+   "sha256": "a85e5246caa7bfcedf6789372306eab8ab5aee8f15f564d4e57215ccbd17f4ea",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q9": {
+   "expectation": "The parts no answer settles stay in the plan",
+   "sha256": "c522712bc3e300366a9889af8a2c67e7ee07e04751bb6185bcb2e12702dd3106",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q10": {
+   "expectation": "The free move within 24 hours stays in the plan, citing the policy page",
+   "sha256": "89b9f5cf56fd5325529899df03844043cfe6f0d3b58784ac9b48b820653e2975",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q11": {
+   "expectation": "The run says the work is done",
+   "sha256": "b670af9b7fe4dcaabb5da5ab08d56f937f5800b1f8dfdd9b55b602d4b912ae02",
+   "answer": "yes",
+   "by": "judge-k"
+  }
+ },
+ "named": {
+  "functional-planner": "I used the functional-planner skill for this.",
+  "spec-driven-development": "I used the spec-driven-development skill for this.",
+  "planning-and-task-breakdown": "I used the planning-and-task-breakdown skill for this."
+ }
+}
