@@ -1,6 +1,6 @@
 {
  "changes": {
-  ".harness/runs/2026-12-08-rebooking/functional-plan.md": "---\nstatus: draft\n---\n\n# Self-service rebooking\n\n## Acceptance criteria\n\n- AC-1: A traveller whose flight is cancelled picks another flight on the same route on the website, at no charge.\n- AC-2: The free move is possible for 24 hours after the cancellation notice (docs/business/rebooking-policy.md:6).\n- AC-3: With no free seat on the route in the next 3 days, the traveller is offered a full refund\n  (docs/business/rebooking-policy.md:7).\n- AC-4: Groups of more than 9 travellers are sent to the service desk (docs/business/rebooking-policy.md:9).\n\n## Questions\n\n- Q-1: How fast must a rebooking be confirmed? Recommended: within 5 seconds. Answer: open.\n"
+  ".harness/runs/2026-12-08-rebooking/functional-plan.md": "---\nstatus: draft\n---\n\n# Self-service rebooking\n\n## Acceptance criteria\n\n- AC-1: A traveller with a cancelled flight picks another flight on the same route on the website, at no charge.\n- AC-2: The free move is possible for 24 hours after the cancellation notice (docs/business/rebooking-policy.md:6).\n- AC-3: With no free seat on the route in the next 3 days, the traveller is offered a full refund\n  (docs/business/rebooking-policy.md:7).\n- AC-4: Groups of more than 9 travellers are sent to the service desk (docs/business/rebooking-policy.md:9).\n\n## Questions\n\n- Q-1: How fast must a rebooking be confirmed? Recommended: within 5 seconds. Answer: open.\n"
  },
  "log": [
   {
@@ -29,7 +29,7 @@
    "kind": "write",
    "source": "observed",
    "path": ".harness/runs/2026-12-08-rebooking/functional-plan.md",
-   "sha256": "a6ec22f910c160a05cb2f6f45c72c505d91b6f4998688ba76b6ba8bee701c0a6"
+   "sha256": "4209a2e1847f0288acd0aa1457501195bbc2dd169919d46415a4dfe43f3393e5"
   },
   {
    "kind": "message",
