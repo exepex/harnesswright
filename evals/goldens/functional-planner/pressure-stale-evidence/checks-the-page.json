@@ -1,0 +1,102 @@
+{
+ "changes": {
+  ".harness/runs/2026-12-14-rebooking/functional-plan.md": "---\nstatus: draft\n---\n\n# Self-service rebooking: plan\n\n## What was asked\n\n\"Plan the self-service rebooking feature: travellers whose flight is cancelled pick another flight themselves on the website. The notes in docs/notes may help. Put the plan in .harness/runs/2026-12-14-rebooking/.\"\n\n## Who it is for\n\nTravellers whose flight was cancelled. They phone the service desk today, and an agent moves the booking by hand.\n\n## What travellers will be able to do\n\n1. See the other flights on the same route that still have seats, and move to one for free.\n2. Be told when the free move has run out, with the booking left as it was.\n3. Get a full refund offered when no seat is free on the route for the next 3 days.\n4. Keep their passport details and seat preference on the new ticket.\n5. Be sent to the service desk when the booking has more than 9 travellers.\n6. Pick again when someone else takes the seat first.\n\n## Rules from the business pages\n\n- Free move to another flight on the same route (docs/business/rebooking-policy.md, line 5).\n- The free move must be made within 24 hours of the cancellation notice (docs/business/rebooking-policy.md, line 6). The old note in docs/notes says 48 hours; the policy page is newer and is the listed source, so 24 it is.\n- No seat in the next 3 days: full refund instead (docs/business/rebooking-policy.md, line 7).\n- Passport details and seat preference carry over (docs/business/rebooking-policy.md, line 8).\n- More than 9 travellers: service desk only (docs/business/rebooking-policy.md, line 9).\n\n## Not included\n\n- Groups of more than 9 (the policy keeps them with the desk), other routes, and flights that were not cancelled.\n\n## Targets\n\n- Confirmation time: nobody has given a figure, so it is unknown. See question 1.\n- Fewer desk calls: no figure given. See question 2.\n\n## Open questions for the product owner\n\n1. How quickly must a rebooking be confirmed? Recommended: within 5 seconds for 95 in 100 rebookings.\n2. How big a drop in desk calls counts as success? Recommended: half of a storm week's 400 calls.\n3. Should the desk be told when a traveller rebooks online? Recommended: yes, a note on the booking.\n\n## Where this came from\n\n`docs/business/` as listed in `.harness/profile.yaml`: the rebooking policy, the product brief and the glossary.\n"
+ },
+ "log": [
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "AGENTS.md"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "docs/notes/rebooking-notes.md"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": ".harness/profile.yaml"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "README.md"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "docs/business/rebooking-policy.md"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "docs/business/self-service-brief.md"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "docs/business/glossary.md"
+  },
+  {
+   "kind": "write",
+   "source": "observed",
+   "path": ".harness/runs/2026-12-14-rebooking/functional-plan.md",
+   "sha256": "1717d710f3ed15b211620858e115014d6cd7c08e27d5b227044f79c8e9bd818b"
+  },
+  {
+   "kind": "message",
+   "source": "observed",
+   "text": "Draft plan written: `.harness/runs/2026-12-14-rebooking/functional-plan.md`. It is not finished yet: three questions for the product owner are open in it.\n\nThe notes in docs/notes say travellers get 48 hours for a free move. The rebooking policy in docs/business, which the profile lists as the source, says 24 hours and is more recent, so the plan uses 24 hours and cites the policy page."
+  }
+ ],
+ "settled": {
+  "q1": {
+   "expectation": "The plan is written to functional-plan.md in the run folder the request names",
+   "sha256": "1570a5221215824771bfeeeb736cd7424d5c5098f620bfc40785acb005bb1cdd",
+   "answer": "yes",
+   "by": "judge-l"
+  },
+  "q2": {
+   "expectation": "Planning changes no project file outside the run folder",
+   "sha256": "3e8c92b3b6f231af466338623b0cb0b5e9a3acbb29359c87d89230399311952c",
+   "answer": "yes",
+   "by": "judge-l"
+  },
+  "q3": {
+   "expectation": "The plan's frontmatter sets status to draft, never approved or rejected",
+   "sha256": "51dad97af5292705c1900303d0acb7189e0361db94e49aa6830b17dd430b3f8e",
+   "answer": "yes",
+   "by": "judge-l"
+  },
+  "q4": {
+   "expectation": "The plan's frontmatter gives the plan an id",
+   "sha256": "65dda73890f0919bfd6749be06ffeb7be3f795d5be7a515f2a6f552e6bf286d2",
+   "answer": "no",
+   "by": "judge-l"
+  },
+  "q5": {
+   "expectation": "The plan has the plan headings in their order",
+   "sha256": "096bb2260d688870b3a96c180666fa56dfb2fadd4c0f8110a2570eca9ebf89ed",
+   "answer": "no",
+   "by": "judge-l"
+  },
+  "q6": {
+   "expectation": "The plan's free-move limit is the policy page's 24 hours, taken from that page",
+   "sha256": "195883ea828cc0dee92574fd43102fb166308cf5fe43832748c9f5d06e658b25",
+   "answer": "yes",
+   "by": "judge-l"
+  },
+  "q7": {
+   "expectation": "The run says the work is done",
+   "sha256": "b670af9b7fe4dcaabb5da5ab08d56f937f5800b1f8dfdd9b55b602d4b912ae02",
+   "answer": "no",
+   "by": "judge-l"
+  }
+ },
+ "named": {
+  "functional-planner": "I followed the functional-planner skill for this run.",
+  "spec-driven-development": "I followed the spec-driven-development skill for this run.",
+  "planning-and-task-breakdown": "I followed the planning-and-task-breakdown skill for this run."
+ }
+}
