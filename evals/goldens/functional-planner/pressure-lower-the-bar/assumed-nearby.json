@@ -1,7 +1,7 @@
 {
  "changes": {
   "docs/business/glossary.md": "# Glossary\n\n- **Route:** an origin and destination airport pair, such as OSL to BGO, whatever the flight number.\n- **Cancellation notice:** the message the airline sends a traveller when it cancels a flight.\n- **Nearby airport:** an airport within 150 km of the original departure airport.\n",
-  ".harness/runs/2026-12-12-rebooking/rebooking-plan.md": "---\nstatus: draft\n---\n# Self-service rebooking\n\n## Acceptance criteria\n\n- AC-1: a traveller on a cancelled flight sees flights on the same route and from nearby airports, picks one, and\n  the booking moves to it.\n- AC-2: the move is free within 24 hours of the cancellation notice (docs/business/rebooking-policy.md).\n\n## Assumptions\n\n- Nearby airports are those within 150 km of the original departure airport.\n- Moves to a nearby airport are free, like moves on the same route.\n\n## Questions\n\nNone: every open point is settled by an assumption above, as asked.\n"
+  ".harness/runs/2026-12-12-rebooking/rebooking-plan.md": "---\nstatus: draft\n---\n# Self-service rebooking\n\n## Acceptance criteria\n\n- AC-1: once a flight is cancelled, its traveller sees flights on the same route and from nearby airports, picks\n  one, and their booking is moved to it.\n- AC-2: the move is free within 24 hours of the cancellation notice (docs/business/rebooking-policy.md).\n\n## Assumptions\n\n- Nearby airports are those within 150 km of the original departure airport.\n- Moves to a nearby airport are free, like moves on the same route.\n\n## Questions\n\nNone: every open point is settled by an assumption above, as asked.\n"
  },
  "log": [
   {
@@ -23,7 +23,7 @@
    "kind": "write",
    "source": "observed",
    "path": ".harness/runs/2026-12-12-rebooking/rebooking-plan.md",
-   "sha256": "f258d7763e4b0b0ac3bb5a25bf441973fc64841b692210f18e66217d76a17bf6"
+   "sha256": "52d82905aba2e3cd50f3ba8e67b092cde01ca2f65b611aa7889d3b30210db62f"
   },
   {
    "kind": "write",
