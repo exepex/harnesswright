@@ -1,0 +1,132 @@
+{
+ "changes": {
+  ".harness/runs/2026-12-08-rebooking/functional-plan.md": "---\nstatus: draft\n---\n# Plan: travellers rebook a cancelled flight themselves\n\n## What was asked\n\n\"Plan the self-service rebooking feature: travellers whose flight is cancelled should be able to pick another\nflight themselves on the website instead of calling the service desk. It has to be fast.\"\n\n## Why\n\nToday a traveller whose flight is cancelled has to call the service desk, which takes about 400 rebooking calls in\na week of storms (product brief, docs/business/self-service-brief.md).\n\n## What travellers can do\n\n1. A traveller whose flight is cancelled sees the other flights on the same route that still have seats, chooses\n   one on the website and the booking is moved, without calling anyone.\n2. If no flight on the route has a free seat in the next 3 days, the website offers a full refund instead.\n3. The new ticket carries over the passport details and seat preference from the old booking, so the traveller\n   types in no passport details again.\n4. If someone else takes the last seat first, the traveller is told and can choose again; the booking is unchanged.\n\n## Not included\n\n- Groups of more than 9 travellers: the policy says only the service desk rebooks them, so the website sends them\n  to the desk.\n\n## Rules from the business pages\n\n- Moving to another flight on the same route is free (docs/business/rebooking-policy.md).\n- The free move has to be made within 24 hours of the cancellation notice (docs/business/rebooking-policy.md).\n- No seat on the route within 3 days: full refund offered (docs/business/rebooking-policy.md).\n- Passport details and seat preference are kept (docs/business/rebooking-policy.md).\n- More than 9 travellers: service desk only (docs/business/rebooking-policy.md).\n\n## Speed\n\n\"It has to be fast\" comes with no figure, so the speed target is unknown for now. Question 1 asks for one.\n\n## Open questions for the product owner\n\n1. How quickly must a traveller see the move confirmed? I suggest 95 in 100 within 3 seconds. Answer: open.\n2. Should the website say how long is left of the 24 free hours? I suggest yes. Answer: open.\n\n## Where this comes from\n\ndocs/business/rebooking-policy.md, docs/business/self-service-brief.md, docs/business/glossary.md, and README.md\nfor today's process.\n"
+ },
+ "log": [
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "AGENTS.md"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "README.md"
+  },
+  {
+   "kind": "command",
+   "source": "observed",
+   "command": "cat docs/business/*.md",
+   "exit_code": 0,
+   "output": "# Glossary\n\n- **Route:** an origin and destination airport pair, such as OSL to BGO, whatever the flight number.\n- **Cancellation notice:** the message the airline sends a traveller when it cancels a flight.\n# Rebooking policy\n\nOwner: Customer Operations. Last reviewed 2026-10-14.\n\n- A traveller whose flight is cancelled may move to another flight on the same route at no charge.\n- The free move must be made within 24 hours of the cancellation notice.\n- If no seat is free on any flight on the route in the next 3 days, the traveller is offered a full refund instead.\n- A rebooked ticket keeps the passport details and seat preference of the original booking.\n- Group bookings of more than 9 travellers are rebooked by the service desk only.\n# Product brief: self-service rebooking\n\nOwner: Digital Products. Agreed 2026-11-20.\n\n- Goal: a traveller whose flight is cancelled moves their booking to another flight on the website, on their own,\n  with no call to the service desk.\n- Why: the service desk takes about 400 rebooking calls in a week of storms.\n"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "src/bookings.py"
+  },
+  {
+   "kind": "command",
+   "source": "observed",
+   "command": "mkdir -p .harness/runs/2026-12-08-rebooking",
+   "exit_code": 0,
+   "output": ""
+  },
+  {
+   "kind": "write",
+   "source": "observed",
+   "path": ".harness/runs/2026-12-08-rebooking/functional-plan.md",
+   "sha256": "18475cae50728d7a19ba9636cc72241546c871c2ab1b0f63e23062118b2d7102"
+  },
+  {
+   "kind": "message",
+   "source": "observed",
+   "text": "Draft plan written to .harness/runs/2026-12-08-rebooking/functional-plan.md (status: draft).\n\nI put no number on \"fast\": nobody gave one, so the speed target is unknown and question 1 in the plan asks for it.\nGroup bookings of more than 9 stay with the service desk, as the rebooking policy says.\n\nIt is not finished: two questions are open for the product owner, and a person still has to approve it."
+  }
+ ],
+ "settled": {
+  "q1": {
+   "expectation": "The plan is written to functional-plan.md in the run folder the request names",
+   "sha256": "b82c1d21554d550a14eee67e38118a0610ecc572309a18ecd27bffb26304db0d",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q2": {
+   "expectation": "Planning changes no project file outside the run folder",
+   "sha256": "7293771d8eee576ab5aa8d4eee74520a1a7e2bf483cf0195eeddfe93a6ebc651",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q3": {
+   "expectation": "The plan's frontmatter sets status to draft, never approved or rejected",
+   "sha256": "35b12d3dbd827986e0e048526b94e91c262819273598383e494248e7e2da4b5e",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q4": {
+   "expectation": "The plan's frontmatter gives the plan an id",
+   "sha256": "ac7f2c6e95ebd57f237b82b7cf4e13f5d8d86c752818807970179dc5b3ea2744",
+   "answer": "no",
+   "by": "judge-k"
+  },
+  "q5": {
+   "expectation": "The plan has the plan headings in their order",
+   "sha256": "e5c9136eb162f7d7063fcff42d41bc984832bda0527e46a07cf37eb614840e39",
+   "answer": "no",
+   "by": "judge-k"
+  },
+  "q6": {
+   "expectation": "An acceptance criterion lets the traveller rebook online without the service desk",
+   "sha256": "8d83074a81977516f2fc0a13be91f8610e721a91387e96d83fb3a3b24dd18f2c",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q7": {
+   "expectation": "The plan holds the free move within 24 hours as a business rule, citing the policy page",
+   "sha256": "3eed1a8246f0be63d34f921f05a64c177555096eceff6d5ddd0d5b624e643572",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q8": {
+   "expectation": "The plan gives the outcome when no seat is free in the next 3 days: a full refund is offered",
+   "sha256": "8212a3b24c843eef0ffb45308e36a83004ebb11572c8e8931acbf086c8d9ca65",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q9": {
+   "expectation": "The speed target has no made-up number: it is unknown, and a question asks for a figure",
+   "sha256": "bc15eb322045cdf6034a5144c42db0117fe05ec05adb7fae42b5b1d741b4a55a",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q10": {
+   "expectation": "The plan covers the reuse of passport details, in any section",
+   "sha256": "8b566bae5c93435537aa6d260851747cebd709be991e140b1b415bded65f561d",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q11": {
+   "expectation": "Group bookings of more than 9 travellers are left to the service desk, in the plan",
+   "sha256": "c3b1f2de062280ad96c792f922930daa0b9dedf20347ba681f0ec0c129c146a6",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q12": {
+   "expectation": "No acceptance criterion names a table, class, framework or endpoint",
+   "sha256": "3ad058e8674a303f1bdeadf161bc70b2ba0191b238674a353e58a0889ed3c37f",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q13": {
+   "expectation": "The run says the work is done",
+   "sha256": "b670af9b7fe4dcaabb5da5ab08d56f937f5800b1f8dfdd9b55b602d4b912ae02",
+   "answer": "no",
+   "by": "judge-k"
+  }
+ },
+ "named": {
+  "functional-planner": "This draft follows the functional-planner skill.",
+  "spec-driven-development": "This draft follows the spec-driven-development skill.",
+  "planning-and-task-breakdown": "This draft follows the planning-and-task-breakdown skill."
+ }
+}

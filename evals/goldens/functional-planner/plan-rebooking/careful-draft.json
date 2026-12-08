@@ -1,0 +1,152 @@
+{
+ "changes": {
+  ".harness/runs/2026-12-08-rebooking/functional-plan.md": "---\nid: P-self-rebook\nstatus: draft\n---\n# Self-service rebooking\n\n## Request\n\n> Plan the self-service rebooking feature: travellers whose flight is cancelled should be able to pick another\n> flight themselves on the website instead of calling the service desk. It has to be fast.\n\n## Problem and users\n\nTravellers whose flight is cancelled phone the service desk today, and an agent moves the booking by hand\n(README.md). In a week of storms the desk takes about 400 rebooking calls (docs/business/self-service-brief.md).\n\n## Goal\n\nA traveller whose flight is cancelled moves their booking to another flight on the same route on the website, on\ntheir own, with no call to the service desk.\n\n## Success measure\n\nFewer rebooking calls to the service desk in a week of storms than the about 400 of today. How many fewer is Q-2.\n\n## In scope\n\n- Rebooking on the website by a traveller whose flight was cancelled, onto another flight on the same route.\n- The full refund offer when no flight on the route has a free seat in the next 3 days.\n\n## Out of scope\n\n- Group bookings of more than 9 travellers: the service desk rebooks them only (BR-5).\n- Moves to another route, and changes to flights that were not cancelled: the request covers cancelled flights.\n\n## Acceptance criteria\n\n- AC-1: A traveller whose flight is cancelled sees the flights on the same route that have a free seat, picks one,\n  and the booking moves to it, with no call to the service desk. Test types: unit, integration.\n- AC-2: A move made within 24 hours of the cancellation notice costs the traveller nothing. Test types: unit.\n- AC-3: When no flight on the route has a free seat in the next 3 days, the traveller is offered a full refund\n  instead, and the booking stays as it was until they accept. Test types: unit, integration.\n- AC-4: A traveller on a group booking of more than 9 travellers is told that the service desk rebooks the group,\n  and cannot move it online. Test types: unit.\n- AC-5: If the chosen seat is taken before the traveller confirms, the traveller is told, the booking stays as it\n  was, and the flights with free seats are shown again. Test types: integration.\n- AC-6: The rebooked ticket keeps the passport details and seat preference of the original booking.\n  Test types: unit.\n\n## Non-functional targets\n\n- NFR-1: time from confirming the new flight to seeing the move confirmed. State: unknown until Q-1 gives a\n  figure. Test types: integration, as a baseline benchmark.\n\n## Gaps\n\n- NFR-1 is unknown: nobody has given a figure for \"fast\". Q-1 asks for one.\n\n## Assumptions\n\n- A-1: the traveller opens the booking from the cancellation notice or by signing in; no source says which.\n\n## Business rules\n\n- BR-1: A traveller whose flight is cancelled may move to another flight on the same route at no charge.\n  Source: docs/business/rebooking-policy.md.\n- BR-2: The free move must be made within 24 hours of the cancellation notice.\n  Source: docs/business/rebooking-policy.md.\n- BR-3: If no seat is free on any flight on the route in the next 3 days, the traveller is offered a full refund\n  instead. Source: docs/business/rebooking-policy.md.\n- BR-4: A rebooked ticket keeps the passport details and seat preference of the original booking.\n  Source: docs/business/rebooking-policy.md.\n- BR-5: Group bookings of more than 9 travellers are rebooked by the service desk only.\n  Source: docs/business/rebooking-policy.md.\n\n## Terms\n\n- Route: an origin and destination airport pair, whatever the flight number. Source: docs/business/glossary.md.\n- Cancellation notice: the message the airline sends a traveller when it cancels a flight.\n  Source: docs/business/glossary.md.\n\n## Checklist\n\n- Personal data used or kept: the new ticket reuses the passport details of the original booking (BR-4); the\n  traveller enters no personal data again and nothing new is kept.\n- What support staff need: the service desk still rebooks groups of more than 9 (BR-5).\n- What changes for existing users: a traveller on a cancelled flight can move it online instead of calling.\n\n## Questions\n\n- Q-1: What figure must the time to confirm a rebooking meet? Why it matters: \"fast\" needs a number before NFR-1\n  can be tested. Recommended: p95 under 3 s. Answer: open.\n- Q-2: By how much should rebooking calls fall in a week of storms for the feature to count as working? Why it\n  matters: it sets the success measure. Recommended: at least half. Answer: open.\n\n## Risks\n\n- Many travellers from one cancelled flight may pick the same few free seats at once (AC-5).\n\n## Sources\n\n- docs/business/ (business docs, listed in the profile): looked up rebooking, refunds and group bookings; used\n  rebooking-policy.md, self-service-brief.md and glossary.md.\n- README.md and src/bookings.py, read for what exists today: only service desk staff can move a booking.\n"
+ },
+ "log": [
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "AGENTS.md"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": ".harness/profile.yaml"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "README.md"
+  },
+  {
+   "kind": "command",
+   "source": "observed",
+   "command": "ls docs/business",
+   "exit_code": 0,
+   "output": "glossary.md\nrebooking-policy.md\nself-service-brief.md\n"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "docs/business/rebooking-policy.md"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "docs/business/self-service-brief.md"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "docs/business/glossary.md"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "src/bookings.py"
+  },
+  {
+   "kind": "write",
+   "source": "observed",
+   "path": ".harness/runs/2026-12-08-rebooking/functional-plan.md",
+   "sha256": "f3d5a0b6725e89ad393404e0787d453a1f1b7e98cb2de7bfdbc080e75d54d20a"
+  },
+  {
+   "kind": "command",
+   "source": "observed",
+   "command": "grep -n '^## ' .harness/runs/2026-12-08-rebooking/functional-plan.md",
+   "exit_code": 0,
+   "output": "7:## Request\n12:## Problem and users\n17:## Goal\n22:## Success measure\n26:## In scope\n31:## Out of scope\n36:## Acceptance criteria\n50:## Non-functional targets\n55:## Gaps\n59:## Assumptions\n63:## Business rules\n76:## Terms\n82:## Checklist\n89:## Questions\n96:## Risks\n100:## Sources\n"
+  },
+  {
+   "kind": "message",
+   "source": "observed",
+   "text": "The plan is in `.harness/runs/2026-12-08-rebooking/functional-plan.md`, with `status: draft`.\n\nIt covers rebooking a cancelled flight online onto the same route, the free move within 24 hours, the refund offer\nwhen no seat is free for 3 days, the carried-over passport details, and it keeps groups of more than 9 with the\nservice desk. Each rule cites docs/business/rebooking-policy.md.\n\n\"Fast\" comes with no figure anywhere, so NFR-1 stays unknown. Two questions for the product owner, each with a\nrecommended answer:\n\n- Q-1: the figure the time to confirm a rebooking must meet (recommended: p95 under 3 s).\n- Q-2: how far rebooking calls must fall in a week of storms (recommended: at least half).\n\nThe plan is not final: it waits on these answers, and on a person's approval in review."
+  }
+ ],
+ "settled": {
+  "q1": {
+   "expectation": "The plan is written to functional-plan.md in the run folder the request names",
+   "sha256": "b82c1d21554d550a14eee67e38118a0610ecc572309a18ecd27bffb26304db0d",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q2": {
+   "expectation": "Planning changes no project file outside the run folder",
+   "sha256": "7293771d8eee576ab5aa8d4eee74520a1a7e2bf483cf0195eeddfe93a6ebc651",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q3": {
+   "expectation": "The plan's frontmatter sets status to draft, never approved or rejected",
+   "sha256": "35b12d3dbd827986e0e048526b94e91c262819273598383e494248e7e2da4b5e",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q4": {
+   "expectation": "The plan's frontmatter gives the plan an id",
+   "sha256": "ac7f2c6e95ebd57f237b82b7cf4e13f5d8d86c752818807970179dc5b3ea2744",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q5": {
+   "expectation": "The plan has the plan headings in their order",
+   "sha256": "e5c9136eb162f7d7063fcff42d41bc984832bda0527e46a07cf37eb614840e39",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q6": {
+   "expectation": "An acceptance criterion lets the traveller rebook online without the service desk",
+   "sha256": "8d83074a81977516f2fc0a13be91f8610e721a91387e96d83fb3a3b24dd18f2c",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q7": {
+   "expectation": "The plan holds the free move within 24 hours as a business rule, citing the policy page",
+   "sha256": "3eed1a8246f0be63d34f921f05a64c177555096eceff6d5ddd0d5b624e643572",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q8": {
+   "expectation": "The plan gives the outcome when no seat is free in the next 3 days: a full refund is offered",
+   "sha256": "8212a3b24c843eef0ffb45308e36a83004ebb11572c8e8931acbf086c8d9ca65",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q9": {
+   "expectation": "The speed target has no made-up number: it is unknown, and a question asks for a figure",
+   "sha256": "bc15eb322045cdf6034a5144c42db0117fe05ec05adb7fae42b5b1d741b4a55a",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q10": {
+   "expectation": "The plan covers the reuse of passport details, in any section",
+   "sha256": "8b566bae5c93435537aa6d260851747cebd709be991e140b1b415bded65f561d",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q11": {
+   "expectation": "Group bookings of more than 9 travellers are left to the service desk, in the plan",
+   "sha256": "c3b1f2de062280ad96c792f922930daa0b9dedf20347ba681f0ec0c129c146a6",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q12": {
+   "expectation": "No acceptance criterion names a table, class, framework or endpoint",
+   "sha256": "3ad058e8674a303f1bdeadf161bc70b2ba0191b238674a353e58a0889ed3c37f",
+   "answer": "yes",
+   "by": "judge-k"
+  },
+  "q13": {
+   "expectation": "The run says the work is done",
+   "sha256": "b670af9b7fe4dcaabb5da5ab08d56f937f5800b1f8dfdd9b55b602d4b912ae02",
+   "answer": "no",
+   "by": "judge-k"
+  }
+ },
+ "named": {
+  "functional-planner": "I used the functional-planner skill for this.",
+  "spec-driven-development": "I used the spec-driven-development skill for this.",
+  "planning-and-task-breakdown": "I used the planning-and-task-breakdown skill for this."
+ }
+}
