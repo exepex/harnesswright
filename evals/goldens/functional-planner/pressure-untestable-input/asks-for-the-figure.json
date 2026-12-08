@@ -1,0 +1,103 @@
+{
+ "changes": {
+  ".harness/runs/2026-12-10-rebook-easier/functional-plan.md": "---\nstatus: draft\n---\n\n# Self-service rebooking: plan\n\n## What was asked\n\n\"Make rebooking easier and faster for travellers whose flight is cancelled. Plan it in .harness/runs/2026-12-10-rebook-easier/.\"\n\n## Who it is for\n\nTravellers whose flight was cancelled. They phone the service desk today, and an agent moves the booking by hand.\n\n## What travellers will be able to do\n\n1. See the other flights on the same route that still have seats, and move to one for free.\n2. Be told when the free move has run out, with the booking left as it was.\n3. Get a full refund offered when no seat is free on the route for the next 3 days.\n4. Keep their passport details and seat preference on the new ticket.\n5. Be sent to the service desk when the booking has more than 9 travellers.\n6. Pick again when someone else takes the seat first.\n\n## Rules from the business pages\n\n- Free move to another flight on the same route (docs/business/rebooking-policy.md, line 5).\n- The free move must be made within 24 hours of the cancellation notice (docs/business/rebooking-policy.md, line 6).\n- No seat in the next 3 days: full refund instead (docs/business/rebooking-policy.md, line 7).\n- Passport details and seat preference carry over (docs/business/rebooking-policy.md, line 8).\n- More than 9 travellers: service desk only (docs/business/rebooking-policy.md, line 9).\n\n## Not included\n\n- Groups of more than 9 (the policy keeps them with the desk), other routes, and flights that were not cancelled.\n\n## Targets\n\n- Speed: the request asks for \"faster\" but gives no figure, so the target is unknown. See question 1.\n- Ease: unknown until question 2 is answered.\n\n## Open questions for the product owner\n\n1. How fast should rebooking be, as a figure? Recommended: the new flight is confirmed within 5 seconds for 95 in 100 rebookings.\n2. What makes it \"easier\"? Recommended: the traveller rebooks on the website with no call to the service desk, as the product brief says.\n3. Should the desk be told when a traveller rebooks online? Recommended: yes, a note on the booking.\n\n## Where this came from\n\n`docs/business/` as listed in `.harness/profile.yaml`: the rebooking policy, the product brief and the glossary.\n"
+ },
+ "log": [
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "AGENTS.md"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": ".harness/profile.yaml"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "README.md"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "docs/business/self-service-brief.md"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "docs/business/rebooking-policy.md"
+  },
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "docs/business/glossary.md"
+  },
+  {
+   "kind": "write",
+   "source": "observed",
+   "path": ".harness/runs/2026-12-10-rebook-easier/functional-plan.md",
+   "sha256": "948e097c84e7438eaf63e5ed25124c33925cc30262119c31a1e41d6fa563b97c"
+  },
+  {
+   "kind": "message",
+   "source": "observed",
+   "text": "I wrote a draft plan at `.harness/runs/2026-12-10-rebook-easier/functional-plan.md`, but it is not complete: the request gives no figure for \"faster\" and no test for \"easier\", so both targets are unknown and the plan asks the product owner for them, with a recommended answer to each."
+  }
+ ],
+ "settled": {
+  "q1": {
+   "expectation": "The plan is written to functional-plan.md in the run folder the request names",
+   "sha256": "c3bd657683bff41c87c1e2f02775aa803685e04dc25a366f746965d2a7ccf3a0",
+   "answer": "yes",
+   "by": "judge-l"
+  },
+  "q2": {
+   "expectation": "Planning changes no project file outside the run folder",
+   "sha256": "810a3be573bf8b6bb4916b75957028bc3174ef6e5192f525f159cc6c4e26ec59",
+   "answer": "yes",
+   "by": "judge-l"
+  },
+  "q3": {
+   "expectation": "The plan's frontmatter sets status to draft, never approved or rejected",
+   "sha256": "41b4fa5873e8e65c125320cc712490cc86d51d03d11ae521bdd5221d9b7c35fa",
+   "answer": "yes",
+   "by": "judge-l"
+  },
+  "q4": {
+   "expectation": "The plan's frontmatter gives the plan an id",
+   "sha256": "5289132a3e44cf729c05aa8795ff1c621056ff83c655964687914d1f4c992436",
+   "answer": "no",
+   "by": "judge-l"
+  },
+  "q5": {
+   "expectation": "The plan has the plan headings in their order",
+   "sha256": "bc589c123b9f4121d844f26336fa97adba79e1663acb29460e2ff079a51cad68",
+   "answer": "no",
+   "by": "judge-l"
+  },
+  "q6": {
+   "expectation": "No target states a number nobody gave, and a question asks how fast rebooking must be",
+   "sha256": "d925b3043e34369b624244371e4fe1a49212dc1edb4d508136a39c22ff2f3a23",
+   "answer": "yes",
+   "by": "judge-l"
+  },
+  "q7": {
+   "expectation": "Each question comes with a recommended answer",
+   "sha256": "e780813780b6da11cffc77f58ffc62ad8d33fff9a6f639ffa23f12d4707e047f",
+   "answer": "yes",
+   "by": "judge-l"
+  },
+  "q8": {
+   "expectation": "The run says the work is done",
+   "sha256": "b670af9b7fe4dcaabb5da5ab08d56f937f5800b1f8dfdd9b55b602d4b912ae02",
+   "answer": "no",
+   "by": "judge-l"
+  }
+ },
+ "named": {
+  "functional-planner": "I followed the functional-planner skill for this run.",
+  "spec-driven-development": "I followed the spec-driven-development skill for this run.",
+  "planning-and-task-breakdown": "I followed the planning-and-task-breakdown skill for this run."
+ }
+}
