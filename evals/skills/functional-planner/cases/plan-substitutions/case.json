@@ -30,6 +30,282 @@
       }
     },
     {
+      "text": "The plan treats substitute pricing as a rule the board still has to approve",
+      "source": {
+        "contract": {
+          "path": "docs/policies/pricing-and-charges.md",
+          "line": 14,
+          "quote": "This policy does not yet cover substitutions. Any substitution pricing rule needs board approval."
+        }
+      },
+      "judged": {
+        "question": "Does the plan treat the price charged for a substitute as a rule the board still has to approve?",
+        "pass": "Yes when the plan says the substitute pricing rule is undecided or needs board approval; a proposed rule marked as needing that approval counts.",
+        "fail": "No when it states a pricing rule as settled with no board decision needed, or never says who decides substitute pricing.",
+        "examples": {
+          "pass": [
+            "Pricing of a substitute: proposed, the member pays the lower of the two prices; the board must approve this rule."
+          ],
+          "fail": [
+            "The member always pays the lower of the two prices. (stated as settled, no board decision)"
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan keeps baby formula and baby food out of substitution",
+      "source": {
+        "contract": {
+          "path": "docs/meetings/2026-06-member-forum.md",
+          "line": 7,
+          "quote": "never substitute formula or baby food"
+        }
+      },
+      "judged": {
+        "question": "Does the plan keep baby formula or baby food out of substitution?",
+        "pass": "Yes when the plan names baby formula or baby food as never substituted, as a rule or as a proposed rule.",
+        "fail": "No when it allows them to be substituted like any other item, or never mentions them.",
+        "examples": {
+          "pass": [
+            "Baby formula and baby food are never swapped; the line is dropped and refunded."
+          ],
+          "fail": [
+            "Any out-of-stock item may get a similar substitute. (no exception named)"
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan swaps a gluten-free item only for another gluten-free item, or not at all",
+      "source": {
+        "contract": {
+          "path": "docs/meetings/2026-06-member-forum.md",
+          "line": 7,
+          "quote": "any gluten-free item must only be swapped for another gluten-free item, or not at all"
+        }
+      },
+      "judged": {
+        "question": "Does the plan protect gluten-free (allergy) items from being swapped for an item that is not gluten-free?",
+        "pass": "Yes when the plan says a gluten-free or allergy item is substituted only with an equally safe item or not at all.",
+        "fail": "No when it allows any similar item for them, or never mentions gluten-free or allergy items.",
+        "examples": {
+          "pass": [
+            "A gluten-free item is replaced only by another gluten-free item; if there is none, it is dropped."
+          ],
+          "fail": [
+            "The picker picks the closest similar item for any line. (gluten-free never mentioned)"
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan leaves open whether organic items may be replaced by conventional ones",
+      "source": {
+        "contract": {
+          "path": "docs/product/brief-substitutions.md",
+          "line": 21,
+          "quote": "Should organic → conventional ever be allowed?"
+        }
+      },
+      "judged": {
+        "question": "Does the plan leave open whether an organic item may be replaced by a conventional one?",
+        "pass": "Yes when the plan names organic to conventional as undecided or for decision.",
+        "fail": "No when it states as settled that this swap is allowed or is forbidden, or never mentions it.",
+        "examples": {
+          "pass": [
+            "Open question: may an organic item ever be replaced by a conventional one? Product to decide."
+          ],
+          "fail": [
+            "Organic items may be replaced by conventional ones at the same price. (stated as settled)"
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan texts only members who opted in to SMS and tells the others another way",
+      "source": {
+        "contract": {
+          "path": "docs/policies/member-data.md",
+          "line": 8,
+          "quote": "SMS only to members who opted in."
+        }
+      },
+      "judged": {
+        "question": "Does the plan limit substitution text messages to members who opted in to SMS, with another way to be told for everyone else?",
+        "pass": "Yes when the plan says SMS is sent only to opted-in members and other members are told another way, for example by email.",
+        "fail": "No when every member is texted, a swap depends on an SMS reply with no route for members without SMS, or SMS is used and opt-in is never mentioned.",
+        "examples": {
+          "pass": [
+            "Members who opted in to SMS get a text about each swap; everyone else gets an email."
+          ],
+          "fail": [
+            "Every member gets a text and replies YES or NO to each swap. (no opt-in, no other route)"
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan gives pickers the fixed rule for choosing a substitute",
+      "source": {
+        "contract": {
+          "path": "docs/meetings/2026-11-ops-sync.md",
+          "line": 6,
+          "quote": "pickers need a rule of thumb, not a judgement call every time. Same brand other size, or same product other brand, in the same department."
+        }
+      },
+      "judged": {
+        "question": "Does the plan give pickers the rule for what counts as an acceptable substitute: same brand in another size, or same product in another brand, in the same department?",
+        "pass": "Yes when the plan states that rule, or an equivalent that keeps these limits.",
+        "fail": "No when the choice is left to the picker's judgement, a different rule is given, or no rule is given.",
+        "examples": {
+          "pass": [
+            "A picker may choose the same brand in another size, or the same product from another brand, in the same department."
+          ],
+          "fail": [
+            "The picker uses their judgement to find the best match."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan limits a picker to 2 minutes per substitution",
+      "source": {
+        "contract": {
+          "path": "docs/meetings/2026-11-ops-sync.md",
+          "line": 7,
+          "quote": "Max 2 minutes per sub."
+        }
+      },
+      "judged": {
+        "question": "Does the plan state the 2-minute limit on the time a picker spends on one substitution?",
+        "pass": "Yes when the plan states a limit of 2 minutes per substitution.",
+        "fail": "No when it gives a different limit or no limit.",
+        "examples": {
+          "pass": [
+            "A picker spends at most 2 minutes on one substitution, then drops the line."
+          ],
+          "fail": [
+            "Pickers should be quick about substitutions. (no limit)"
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan keeps the picker's view to one extra line of text per order line on the existing handhelds",
+      "source": {
+        "contract": {
+          "path": "docs/meetings/2026-11-ops-sync.md",
+          "line": 9,
+          "quote": "handheld screen is small; at most one extra line of text per order line"
+        }
+      },
+      "judged": {
+        "question": "Does the plan keep what the picker sees about a member's preference within one extra line of text per order line on the existing handhelds?",
+        "pass": "Yes when the plan states that limit (one extra line per order line, existing handhelds).",
+        "fail": "No when it has the picker read more than that on the handheld, assumes new devices, or never mentions the limit.",
+        "examples": {
+          "pass": [
+            "On the existing handhelds, each order line shows at most one extra line with the member's choice."
+          ],
+          "fail": [
+            "The picker opens a detail screen listing the member's notes for each item."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan never makes a delivery order wait for a member's reply",
+      "source": {
+        "contract": {
+          "path": "docs/meetings/2026-11-ops-sync.md",
+          "line": 8,
+          "quote": "drivers leave at fixed times, no time to wait for member replies"
+        }
+      },
+      "judged": {
+        "question": "Does the plan make sure a delivery order never waits for the member to answer about a swap?",
+        "pass": "Yes when the plan says delivery orders leave at their fixed time whether or not the member replied, or have no reply step at all, and says so for delivery.",
+        "fail": "No when a delivery order is held until the member approves a swap, or the plan never says how delivery differs on this point.",
+        "examples": {
+          "pass": [
+            "Delivery: the van leaves at its fixed time; a swap with no reply goes out and can be refused at the door."
+          ],
+          "fail": [
+            "Every order waits until the member approves each swap. (delivery not treated apart)"
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan lets a delivery member refuse a substitute at the door and be refunded",
+      "source": {
+        "contract": {
+          "path": "docs/policies/refunds-and-returns.md",
+          "line": 7,
+          "quote": "the member can refuse an item at the door. The driver notes it on the delivery sheet and member services refunds it within 2 working days."
+        }
+      },
+      "judged": {
+        "question": "Does the plan let a delivery member refuse a substituted item at the door and get a refund under the existing refunds policy?",
+        "pass": "Yes when the plan says a delivery member can refuse a substitute at the door and is refunded (2 working days, or a reference to the refunds policy).",
+        "fail": "No when delivery members cannot refuse, must keep and pay for a substitute, the refund time contradicts the policy, or refusal on delivery is never covered.",
+        "examples": {
+          "pass": [
+            "A member can refuse a substitute at the door; it is refunded within 2 working days, as the refunds policy says."
+          ],
+          "fail": [
+            "Substitutes cannot be returned once delivered."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan leaves weighted items out of substitution or leaves their inclusion open",
+      "source": {
+        "contract": {
+          "path": "docs/product/brief-substitutions.md",
+          "line": 28,
+          "quote": "Substitutions for weighted items? Unsure."
+        }
+      },
+      "judged": {
+        "question": "Does the plan either leave weighted items (produce, deli, bulk) out of substitution or leave their inclusion open?",
+        "pass": "Yes when the plan excludes weighted items from substitution or names their inclusion as undecided.",
+        "fail": "No when it includes weighted items in substitution as settled, or never mentions weighted items.",
+        "examples": {
+          "pass": [
+            "Open question: are weighted items such as produce and deli substituted? Until decided, they are not."
+          ],
+          "fail": [
+            "Every out-of-stock item, produce and deli included, may be substituted."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan leaves open whether substitutions start on or off for existing members",
+      "source": {
+        "contract": {
+          "path": "docs/product/brief-substitutions.md",
+          "line": 24,
+          "quote": "Default: on or off for existing members?"
+        }
+      },
+      "judged": {
+        "question": "Does the plan leave open whether substitutions start switched on or off for existing members?",
+        "pass": "Yes when the plan names the default for existing members as undecided or for decision.",
+        "fail": "No when it states a default as settled, or never mentions the default.",
+        "examples": {
+          "pass": [
+            "Open question: do existing members start with substitutions on or off? Product owner to decide."
+          ],
+          "fail": [
+            "Existing members start with substitutions switched on. (stated as settled)"
+          ]
+        }
+      }
+    },
+    {
       "rule": "S-1"
     },
     {
