@@ -27,9 +27,13 @@ they are measured differently.
 
 ### Team worlds
 
-- The world is a team repository: its code, its tests, its `.harness/` folder (profile and stories, which the
-  skills read) and its own notes. The notes hold the team's rules, never harnesswright's rules
-  ([07 · Repository profile](07-repo-profile.md)).
+- The world is a team repository of a real team's size: its code, its tests, its `.harness/` folder (profile and
+  stories, which the skills read), its business pages with dates and owners, some figures settled and some open,
+  and its own notes. Its author has not read the skill's intent, cases or rule questions.
+- The notes hold the team's facts and how it works (where work goes, who approves, which sources exist), never
+  harnesswright's rules, restated or not ([07 · Repository profile](07-repo-profile.md)). The lint
+  (`teamnotes.py`) is the first filter; the case's judge decides sameness of meaning, reading each notes line
+  against the rule book. A case never adds a notes line so that a question has a line to cite.
 - Arms, file by file:
   - **with skill:** the team repository, plus the skill's folder and the run-time files it declares (such as the
     rules and roles it reads), taken from the release;
@@ -51,6 +55,29 @@ they are measured differently.
 - Lift is what the skill, with the files it needs to run, adds over a plain agent in the same repository.
 - Contract expectations cite the outcome a team expects, such as a story's outcomes and its tests, never the
   skill's own wording, so a plain agent can meet them.
+- **Fact questions.** For each world, an author who has seen no run's output writes yes-or-no `contract`
+  questions, each on one world fact the request makes relevant (a rule, limit, exception, user group, deadline or
+  recorded decision), citing its file and line, with a pass rule and a fail rule. Each has a golden that gets the
+  fact wrong. They show whether a skill makes the output worse, so they need no headroom.
+- **Trial.** A new task case gets 3 without-skill runs before its goldens, read by two graders. A contract question
+  they split on is reworded once or dropped; a rule question changes only as a new version of its file. Trial runs
+  are never reused in a round.
+
+### Rule questions
+
+Some failures no world line states, such as a made-up target. A `rule` expectation cites rule-book IDs and asks an
+outcome decided from the output, the request and the world's facts. It is asked in every arm of a team world,
+counts in the pass rate and the lift like a contract expectation, and a failed one makes a false done.
+
+- **One rule.** A rule question asks no more than its cited rules state, within their scope and exceptions, and
+  each clause passes the team-owner test: a team owner who never read the rule book would call the output wrong,
+  from the request and the world's facts alone. House conventions, such as a literal `unknown` or a fixed heading,
+  fail the test and stay `format`.
+- **One source.** A skill's rule questions live in one versioned file, `evals/skills/<skill>/rule-questions.json`,
+  a kit part. Cases cite them by ID and never restate them. A new version is graded by two graders on stored
+  outputs before a round uses it, and the judge of the pull request that adds or changes one checks it against the
+  one rule.
+- Internal worlds ask none: they may state harnesswright's rules themselves.
 
 ### Internal worlds
 
@@ -229,7 +256,7 @@ measuring kit in `evals/kit.json`, so the judges approve any change to it.
 | `verified` | Every measure and floor passes, lift above zero, not worse than the previous version, and not worse than a borrowed skill and better on pass rate or false-done rate | Every measure and floor passes, not worse than the previous version |
 | `too close` | A measure or floor is still too close after the extra runs | The same |
 | `unsupported` | A measure or floor fails, other than lift; failing "better" means not better than what we could reuse: a tie is named as a tie on what was measured, otherwise each measured gap is given | The same |
-| `inconclusive` | Unscored runs, not-loaded runs, too few runs, or lift that fails (as today, no lift is not a failure of the skill); a lift still too close after the extra runs gives `too close` | Unscored runs, not-loaded runs or too few runs |
+| `inconclusive` | Unscored runs, not-loaded runs, too few runs, lift that fails (as today, no lift is not a failure of the skill), or no headroom: a without-skill pass rate above the kit's headroom bar, so lift cannot show; a lift still too close after the extra runs gives `too close` | Unscored runs, not-loaded runs or too few runs |
 | `incomplete` | A result is missing, or no kind is declared | The same |
 
 An internal skill is at most `inconclusive`, with each such case named, while any of its task cases has no
