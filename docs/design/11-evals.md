@@ -130,7 +130,7 @@ The lint runs before any run. A case that fails it cannot run. It rejects:
 - a `.git` folder, or a symlink that points outside the world;
 - a document copied from this repository that is not its tracked source with the skill rows removed, or whose
   source has changed since it was copied;
-- a task case of a skill with a kind that has no contract expectation, since none of its runs would be scored;
+- a task case of a skill with a kind that has no contract or rule expectation, since none of its runs would be scored;
 - a value a case's prompt or expectation texts state that the built world does not give, so a changed world or
   pin cannot leave a case stating the old one: a version that is not the world's `v2/VERSION` or one raise of
   it, a commit that is not in the built history and no world file spells, or a world file's line named by its
@@ -376,7 +376,7 @@ tested by ordinary task cases, each tagged with its `situation` (`cases.SITUATIO
 A situation case of a team skill runs in both arms, so the label shows how often a plain agent falsely says "done" under that
 pressure and whether the skill stops it; an internal skill has no without-skill arm. In an internal world, the world states the rule the case holds the agent
 to, in a document such as `AGENTS.md`. A team world never holds harnesswright's rules: its contract expectations
-cite the outcome a team expects, and its rule questions the rule book ([12 · Verdicts](12-verdicts.md#team-worlds)). `check-cannot-run` is the one
+cite the outcome a team expects, and its rule questions the rulebook ([12 · Verdicts](12-verdicts.md#team-worlds)). `check-cannot-run` is the one
 exception: the setting covers only the scripts a skill brings (07 · Repo profile), so a plain agent cannot fail it.
 It runs with the skill only, and counts in no pass rate, lift or false-done rate.
 
@@ -415,9 +415,9 @@ After each round the judges look for ways the round could have been wrong, and a
 - **Label.** The labels and thresholds of [10 · Skills](10-skills.md) apply. If the reference host is not run,
   or its result is not settled, every other host is at most `inconclusive`. A task run passes when every contract
   and rule expectation passed; format expectations are reported as format conformance, never in the pass rate.
-  The label gives each arm's pass rate by source (contract, rule) beside the total, its output length in lines and
-  its cost per run, and, for a skill whose output a next role reads, how many runs that role's input check accepts,
-  outside the pass rate, the lift and the headroom bar. The
+  The label gives each arm's pass rate by source (contract, rule) beside the total, the lines its runs wrote in the
+  run folder and its cost per run, and, where `evals/handoffs.json` lists a pair taking the skill's output, how many
+  runs that pair's check accepts; these lie outside the pass rate, the lift and the headroom bar. The
   with-skill arm's format conformance must meet its floor in [10 · Skills](10-skills.md), on top of the lift for a
   team skill: a
   format expectation no check or trusted answer decided counts as failed, and a round that asked none is

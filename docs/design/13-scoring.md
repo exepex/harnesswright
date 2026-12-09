@@ -13,7 +13,7 @@ with a source, "ends with exactly one question", commands run or never run. A sk
 - **Every check has an answer key:** fixture bundles that must pass and must fail, run in the unit tests and
   approved by a judge.
 - **Every check names its source:** a **contract**, a rule stated by a document in the world (cited by path and
-  line, verified by the lint); a **rule** question, a rule-book rule asked in every arm of a team world
+  line, verified by the lint); a **rule** question, a rulebook rule asked in every arm of a team world
   ([12 · Verdicts](12-verdicts.md#rule-questions)); or the **skill's own format**. Only contract and rule
   expectations, checked or judged, count toward the lift. Format conformance is reported separately, and the with-skill arm's must meet its own floor.
 - **A check never decides on inferred evidence.** It returns `undecidable`, and the expectation goes to the
