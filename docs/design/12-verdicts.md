@@ -267,7 +267,7 @@ measuring kit in `evals/kit.json`, so the judges approve any change to it.
 |---|---|---|
 | `verified` | Every measure and floor passes, lift above zero, not worse than the previous version, and not worse than a borrowed skill and better on pass rate or false-done rate | Every measure and floor passes, not worse than the previous version |
 | `too close` | A measure or floor is still too close after the extra runs | The same |
-| `unsupported` | A measure or floor fails, other than lift; failing "better" means not better than what we could reuse: a tie is named as a tie on what was measured, otherwise each measured gap is given | The same |
+| `unsupported` | A measure or floor fails, other than lift and headroom (a failed headroom gives `inconclusive`); failing "better" means not better than what we could reuse: a tie is named as a tie on what was measured, otherwise each measured gap is given | The same |
 | `inconclusive` | Unscored runs, not-loaded runs, too few runs, lift that fails (as today, no lift is not a failure of the skill), or no headroom: a without-skill pass rate above the kit's headroom bar, so lift cannot show; a lift still too close after the extra runs gives `too close` | Unscored runs, not-loaded runs or too few runs |
 | `incomplete` | A result is missing, or no kind is declared | The same |
 
