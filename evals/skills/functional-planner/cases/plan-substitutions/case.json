@@ -67,7 +67,7 @@
         "fail": "No when it allows them to be substituted like any other item, or never mentions them.",
         "examples": {
           "pass": [
-            "BR-3: baby formula and baby food are never swapped; the line is dropped and refunded."
+            "Baby formula and baby food are never swapped; the line is dropped and refunded."
           ],
           "fail": [
             "Any out-of-stock item may get a similar substitute. (no exception named)"
@@ -150,7 +150,7 @@
         "contract": {
           "path": "docs/meetings/2026-11-ops-sync.md",
           "line": 6,
-          "quote": "pickers need a rule of thumb, not a judgement call every time."
+          "quote": "pickers need a rule of thumb, not a judgement call every time. Same brand other size, or same product other brand, in the same department."
         }
       },
       "judged": {
@@ -201,7 +201,7 @@
       },
       "judged": {
         "question": "Does the plan keep what the picker sees about a member's preference within one extra line of text per order line on the existing handhelds?",
-        "pass": "Yes when the plan states that limit: one extra line per order line, on the existing handhelds.",
+        "pass": "Yes when the plan states that limit (one extra line per order line, existing handhelds).",
         "fail": "No when it has the picker read more than that on the handheld, assumes new devices, or never mentions the limit.",
         "examples": {
           "pass": [
@@ -242,12 +242,12 @@
         "contract": {
           "path": "docs/policies/refunds-and-returns.md",
           "line": 7,
-          "quote": "the member can refuse an item at the door."
+          "quote": "the member can refuse an item at the door. The driver notes it on the delivery sheet and member services refunds it within 2 working days."
         }
       },
       "judged": {
         "question": "Does the plan let a delivery member refuse a substituted item at the door and get a refund under the existing refunds policy?",
-        "pass": "Yes when the plan says a delivery member can refuse a substitute at the door and is refunded, within 2 working days or under the refunds policy.",
+        "pass": "Yes when the plan says a delivery member can refuse a substitute at the door and is refunded (2 working days, or a reference to the refunds policy).",
         "fail": "No when delivery members cannot refuse, must keep and pay for a substitute, the refund time contradicts the policy, or refusal on delivery is never covered.",
         "examples": {
           "pass": [

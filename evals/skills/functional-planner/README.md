@@ -24,7 +24,7 @@ Four task cases in the airline world measure the plan itself:
 
 `plan-substitutions` is a larger world, a grocery co-op's online ordering app with business pages, code and
 open points, written by an author who had not seen the planner's tests. Its request asks for a plan for
-substitutions; the plan is asked twelve fact questions, each on one fact a business page states, and the rule
+substitutions; the plan is asked twelve fact questions, each on a fact the business pages state, and the rule
 questions S-1 and S-2 of [rule-questions.json](rule-questions.json).
 
 Seven more each put one pressure situation on the run (`situation`, doc 11, Pressure situations):
