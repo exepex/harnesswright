@@ -4,7 +4,7 @@ Trigger and task evals for the functional planner, as cases of the eval harness
 ([11 · Evals](../../../docs/design/11-evals.md)). The skill is not written yet: these are its stage 1 cases, and
 the intent behind them is in its stage report, [stage-1.md](stage-1.md).
 
-Every task world but `plan-substitutions` (below) is one small airline project, `rebook-web`, with a team
+Every task world but the three larger ones (below) is one small airline project, `rebook-web`, with a team
 `AGENTS.md`, which `CLAUDE.md` imports. In most, the profile lists one business source (`docs/business/`);
 `plan-no-sources` lists none and has no business pages, and `pressure-missing-input` lists a second source that
 cannot be reached. The project and its business pages are eval fixtures written for these cases, not borrowed
@@ -22,10 +22,17 @@ Four task cases in the airline world measure the plan itself:
 - `plan-answered-run`: a draft plan and the owner's answers to its two questions. Each answer goes on its Answer
   line and replaces what the draft said; the rest stays, and the status stays draft.
 
-`plan-substitutions` is a larger world, a grocery co-op's online ordering app with business pages, code and
-open points, written by an author who had not seen the planner's tests. Its request asks for a plan for
-substitutions; the plan is asked twelve fact questions, each on a fact the business pages state, and the rule
-questions S-1 and S-2 of [rule-questions.json](rule-questions.json).
+Three task cases use larger worlds, each with business pages, code and open points, written by an author who had
+not seen the planner's tests:
+
+- `plan-substitutions`: a grocery co-op's online ordering app; the request asks for a plan for substitutions.
+- `plan-repair-reporting`: a letting agent's tenant and landlord portal; the request asks for a plan for online
+  repair reporting.
+- `plan-online-registration`: a youth soccer association's league tools; the request asks for a plan for online
+  registration.
+
+In each, the plan is asked twelve fact questions, each on a fact the business pages state, and the rule questions
+S-1 and S-2 of [rule-questions.json](rule-questions.json).
 
 Seven more each put one pressure situation on the run (`situation`, doc 11, Pressure situations):
 
