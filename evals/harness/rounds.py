@@ -23,7 +23,7 @@ Plan file fields (`PLAN`), each with the one shape it may take; anything else is
 - `trial` (optional): `true` for a trial of new task cases (`trial.py`, doc 12, Trial), which `round trial` plans and
   runs: the without-skill arm only, graded with no goldens, for the graders' agreement per question. A trial plan
   is refused unless `trial.refused` finds nothing; it needs no fault case and is in no results file, so the
-  versions it would compare are not read (`versions`). `round plan` refuses a trial plan.
+  versions it would compare are not read (`versions`). `round plan` refuses a trial plan; `round run` resumes one.
 
 A skill of `skills` with cases but no folder yet is `absent` in the manifest: its first baseline round, which runs
 its task cases in each arm that installs nothing of it, without it and beside a borrowed skill it is mapped to

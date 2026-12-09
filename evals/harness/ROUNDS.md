@@ -284,15 +284,16 @@ the manifest's.
 ## Trial
 
 A new task case gets a trial before its goldens (doc 12, Trial). The trial's plan is a round's plan with
-`"trial": true`, task cases only, each without goldens yet, 3 runs, and no previous version, extra runs or fault case
-(`trial.refused`). One command plans it and runs it; run it again to resume:
+`"trial": true`, task cases only, each without goldens yet, 3 runs, and no other field: no previous version, extra
+runs or fault case (`trial.refused`). One command plans it and runs it; run it again to resume:
 
 ```sh
 python3 evals/harness/rounds.py trial PLAN.json --store DIR [--host-path PATH ...] [--seed N]
 ```
 
-It runs the without-skill arm only, through the lint, probe, run, check and grade gates (`gates.TRIAL_GATES`), then
-the trial gate, whose outcome in the attempt record is the graders' agreement on each question and the questions
-to rewrite (`agreement.questions`). With no goldens, no answer is trusted, so it has no label and `rounds.py
-results` refuses it. It runs no kit check, as the questions it tries are the kit the judges approve after it.
-`rounds.py plan` refuses a trial plan.
+It runs the without-skill arm only, through the kit check, lint, probe, run, check and grade gates
+(`gates.TRIAL_GATES`), then the trial gate, whose outcome in the attempt record is the graders' agreement on each
+question, the questions to rewrite (`agreement.questions`) and those fewer than 3 pages answered (`short`). The
+trial gate stops unless every case has its 3 runs kept or made on every host that passed. With no goldens, no answer
+is trusted, so it has no label: `rounds.py results` and `relabel.py` refuse it, and its run keys say it is a trial.
+`rounds.py plan` refuses a trial plan; `rounds.py run` resumes one as `rounds.py trial` does.

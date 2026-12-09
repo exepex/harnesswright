@@ -36,8 +36,8 @@ canaries and credentials of every containment its gates made, taken while its ho
 - `label`: the labels of 10 · Skills for each skill on each host, computed from the store alone and written to
   `labels/<attempt>.json` (`labels.label_gate`).
 
-A trial (`trial.py`) goes through `TRIAL_GATES`: the lint, probe, run, check and grade gates above, then `trial`,
-the graders' agreement per question (`trial_gate`). `run` picks them by the manifest's `trial` flag.
+A trial (`trial.py`) goes through `TRIAL_GATES`: the kit check, lint, probe, run, check and grade gates above, then
+`trial`, the graders' agreement per question (`trial_gate`). `run` picks them by the manifest's `trial` flag.
 
 The store gate follows in a later step. Every gate runs again when a round is run again,
 as each proves the kit and the hosts as they are now; only runs (`runs.run`) and their grades
@@ -73,6 +73,7 @@ import runs
 import scrub
 import skills
 import sources
+import trial
 from cases import REPO, Case
 
 
@@ -205,16 +206,22 @@ def check_one(r, made):
 
 def trial_gate(r):
     """The trial gate of the trial `r`: the graders' agreement on each question its grade gate asked, over the runs it
-    graded (`agreement.questions`)."""
+    graded (`agreement.questions`), with the questions too few pages answered (`trial.short`). It stops unless
+    every case has its runs on every host (`trial.missing`)."""
     graded = [made for made in r.runs if made["status"] in ("kept", "made") and r.asked[made["key"]]]
-    return agreement.questions(r.folder, r.attempt, graded)
+    found = agreement.questions(r.folder, r.attempt, graded)
+    found["short"] = trial.short(found)
+    absent = trial.missing(r.runs, r.hosts, r.record["cases"])
+    if absent:
+        raise Stop("a trial shows nothing without its runs: " + "; ".join(absent), found)
+    return found
 
 
 GATES = (("kit check", kit_check), ("lint", lint_gate), ("probe", probe_gate), ("faults", faults_gate),
          ("run", run_gate), ("check", check_gate), ("grade", grades.grade_gate), ("extra runs", extras.extra_gate),
          ("label", labels.label_gate))
-TRIAL_GATES = (("lint", lint_gate), ("probe", probe_gate), ("run", run_gate), ("check", check_gate),
-               ("grade", grades.grade_gate), ("trial", trial_gate))
+TRIAL_GATES = (("kit check", kit_check), ("lint", lint_gate), ("probe", probe_gate), ("run", run_gate),
+               ("check", check_gate), ("grade", grades.grade_gate), ("trial", trial_gate))
 
 
 def read(store, name, repo=REPO):

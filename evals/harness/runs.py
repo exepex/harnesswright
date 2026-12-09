@@ -133,6 +133,8 @@ def key(record, skill, case_id, arm, host_name, number, drift, timeout=TIMEOUT, 
               "runner": code or runner(), "pinned": record.get("pinned") is True}
     if lead is not None:
         inputs["lead"] = lead
+    if record.get("trial") is True:  # a trial's runs are its own: no round's key is ever one of them
+        inputs["trial"] = True
     if arms.ours(arm) == arms.EARLIER:
         inputs["previous"] = record["previous"][skill]
     if arms.ours(arm) == arms.MAPPED:

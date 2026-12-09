@@ -7,12 +7,14 @@ from types import SimpleNamespace
 from unittest import mock
 
 from test_grades import HELLO, POND, Pages, answering, pond
-from test_runs import Round
+from test_runs import DRIFT, Round
 
 import arms
 import gates
 import grades
+import results
 import rounds
+import runs
 import versions
 
 
@@ -43,7 +45,7 @@ class Plans(Round):
         goldens.mkdir(parents=True)
         (goldens / "no.json").write_text("{}\n")
         wrong = {"previous": {"previous": {"haiku-writer": "a" * 40}}, "fault_case": {"fault_case": {
-            "skill": "haiku-writer", "case": "c1"}}, "extra runs": {"extra_runs": 3}, "has goldens": {}}
+            "skill": "haiku-writer", "case": "c1"}}, "extra_runs": {"extra_runs": 0}, "has goldens": {}}
         for reason, fields in wrong.items():
             with self.subTest(reason=reason), self.assertRaisesRegex(rounds.RoundError, reason):
                 self.plan(3, trial=True, **fields)
@@ -55,6 +57,15 @@ class Plans(Round):
         with mock.patch("registry.kinds", return_value={"haiku-writer": "internal"}), \
                 self.assertRaisesRegex(rounds.RoundError, "haiku-writer is internal"):
             self.plan(3, trial=True)
+
+    def test_round_trial_plans_a_trial_writes_it_and_runs_it(self):
+        record = {"round": "r1", "trial": True}
+        with mock.patch.object(rounds, "plan", return_value=record), \
+                mock.patch.object(rounds, "write", return_value="m.json") as wrote, \
+                mock.patch.object(gates, "run", return_value={"gates": []}) as ran, mock.patch("sys.stdout"):
+            self.assertEqual(rounds.main(["trial", "p.json", "--store", "s", "--seed", "7"]), 0)
+        wrote.assert_called_once_with(record, "s")
+        ran.assert_called_once_with("s", "r1", seed=7, host_paths=[])
 
     def test_only_round_trial_runs_a_trial_plan(self):
         for command, record in (("plan", {"round": "r1", "trial": True}), ("trial", {"round": "r1"})):
@@ -72,8 +83,14 @@ class Trials(Pages):
     def trialled(self, poems, grade):
         record = self.plan(3, trial=True)
         rounds.write(record, self.store, self.repo)
-        steps = [(name, self.ran(poems) if name == "run" else step) for name, step in gates.TRIAL_GATES
-                 if name not in ("lint", "probe")]
+
+        def ran(r):  # the run gate of `Pages`, its runs on the fake host
+            self.ran(poems)(r)
+            for made in r.runs:
+                made["host"] = "fakehost"
+
+        steps = [(name, ran if name == "run" else step) for name, step in gates.TRIAL_GATES
+                 if name not in ("kit check", "lint", "probe")]
         with mock.patch.object(gates, "TRIAL_GATES", tuple(steps)):  # the gates the manifest's trial flag picks
             return gates.run(self.store, "r1", repo=self.repo, adapters=self.repo / "adapters", seed=7, grade=grade)
 
@@ -83,7 +100,25 @@ class Trials(Pages):
         self.assertEqual([run["untrusted"] for run in attempt["gates"][2]["outcome"]["runs"]], [["q2", "q4"]] * 3)
         found = attempt["gates"][3]["outcome"]
         self.assertEqual(found["questions"]["haiku-writer/c1 q2"]["agreement"], {"rate": 1.0, "agreed": 3, "pages": 3})
-        self.assertEqual(found["rewrite"], [])
+        self.assertEqual((found["rewrite"], found["short"]), ([], []))
+        with self.assertRaisesRegex(results.ResultsError, "label gate"):  # a trial is never published
+            results.finished(self.store / "r1")
+
+    def test_a_trial_short_of_its_runs_stops_and_names_the_questions_too_few_pages_answered(self):
+        with self.assertRaisesRegex(rounds.RoundError, "haiku-writer/c1 on fakehost: 2 of 3 runs kept or made"):
+            self.trialled([POND, HELLO], answering(pond))
+        [path] = (self.store / "r1" / "attempts").glob("*.json")
+        stopped = json.loads(path.read_text())["gates"][-1]
+        self.assertEqual((stopped["gate"], stopped["passed"]), ("trial", False))
+        self.assertEqual(stopped["outcome"]["short"], ["haiku-writer/c1 q2", "haiku-writer/c1 q4"])
+
+    def test_a_trial_run_is_keyed_as_a_trial_and_in_its_one_arm(self):
+        record = self.plan(3, trial=True)
+        key = runs.key(record, "haiku-writer", "c1", arms.WITHOUT, "fakehost", 1, DRIFT)
+        plain = {k: v for k, v in record.items() if k != "trial"}
+        self.assertNotEqual(key, runs.key(plain, "haiku-writer", "c1", arms.WITHOUT, "fakehost", 1, DRIFT))
+        with self.assertRaisesRegex(runs.RunError, "not a run of round"):
+            runs.key(record, "haiku-writer", "c1", arms.WITH, "fakehost", 1, DRIFT)
 
     def test_a_question_the_graders_split_on_is_named_for_rewriting(self):
         said = iter(["yes", "no"] * 20)  # the two graders of every page split, and so does the tie-breaker's pick
@@ -102,6 +137,7 @@ class Trials(Pages):
                 mock.patch.object(gates, "TRIAL_GATES", (("t", lambda r: {}),)):
             attempt = self.go(None)
         self.assertEqual([g["gate"] for g in attempt["gates"]], ["a"])
-        self.assertEqual(gates.TRIAL_GATES, (("lint", gates.lint_gate), ("probe", gates.probe_gate),
+        self.assertEqual(gates.TRIAL_GATES, (("kit check", gates.kit_check), ("lint", gates.lint_gate),
+                                             ("probe", gates.probe_gate),
                                              ("run", gates.run_gate), ("check", gates.check_gate),
                                              ("grade", grades.grade_gate), ("trial", gates.trial_gate)))
