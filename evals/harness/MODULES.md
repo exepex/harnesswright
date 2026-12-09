@@ -21,7 +21,8 @@ Each file of the harness and what it does. How they fit together is in [README.m
 | `teamrelease.py` | Proves a team skill's folder, and the run-time files its world's profile asks for, against the release manifest's hashes |
 | `loadstop.py` | The load stop: the one rule for when a round stops because its pinned runs do not load the skill |
 | `lint.py` | Rejects a case whose world or prompt is unsound, from one list of what the run can see |
-| `cited.py` | What a case's expectations cite, held where it is cited; a task case has a contract expectation |
+| `cited.py` | What a case's expectations cite, held where it is cited; a task case has a contract or rule expectation |
+| `rulequestions.py` | A team skill's rule questions: its one versioned file, each question citing active rulebook rules, read into the task cases that cite it by ID |
 | `textruns.py` | Text as the lint reads it: folded words and runs of consecutive words |
 | `contain.py` | Builds one run's environment, home and jail from one list of mounts |
 | `audit.py` | Runs inside the jail before the host starts and checks it against the same list |

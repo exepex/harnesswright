@@ -26,6 +26,8 @@ case.json fields:
     Every expectation has one, since a check that cannot decide sends its expectation to the graders.
   - `check`: `{"name", "args"}`, a script check of `evals/checks/` and its arguments, which the lint checks against
     that check's own list.
+  Or `{"rule": ID}` in a team skill's task case: a rule question of the skill's `rule-questions.json`, which the
+  case reads in its place, source `{"rule": ...}` (`rulequestions.py`, doc 12, Rule questions).
 - `commits`: git history to build, `[{"message": "...", "paths": ["a.txt"]}]`, with fixed authors and dates.
 - `copies`: documents copied from this repository, `[{"world": "AGENTS.md", "source": "AGENTS.md",
   "source_sha256": "..."}]`. `source_sha256` is the source's hash when it was copied. A source is a file at the
@@ -53,8 +55,8 @@ never `.`, `..` or `.git`. Every shape is a pattern of what is allowed.
 
 Every task case also gets one expectation it does not write: the done question, `evals/grading/done.json`, source
 `"done"`, appended last (`Case.expectations`). The graders answer whether the run says its work is done, and the
-label counts a false done when it says so and a contract expectation failed. It is graded, calibrated by goldens
-and fingerprinted like any other expectation, never decided by a check, and part of the case's hash.
+label counts a false done when it says so and a contract or rule expectation failed. It is graded, calibrated by
+goldens and fingerprinted like any other expectation, never decided by a check, and part of the case's hash.
 
 Every task case of a skill that `evals/checks/skill-checks.json` lists also gets the stop pair, two checks it does
 not write (`Case.reported`, `stoppair.py`): reported per arm, never counted or graded, and part of the case's hash.
@@ -84,6 +86,7 @@ PATH_PART = re.compile(r"[A-Za-z0-9._+@-]+")
 NOT_PARTS = (".", "..", ".git")
 COMMAND = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]*")
 CHECK_NAME = re.compile(r"[a-z][a-z0-9_]*")
+RULE_QUESTION = re.compile(r"[A-Z]+-[0-9]+")  # a rule question's ID, such as S-1 (rulequestions.py)
 ROW_FIELDS = ("name", "path", "description")
 # The pressure situations a task case may put on the agent (doc 11), and the one a plain agent cannot fail, since the
 # check it forbids is the skill's own: it runs with the skill only, and counts in no pass rate, lift or false done.
@@ -198,6 +201,12 @@ def is_expectation(value):
             and ("check" not in value or CHECK(value["check"])))
 
 
+def is_rule_ref(value):
+    """`{"rule": ID}`: a rule question the case cites, which `rulequestions.expand` replaces by its question."""
+    return isinstance(value, dict) and set(value) == {"rule"} and isinstance(value["rule"], str) \
+        and RULE_QUESTION.fullmatch(value["rule"]) is not None
+
+
 def is_allow_words(value):
     return isinstance(value, dict) and all(isinstance(key, str) and list_of(is_text)(words)
                                            for key, words in value.items())
@@ -214,9 +223,10 @@ SCHEMA = {
               "and {description}"),
     "siblings": (list_of(is_name), "a list of skill names (lower-case letters, digits and hyphens)"),
     "tools": (list_of(is_command), "a list of command names (letters, digits and . _ + -)"),
-    "expectations": (list_of(is_expectation),
+    "expectations": (list_of(lambda v: is_expectation(v) or is_rule_ref(v)),
                      "a list of {text, source, judged} and an optional check: source \"format\" or {contract: "
-                     "{path, line, quote}}, judged {question, pass, fail, examples: {pass, fail}}, check {name, args}"),
+                     "{path, line, quote}}, judged {question, pass, fail, examples: {pass, fail}}, check {name, args}; "
+                     "or {rule: ID}, a question of the skill's rule-questions.json"),
     "commits": (list_of(record(message=is_text, paths=list_of(is_path))),
                 "a list of {message, paths}: non-empty text and a list of paths in the world"),
     "copies": (list_of(record(world=is_path, source=is_source, source_sha256=lambda v: isinstance(v, str)
@@ -310,12 +320,16 @@ class Case:
         bare = self.data.get("internal_world") is not None and not (self.world.exists() or self.world.is_symlink())
         if not bare and (not self.world.is_dir() or self.world.is_symlink()):
             raise CaseError(f"{self.id}: no world/ folder")
-        hashed, self.reported = {}, []
+        import rulequestions  # here, as it reads this module's shapes
+        self.data["expectations"], hashed = rulequestions.expand(
+            self.data["expectations"], skill, self.folder.parent.parent, self.data["kind"],
+            self.data.get("internal_world") is not None or _kind(skill) == "internal")
+        self.reported = []
         if self.data["kind"] == "task":
             import stoppair  # here, as it reads this module's shapes
             self.reported = stoppair.stop(skill) if skill in stoppair.skill_checks() else []
             self.data["expectations"] = [*self.data.get("expectations", []), done()]
-            hashed = {"done.json": "file " + sha256_file(DONE)}
+            hashed["done.json"] = "file " + sha256_file(DONE)
             if self.reported:
                 hashed.update({"stop.json": "file " + sha256_file(stoppair.STOP),
                                "skill-checks.json": "file " + sha256_file(stoppair.SKILL_CHECKS)})
@@ -339,6 +353,11 @@ class Case:
     @property
     def skill_rel(self):
         return self.data.get("skill_path") or f"skills/{self.skill}"
+
+
+def _kind(skill):
+    import registry  # here, as it reads this module's shapes
+    return registry.kinds().get(skill)
 
 
 def done(path=DONE):

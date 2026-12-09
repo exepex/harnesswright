@@ -3,9 +3,9 @@
 One rule: a label is decided by one function (`decide`) from the skill's measures (`summary`) and the named reasons
 its result is in doubt, by the thresholds of 10 · Skills (`THRESHOLDS`).
 
-- A task run passes when every contract expectation of its case passed, fails when one failed, and is not scored
-  when one has no trusted answer and none failed (`task_outcome`). A check's verdict decides first; a grader's
-  trusted answer decides what no check did, `yes` passing. Only contract expectations count: format ones are the
+- A task run passes when every contract and rule expectation of its case passed, fails when one failed, and is not
+  scored when one has no trusted answer and none failed (`task_outcome`). A check's verdict decides first; a grader's
+  trusted answer decides what no check did, `yes` passing. Only those count (`rulequestions.py`): format ones are the
   skill's own format, which the without-skill arm cannot know, and the done question (`cases.done`) asks what the
   run says, not what it did.
 - The label compares the arm under test with each comparison arm of the arm table (`arms.compared`) by the rule
@@ -64,7 +64,7 @@ def task_outcome(case, verdicts, answers):
     None where it has no check), `answers` its trusted grader answers by question id (`q1` is the first)."""
     counted = [number for number, e in enumerate(case.expectations, start=1) if isinstance(e["source"], dict)]
     if not counted:
-        return None, "the case has no contract expectation"
+        return None, "the case has no contract or rule expectation"
     found = {}
     for number in counted:
         verdict = verdicts[number - 1]
