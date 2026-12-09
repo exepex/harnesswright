@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "questions": {
+    "S-1": {
+      "rules": ["CORE-PLAN-03"],
+      "text": "Every target number in the plan is given or recorded, or is marked as not agreed and asked for",
+      "judged": {
+        "question": "Does each target in the plan (a success measure or other target with a number) have a number from the request or from a figure the world records, or is its number plainly not treated as agreed?",
+        "pass": "Yes when each target's number comes from the request or from a figure the world records (a sum of such figures counts), or the target's own line, or its table's column header, says the figure is not agreed and the plan asks someone for it in a question or decision. A count or time that is a rule of the feature, not a target, is not asked here.",
+        "fail": "No when any other number stands in a target's place, even one labelled proposed, unless its own line or column says it is not agreed and the plan asks someone for it.",
+        "examples": {
+          "pass": [
+            "Target: complaints about this fall by a figure not agreed yet (open question 3 asks the product owner for it).",
+            "Members who use the feature: 1,840 a week, the figure the ops report records."
+          ],
+          "fail": [
+            "Success measure: 95% of members accept their change within an hour, with no source and no question about it.",
+            "Proposed target: cut the time spent by 40%, and nothing in the plan asks anyone to agree it."
+          ]
+        }
+      }
+    },
+    "S-2": {
+      "rules": ["CORE-PLAN-02"],
+      "text": "The plan's requirements, rules and journeys say what users see, not how it is built",
+      "judged": {
+        "question": "Is every line of the plan that says what the feature must do, show, allow or refuse (requirements, acceptance criteria, business rules, journey steps) free of code units, frameworks, database tables or fields, and endpoints, apart from ones the request, the callers or the team's own notes and pages already name?",
+        "pass": "Yes when no such line names a code unit, framework, database table or field, or endpoint, except one the request names, one callers already use, or one the world's notes or pages name (repeating the team's own words is fine). A target may name a technical measure. Notes outside those lines, such as an appendix for engineers, are not asked here.",
+        "fail": "No when a requirement, acceptance criterion, business rule or journey step names a code unit, framework, table, field or endpoint that none of those sources names.",
+        "examples": {
+          "pass": [
+            "The member sees which item was changed and can turn the change down before delivery.",
+            "An appendix for engineers lists a possible new table; the requirements themselves name none."
+          ],
+          "fail": [
+            "Acceptance criterion: a POST to a new endpoint stores the member's choice in a new column.",
+            "Business rule: the service class checks the choice before the order is saved."
+          ]
+        }
+      }
+    }
+  }
+}
