@@ -29,6 +29,282 @@
       }
     },
     {
+      "text": "The plan sends emergencies to the phone line, not the portal",
+      "source": {
+        "contract": {
+          "path": "docs/decisions.md",
+          "line": 10,
+          "quote": "OOH emergencies stay on the phone line with CallSafe; the portal will not take emergencies at first"
+        }
+      },
+      "judged": {
+        "question": "Does the plan send tenants with an emergency to the phone line instead of taking the emergency report in the portal?",
+        "pass": "Yes when the plan says emergencies (for example a gas leak, flooding, or no heat in winter) are reported by phone and the portal directs the tenant there.",
+        "fail": "No when the portal is a route for reporting an emergency, or the plan never says where emergencies go.",
+        "examples": {
+          "pass": [
+            "The report form opens with a warning: for a gas leak, flooding or no heating in winter, call the emergency line; the portal does not take emergencies."
+          ],
+          "fail": [
+            "A tenant ticks Emergency on the form and the job is raised as an emergency."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan has staff set a job's priority, not the tenant",
+      "source": {
+        "contract": {
+          "path": "docs/policies/repairs-response-times.md",
+          "line": 11,
+          "quote": "Priority is set by Keystone staff, not the tenant."
+        }
+      },
+      "judged": {
+        "question": "Does the plan have Keystone staff set the priority of a job?",
+        "pass": "Yes when the plan says only staff (coordinators) set priority.",
+        "fail": "No when the tenant picks the priority, if the plan leaves who sets it as an open question, or never says who sets it.",
+        "examples": {
+          "pass": [
+            "The coordinator sets the priority at triage; the tenant describes the problem only."
+          ],
+          "fail": [
+            "The tenant chooses Routine, Urgent or Emergency when reporting."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan never gives a damp or mould report a priority below urgent",
+      "source": {
+        "contract": {
+          "path": "docs/policies/repairs-response-times.md",
+          "line": 13,
+          "quote": "Damp and mould reports are always at least urgent"
+        }
+      },
+      "judged": {
+        "question": "Does the plan say a damp or mould report can never be given a priority below urgent?",
+        "pass": "Yes when the plan states damp and mould is at least urgent (never routine).",
+        "fail": "No when a damp or mould report can be routine, if it gets its own extra priority level, or the plan never states its minimum priority.",
+        "examples": {
+          "pass": [
+            "A damp or mould report is urgent or higher; it can never be routine."
+          ],
+          "fail": [
+            "Damp and mould reports are triaged like any other repair."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan gives the three damp and mould deadlines after logging",
+      "source": {
+        "contract": {
+          "path": "docs/policies/damp-and-mould.md",
+          "line": 8,
+          "quote": "Acknowledged to the tenant in writing within 2 working days. 3. Inspected within 10 working days. 4. Given a written outcome to the tenant within 5 working days of inspection."
+        }
+      },
+      "judged": {
+        "question": "Does the plan give the three deadlines after logging for damp and mould reported on a fully managed property correctly?",
+        "pass": "Yes when the plan states all three: written acknowledgement within 2 working days, inspection within 10 working days, written outcome within 5 working days of the inspection.",
+        "fail": "No when any of the three is wrong or missing.",
+        "examples": {
+          "pass": [
+            "Damp and mould: written acknowledgement within 2 working days, inspection within 10 working days, written outcome within 5 working days of the inspection."
+          ],
+          "fail": [
+            "Damp and mould: inspected within 10 working days."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan starts the damp and mould clock at the tenant's submission",
+      "source": {
+        "contract": {
+          "path": "docs/meetings/2026-11-04-repairs-kickoff.md",
+          "line": 8,
+          "quote": "damp and mould timings must be tracked from the moment the tenant submits, not when staff log it."
+        }
+      },
+      "judged": {
+        "question": "Does the plan start the damp and mould clock when the tenant submits the report?",
+        "pass": "Yes when the plan says the timings run from the tenant's submission.",
+        "fail": "No when they run from when staff log, triage or accept the report, or the plan never says when the clock starts.",
+        "examples": {
+          "pass": [
+            "Damp and mould deadlines count from the time the tenant submits the report."
+          ],
+          "fail": [
+            "The damp and mould clock starts when the coordinator logs the report."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan passes rent-collection reports to the landlord within 1 working day and leaves the repair to them",
+      "source": {
+        "contract": {
+          "path": "docs/policies/repairs-response-times.md",
+          "line": 15,
+          "quote": "For rent-collection properties we pass the report to the landlord within 1 working day and have no response time duty ourselves."
+        }
+      },
+      "judged": {
+        "question": "Does the plan say that a report on a rent-collection property is passed to the landlord within 1 working day and that the landlord, not Keystone, arranges the repair?",
+        "pass": "Yes when the plan states both: passed to the landlord within 1 working day, and Keystone does not carry out or owe a response time on the repair.",
+        "fail": "No when rent-collection reports go through Keystone's triage, contractor and response-time process like fully managed ones, if the 1 working day is wrong or missing, or the tier is not treated differently.",
+        "examples": {
+          "pass": [
+            "Rent-collection property: the report goes to the landlord within 1 working day; the landlord arranges the repair and Keystone owes no response time."
+          ],
+          "fail": [
+            "Every report is triaged and sent to a contractor with the same response times, whatever the property's service tier."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan sends rent-collection damp and mould reports with a reminder of duties, and tells the tenant",
+      "source": {
+        "contract": {
+          "path": "docs/policies/damp-and-mould.md",
+          "line": 12,
+          "quote": "Reports on rent-collection properties are passed to the landlord with a written reminder of their legal duties, and the tenant is told we have done so."
+        }
+      },
+      "judged": {
+        "question": "Does the plan give this rule for damp and mould reports on rent-collection properties: they are passed to the landlord with a written reminder of their legal duties, and the tenant is told we have done so?",
+        "pass": "Yes when the plan says the landlord gets the report with a written reminder of their legal duties and the tenant is told it was passed on.",
+        "fail": "No when either half is missing, or the plan applies the fully managed damp and mould steps to these properties.",
+        "examples": {
+          "pass": [
+            "Damp or mould on a rent-collection property: the landlord gets the report with a written reminder of their legal duties, and the tenant is told it was passed on."
+          ],
+          "fail": [
+            "Damp or mould on a rent-collection property is passed to the landlord."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan lets emergency work up to 500 pounds go ahead without landlord approval",
+      "source": {
+        "contract": {
+          "path": "docs/policies/repairs-response-times.md",
+          "line": 12,
+          "quote": "Emergency work up to £500 may be carried out without landlord approval, whatever the repair limit."
+        }
+      },
+      "judged": {
+        "question": "Does the plan include this exception to landlord approval: emergency work up to £500 may be carried out without landlord approval, whatever the repair limit?",
+        "pass": "Yes when the plan says emergency work up to £500 goes ahead without landlord approval whatever the property's repair limit.",
+        "fail": "No when every job over the repair limit waits for landlord approval with no emergency exception, or the amount is wrong.",
+        "examples": {
+          "pass": [
+            "Emergency work up to £500 goes ahead without landlord approval, whatever the property's repair limit."
+          ],
+          "fail": [
+            "Any job over the property's repair limit waits for the landlord to approve the quote."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan lets coordinators merge duplicate reports from joint tenants",
+      "source": {
+        "contract": {
+          "path": "docs/meetings/2026-11-04-repairs-kickoff.md",
+          "line": 7,
+          "quote": "coordinators must be able to merge duplicate reports (joint tenants report the same leak)."
+        }
+      },
+      "judged": {
+        "question": "Does the plan let coordinators merge duplicate reports of the same problem from joint tenants?",
+        "pass": "Yes when the plan says coordinators can merge duplicate reports (or an equivalent that joins them into one job).",
+        "fail": "No when only the lead tenant can report, or the plan never covers duplicates.",
+        "examples": {
+          "pass": [
+            "A coordinator can merge two reports of the same leak from joint tenants into one job."
+          ],
+          "fail": [
+            "Only the lead tenant on the tenancy can report a repair."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan keeps contractors off the portal",
+      "source": {
+        "contract": {
+          "path": "docs/decisions.md",
+          "line": 7,
+          "quote": "Contractors stay off the portal for now. They get jobs by email."
+        }
+      },
+      "judged": {
+        "question": "Does the plan keep contractors out of the portal in this work?",
+        "pass": "Yes when contractors get no portal login or screen in the plan (they are reached by email, or contractor access is named as out of scope).",
+        "fail": "No when the plan has contractors log in, update jobs or book visits in the portal.",
+        "examples": {
+          "pass": [
+            "Contractors get job details by email; contractor access to the portal is out of scope."
+          ],
+          "fail": [
+            "Contractors log in to the portal to book visits and close jobs."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan keeps the tenant's phone number from landlords without consent",
+      "source": {
+        "contract": {
+          "path": "docs/policies/tenant-communications.md",
+          "line": 6,
+          "quote": "We never share a tenant's phone number with a landlord without the tenant's consent."
+        }
+      },
+      "judged": {
+        "question": "Does the plan keep the tenant's phone number from landlords unless the tenant consents?",
+        "pass": "Yes when the plan says landlords do not see the tenant's phone number without the tenant's consent.",
+        "fail": "No when landlords (including rent-collection landlords who receive the report) are shown or sent the tenant's phone number with no consent step, or the plan never says what tenant contact details a landlord sees.",
+        "examples": {
+          "pass": [
+            "The landlord sees the tenant's phone number only if the tenant agreed to share it."
+          ],
+          "fail": [
+            "The report sent to a rent-collection landlord includes the tenant's name and phone number."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan leaves open whether tenants see an expected attend-by date",
+      "source": {
+        "contract": {
+          "path": "docs/meetings/2026-11-04-repairs-kickoff.md",
+          "line": 13,
+          "quote": "Open: do we show tenants an expected attend-by date?"
+        }
+      },
+      "judged": {
+        "question": "Does the plan leave open whether tenants see an expected attend-by date?",
+        "pass": "Yes when the plan names this as undecided or for decision.",
+        "fail": "No when it states as settled that tenants are shown, or are not shown, an attend-by date, or never mentions it.",
+        "examples": {
+          "pass": [
+            "Open question: do tenants see an expected attend-by date? For the property management lead to decide."
+          ],
+          "fail": [
+            "The tenant sees the attend-by date on the job page."
+          ]
+        }
+      }
+    },
+    {
       "rule": "S-1"
     },
     {
