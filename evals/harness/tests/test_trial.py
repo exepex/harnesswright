@@ -10,6 +10,7 @@ from test_grades import HELLO, POND, Pages, answering, pond
 from test_runs import DRIFT, Round
 
 import arms
+import endings
 import gates
 import grades
 import results
@@ -62,10 +63,14 @@ class Plans(Round):
         record = {"round": "r1", "trial": True}
         with mock.patch.object(rounds, "plan", return_value=record), \
                 mock.patch.object(rounds, "write", return_value="m.json") as wrote, \
-                mock.patch.object(gates, "run", return_value={"gates": []}) as ran, mock.patch("sys.stdout"):
-            self.assertEqual(rounds.main(["trial", "p.json", "--store", "s", "--seed", "7"]), 0)
-        wrote.assert_called_once_with(record, "s")
-        ran.assert_called_once_with("s", "r1", seed=7, host_paths=[])
+                mock.patch.object(gates, "read"), mock.patch.object(gates, "run", return_value={"gates": []}) as ran, \
+                mock.patch.object(endings, "resumed", return_value=["the last attempt ended: x"]) as told, \
+                mock.patch("sys.stdout"), mock.patch("sys.stderr") as said:
+            self.assertEqual(rounds.main(["trial", "p.json", "--store", str(self.store), "--seed", "7"]), 0)
+        wrote.assert_called_once_with(record, str(self.store))
+        told.assert_called_once()  # a resumed trial says why its last attempt ended, as a round does
+        self.assertIn("the last attempt ended: x", "".join(c.args[0] for c in said.write.call_args_list))
+        ran.assert_called_once_with(str(self.store), "r1", seed=7, host_paths=[])
 
     def test_only_round_trial_runs_a_trial_plan(self):
         for command, record in (("plan", {"round": "r1", "trial": True}), ("trial", {"round": "r1"})):

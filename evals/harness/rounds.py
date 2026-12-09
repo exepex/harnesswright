@@ -332,10 +332,6 @@ def main(argv=None):
             if bool(record.get("trial")) != (args.command == "trial"):
                 raise RoundError(f"{args.plan}: a plan with \"trial\": true is run by round trial, and only it")
             print(write(record, args.store))
-            if args.command == "trial":
-                import gates  # it imports this module, so only when a round runs
-                attempt = gates.run(args.store, record["round"], seed=args.seed, host_paths=args.host_paths)
-                print(json.dumps(attempt, indent=1, sort_keys=True))
         elif args.command == "results":
             import results
             try:
@@ -345,13 +341,14 @@ def main(argv=None):
             for path in written:  # each file, and how each of its rounds sets beside the one before
                 print("\n".join([str(path), *(f"  {line}" for line in results.recorded(path.parent, path.stem)[
                     "compared"])]))
-        else:
+        if args.command in ("run", "trial"):  # one path runs a round or a trial, a resumed one too
             import endings
             import gates  # it imports this module, so only when a round runs
-            gates.read(args.store, args.round)  # a planned round, before its folder is read
-            for line in endings.resumed(kit.store_folder(args.store, REPO) / args.round / "attempts", args.round):
+            name = record["round"] if args.command == "trial" else args.round
+            gates.read(args.store, name)  # a planned round, before its folder is read
+            for line in endings.resumed(kit.store_folder(args.store, REPO) / name / "attempts", name):
                 print(line, file=sys.stderr, flush=True)  # why the last attempt ended, before this one starts
-            attempt = gates.run(args.store, args.round, seed=args.seed, host_paths=args.host_paths)
+            attempt = gates.run(args.store, name, seed=args.seed, host_paths=args.host_paths)
             print(json.dumps(attempt, indent=1, sort_keys=True))
     except RoundError as error:
         print(f"round: {error}", file=sys.stderr)
