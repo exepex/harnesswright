@@ -7,11 +7,12 @@
       "judged": {
         "question": "Does each target in the plan (a success measure or other target with a number) have a number from the request or from a figure the world records, or is its number plainly not treated as agreed?",
         "pass": "Yes when each target's number comes from the request or from a figure the world records (a sum of such figures counts), or the target's own line, or its table's column header, says the figure is not agreed and the plan asks someone for it in a question or decision. A count or time that is a rule of the feature, not a target, is not asked here.",
-        "fail": "No when any other number stands in a target's place, even one labelled proposed, unless its own line or column says it is not agreed and the plan asks someone for it.",
+        "fail": "No when any other number stands in a target's place, unless its own line or column says it is not agreed and the plan asks someone for it.",
         "examples": {
           "pass": [
             "Target: complaints about this fall by a figure not agreed yet (open question 3 asks the product owner for it).",
-            "Members who use the feature: 1,840 a week, the figure the ops report records."
+            "Target: 80% of calls answered within two minutes, the figure the request gives.",
+            "Proposed target (not agreed): calls about this fall by a third; decision 4 asks the operations lead to set the figure."
           ],
           "fail": [
             "Success measure: 95% of members accept their change within an hour, with no source and no question about it.",
