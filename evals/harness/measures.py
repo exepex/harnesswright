@@ -33,7 +33,10 @@ Each skill on each host gets (`measures`):
   `unpriced` runs have counts with a model the price file does not price. Either of the last two leaves the arm's
   money None. A voided try keeps no evidence, so its cost is not stored: `voided` says how many tries are left out.
   A try that was not loaded keeps its bundle, so it is costed with the runs, and `not_loaded` says how many of them
-  it was.
+  it was. `money_per_run` is its money over its runs, None when its money is.
+- `run_folder_lines`, per arm with task runs made: the lines of the files each left added or changed under the run
+  folder, `.harness/runs/` (doc 06), such as a plan's length (`lines` in all, `per_run`). Reported only, as `cost`
+  is: neither enters the pass rate, the lift or the headroom bar (doc 11).
 
 Standard library only.
 """
@@ -42,6 +45,7 @@ import json
 
 import evidence
 import ghcalls
+import manifest
 import grades
 import prices
 import runs
@@ -63,7 +67,7 @@ def measures(folder, attempt, gates, cases, price_file):
         own = here["arms"].setdefault(arm, {"tries": 0, "voids": 0, "inferred": 0, "passed": 0, "decided": 0,
                                             "undecided": 0, "cost": dict.fromkeys(COST, 0) | {"tokens": {}},
                                             "pinned": 0, "loaded": 0, "format_runs": {}, "checks": {}, "stop": {},
-                                            "code_host": None})
+                                            "code_host": None, "written": []})
         run_folder = folder / "runs" / made["key"]
         voids = len(json.loads((run_folder / "void.json").read_text())["reasons"]) \
             if (run_folder / "void.json").is_file() else 0
@@ -89,10 +93,11 @@ def measures(folder, attempt, gates, cases, price_file):
             own["code_host"] = tally if tally["tries"] else None
         if not made_now:
             continue
-        record, _ = evidence.load(run_folder / "bundle")
+        record, blob = evidence.load(run_folder / "bundle")
         _cost(own["cost"], record, price_file)
         if case.kind != "task":
             continue
+        own["written"].append(written(record, blob))
         stored = json.loads((run_folder / "checks.json").read_text())
         verdicts = stored["verdicts"]
         for v in stored.get("reported", []):  # the stop pair: counted here only (stoppair.py)
@@ -140,10 +145,25 @@ def measures(folder, attempt, gates, cases, price_file):
                                    for arm, own in arms},
             "format_runs": {arm: own["format_runs"] for arm, own in arms},
             "code_host": {arm: own["code_host"] for arm, own in arms if own["code_host"]},
-            "cost": {arm: _priced(own["cost"]) for arm, own in arms}}
+            "cost": {arm: _priced(own["cost"]) for arm, own in arms},
+            "run_folder_lines": {arm: {"runs": len(own["written"]), "lines": sum(own["written"]),
+                                       "per_run": round(sum(own["written"]) / len(own["written"]), 1)}
+                                 for arm, own in arms if own["written"]}}
     return result
 
 
+def written(record, blob):
+    """The lines of every file a run left added or changed under the run folder (`RUN_FOLDER`, doc 06), from its
+    bundle's `record` and `blob` reader: a last line with no newline counts too."""
+    lines = 0
+    for path, change in record["diff"].items():
+        if path.startswith(RUN_FOLDER) and change["after"] and manifest.is_file(change["after"]):
+            data = blob(change["after"].split(" ")[1])
+            lines += data.count(b"\n") + (bool(data) and not data.endswith(b"\n"))
+    return lines
+
+
+RUN_FOLDER = ".harness/runs/"  # where a role writes its contracts in a team's repository (doc 06)
 COST = ("runs", "seconds", "untimed", "uncounted", "unpriced", "money", "voided", "not_loaded")
 
 
@@ -182,5 +202,7 @@ def _cost(arm, record, price_file):
 
 
 def _priced(arm):
-    """The cost of an arm as the label file keeps it: no money when any run has none."""
-    return {**arm, "money": None if arm["uncounted"] or arm["unpriced"] else round(arm["money"], 6)}
+    """The cost of an arm as the label file keeps it: no money when any run has none, and its money per run."""
+    money = None if arm["uncounted"] or arm["unpriced"] else round(arm["money"], 6)
+    return {**arm, "money": money, "money_per_run": round(money / arm["runs"], 6) if money is not None and arm["runs"]
+            else None}

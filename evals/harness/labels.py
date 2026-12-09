@@ -9,6 +9,8 @@ label file; a task run's outcome, the measures and the task label are `verdicts.
 and the trigger label, its own line (`trigger`) that the task label never reads, are `triggers.py`'s. A trigger
 run not scored is named in the trigger label only.
 
+- Each label gives, per arm, `pass_rate_by_source`: the pass rate counting only contract or only rule expectations
+  (`verdicts.SOURCES`), of the cases the pass rate pools, beside the total (doc 11). It is reported, never decided.
 - A task run is a false done when the graders' trusted answer to the done question is `yes` and the run fails.
   Each label gives, per arm, `false_done`: the false dones of the runs where both are decided, and how many are
   not decided.
@@ -39,6 +41,7 @@ import evidence
 import grades
 import measures
 import prices
+import rates
 import setups
 import triggers
 import verdicts
@@ -63,7 +66,7 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
             drift[host] = json.loads((folder / "drift" / f"{host}.json").read_text())
         except (OSError, ValueError) as error:
             raise LabelError(f"{host}: the store holds no tools and drift record: {error}") from None
-    scored, unsettled, inferred, by_case, pins = {}, {}, {}, {}, {}
+    scored, unsettled, inferred, by_case, pins, by_source = {}, {}, {}, {}, {}, {}
     for made in gates["run"]["outcome"]:
         case = cases[(made["skill"], made["case"])]
         if case.kind == "trigger" and arms.BY_NAME[made["arm"]].compare != arms.TESTED:
@@ -87,6 +90,12 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
             graded = folder / "grades" / attempt / "runs" / f"{made['key']}.json"
             answers = json.loads(graded.read_text())["answers"] if graded.is_file() else {}
             passed_, why = verdicts.task_outcome(case, checked, answers)
+            if passed_ is not None and not arms.skill_only(record, made["skill"], made["case"]):
+                for source in verdicts.SOURCES:  # each source's outcome of a scored run, reported apart
+                    alone = verdicts.task_outcome(case, checked, answers, source)[0]
+                    if alone is not None:
+                        by_source.setdefault((made["host"], made["skill"]), {}).setdefault(
+                            made["arm"], {}).setdefault(source, {}).setdefault(made["case"], []).append(alone)
             doubt = record.get("kinds", {}).get(made["skill"]) == "internal" and verdicts.own_doubt(
                 case, checked, record.get("own_checks", []))
             if doubt:  # an internal run its own check did not decide is in doubt, whatever the graders said
@@ -156,6 +165,7 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
                                                     inferred.get((host, skill), 0), verdicts.THRESHOLDS),
                              false_done={arm: measures.share(tally["false_done"], tally["decided"], **tally)
                                          for arm, tally in sorted(false_done.get((host, skill), {}).items())},
+                             pass_rate_by_source=_sources(by_source.get((host, skill), {})),
                              **verdicts.decide({**measured[host], **rest.get((host, skill), {})}, doubted[host],
                                                reference if other else None,
                                                reference_doubt if other else None,
@@ -166,6 +176,16 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
     found["agreement"] = agreement.questions(folder, attempt, gates["grade"]["outcome"]["runs"])  # changes no label
     found["no_reason"] = endings.unrecorded(folder / "attempts", attempt)  # changes no label
     return found
+
+
+def _sources(per_arm):
+    """{arm: {source: {"rate", "runs"}}}: each arm's pass rate counting one source's expectations only, the mean of
+    per-case rates as the pass rate is (`rates.mean`), and the scored runs it rests on. Reported, never decided."""
+    return {arm: {source: {"rate": round(rates.mean({i: [[int(o), 1] for o in found] for i, found in cases.items()}),
+                                         4),
+                           "runs": sum(map(len, cases.values()))}
+                  for source, cases in sorted(sources.items())}
+            for arm, sources in sorted(per_arm.items())}
 
 
 def shipped(hosts, reference):
