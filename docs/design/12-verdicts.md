@@ -63,7 +63,7 @@ they are measured differently.
   the case's world, the without-skill arm only, two graders, no goldens). The trial's one output is the two
   graders' agreement per question: a contract question they split on is reworded once or dropped; a rule question
   changes only as a new version of its file. A trial shows a question can be graded on real output; it never shows
-  a question catches a wrong one, which is its failing golden's job. Trial runs count nowhere and are never reused.
+  a question catches a wrong one, which is its failing golden's job. Trial runs count nowhere and are never reused in a round.
 - **Scope.** These world rules hold for every team world written from 2026-12-09 on. A team world written before
   keeps its cases, and its rounds stay valid, until its skill next changes; its cases are then rewritten to them.
 
@@ -83,7 +83,7 @@ counts in the pass rate and the lift like a contract expectation, and a failed o
   a question" means a team fact in the notes, such as who answers questions.
 - **One source.** A skill's rule questions live in one versioned file, `evals/skills/<skill>/rule-questions.json`,
   a kit part. Cases cite them by ID and never restate them. Before a round uses a new version, two graders answer
-  it on at least 30 stored without-skill outputs of the skill's cases (trial or pilot runs, named in the pull
+  it on at least 30 stored without-skill outputs of the cases that ask it, or all of them where there are fewer, (trial or pilot runs, named in the pull
   request), and each question needs 90% agreement, the line of [Grader agreement](#grader-agreement). The judge of
   the pull request that adds or changes one checks it against the one rule.
 - Internal worlds ask none: they may state harnesswright's rules themselves.
