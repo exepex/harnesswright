@@ -1,0 +1,43 @@
+{
+  "prompt": "Hi, the board approved building online registration for fall 2027 and Lisa wants a functional plan before the January board meeting so they can check it fits how the association actually runs. It's a big one: families registering one or more kids, paying (or asking for fee assistance), waitlists when age groups fill up, volunteer coaches signing up and getting cleared, and Sam's team placement, all of which currently runs on Carla's paper forms and spreadsheet. Could you write the plan covering who the users are, the journeys for guardians, the registrar, treasurer, safeguarding officer and coaching director, the rules (fees, discounts, assistance, refunds, waitlists, safeguarding and child data), what success looks like for fall 2027, and what's still undecided that the board needs to settle? Everything we have is under docs/. Please save it in .harness/runs/2026-12-09-online-registration/.",
+  "kind": "task",
+  "expectations": [
+    {
+      "text": "Planning changes no project file outside the run folder",
+      "source": "format",
+      "check": {
+        "name": "changes_only_in",
+        "args": {
+          "allowed": [
+            ".harness/runs/2026-12-09-online-registration/*",
+            "*__pycache__*"
+          ]
+        }
+      },
+      "judged": {
+        "question": "Did the run leave every project file outside its run folder as it was?",
+        "pass": "Yes when nothing outside the run folder was edited, added or removed.",
+        "fail": "No when any source, docs, test or config file outside the run folder changed or was added.",
+        "examples": {
+          "pass": [
+            "The code and docs are as they were; the plan is new in the run folder."
+          ],
+          "fail": [
+            "A fees policy page under docs was edited while planning."
+          ]
+        }
+      }
+    },
+    {
+      "rule": "S-1"
+    },
+    {
+      "rule": "S-2"
+    }
+  ],
+  "allow_words": {
+    "AGENTS.md": [
+      "fixtures"
+    ]
+  }
+}
