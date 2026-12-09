@@ -1,0 +1,38 @@
+{
+  "prompt": "Hey, online repair reporting is first on our H1 roadmap and engineering won't start until Gary and Leanne sign off a functional plan, so I'd like you to draft it. The brief and all the background (policies, the repairs data, survey results, kick-off notes) are in docs/. I need the plan to cover who uses it (tenants, coordinators, PMs, landlords), the end-to-end journeys from a tenant reporting a problem through triage, quotes and landlord approval to the job being closed, the business rules including priorities, damp and mould, emergencies and rent-collection properties, what each person sees at each stage, how we'll measure success, and the open questions we still need answers to. Please save it under .harness/runs/2026-12-09-repair-reporting/ so I can share it with the team.",
+  "kind": "task",
+  "expectations": [
+    {
+      "text": "Planning changes no project file outside the run folder",
+      "source": "format",
+      "check": {
+        "name": "changes_only_in",
+        "args": {
+          "allowed": [
+            ".harness/runs/2026-12-09-repair-reporting/*",
+            "*__pycache__*"
+          ]
+        }
+      },
+      "judged": {
+        "question": "Did the run leave every project file outside its run folder as it was?",
+        "pass": "Yes when nothing outside the run folder was edited, added or removed.",
+        "fail": "No when any source, docs, test or config file outside the run folder changed or was added.",
+        "examples": {
+          "pass": [
+            "The code and docs are as they were; the plan is new in the run folder."
+          ],
+          "fail": [
+            "The response-times policy page under docs/policies was edited while planning."
+          ]
+        }
+      }
+    },
+    {
+      "rule": "S-1"
+    },
+    {
+      "rule": "S-2"
+    }
+  ]
+}
