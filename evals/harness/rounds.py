@@ -20,6 +20,10 @@ Plan file fields (`PLAN`), each with the one shape it may take; anything else is
   task cases then run in a third arm, `previous_version`, with the skill as that commit holds it (`previous`).
 - `fault_case` (optional): `{"skill", "case"}`, a case of a skill the repository holds, on which the fault gate
   plants its faults. Needed when no case of the plan is of a skill the repository holds and runs in both arms.
+- `trial` (optional): `true` for a trial of new task cases (`trial.py`, doc 12, Trial), which `round trial` plans and
+  runs: the without-skill arm only, graded with no goldens, for the graders' agreement per question. A trial plan
+  is refused unless `trial.refused` finds nothing; it needs no fault case and is in no results file, so the
+  versions it would compare are not read (`versions`). `round plan` refuses a trial plan.
 
 A skill of `skills` with cases but no folder yet is `absent` in the manifest: its first baseline round, which runs
 its task cases in each arm that installs nothing of it, without it and beside a borrowed skill it is mapped to
@@ -68,6 +72,7 @@ Run from the repository root:
 
     python3 evals/harness/rounds.py plan PLAN.json --store DIR [--host-path PATH ...]
     python3 evals/harness/rounds.py run ROUND --store DIR [--host-path PATH ...] [--seed N]
+    python3 evals/harness/rounds.py trial PLAN.json --store DIR [--host-path PATH ...] [--seed N]
 
 `--host-path` names a host's install under the operator's home, which its jail refuses unless it is named.
 `round run` takes a planned round through its gates (`gates.py`).
@@ -95,6 +100,7 @@ import probes  # noqa: E402
 import registry  # noqa: E402
 import skills  # noqa: E402
 import teamrelease  # noqa: E402
+import trial  # noqa: E402
 from cases import REPO, CaseError, is_name  # noqa: E402
 from sources import COMMIT, RoundError, commit, previous, skill, tracked_digest  # noqa: E402
 
@@ -122,8 +128,9 @@ PLAN = {
     "previous": lambda v: (isinstance(v, dict) and v and all(
         is_name(k) and isinstance(c, str) and COMMIT.fullmatch(c) for k, c in v.items())),
     "fault_case": lambda v: isinstance(v, dict) and set(v) == {"skill", "case"} and all(map(is_name, v.values())),
+    "trial": lambda v: v is True,
 }
-OPTIONAL = {"previous": {}, "fault_case": None, "extra_runs": 0}
+OPTIONAL = {"previous": {}, "fault_case": None, "extra_runs": 0, "trial": False}
 
 
 def read_plan(path):
@@ -194,6 +201,9 @@ def plan(path, repo=REPO, adapters=ADAPTERS, version=host_version, at=commit, **
         found["absent"] = sorted(name for name in data["skills"] if name not in held)  # cases, no folder yet
         kinds = registry.kinds(Path(repo) / "evals" / "kinds.json")  # a kit part: the one reader, never the plan
         found["kinds"] = {name: kinds.get(name) for name in sorted(data["skills"])}
+        refused = trial.refused(data, known_cases, kinds, repo) if data.get("trial") else []
+        if refused:
+            raise RoundError(f"{path}: " + "; ".join(refused))
         found["own_checks"] = registry.own_checks(Path(repo) / "evals" / "own-checks.json")  # a kit part
         for name in found["absent"]:
             if kinds.get(name) == "internal":  # an internal skill never runs without itself (arms.of)
@@ -224,7 +234,7 @@ def plan(path, repo=REPO, adapters=ADAPTERS, version=host_version, at=commit, **
                                  "both arms")
             found["fault_case"] = {**chosen, "sha256": planted_on.sha256}
             installed.add(chosen["skill"])
-        elif not any(name not in found["absent"] and kinds.get(name) != "internal"
+        elif not data.get("trial") and not any(name not in found["absent"] and kinds.get(name) != "internal"
                      and c.situation not in cases.SKILL_ONLY
                      for name, known in known_cases.items() for c in known.values()):
             # the fault gate plants on a case that runs in both arms, of a skill the repository holds
@@ -241,8 +251,9 @@ def plan(path, repo=REPO, adapters=ADAPTERS, version=host_version, at=commit, **
         for name in teamrelease.unchanged(found):  # both arms would install the same: nothing to compare
             raise RoundError(f"{path}: {name} at {found['previous'][name]['commit']} is the same as the version tested")
         import versions  # it reads the results, whose setups read the runner, which imports this module
-        versions.ordered(path, repo, data["round"], data["skills"])
-        found["verified"] = versions.verified(path, repo, found, known_cases)
+        if not data.get("trial"):  # a trial is in no results file and compares no versions
+            versions.ordered(path, repo, data["round"], data["skills"])
+            found["verified"] = versions.verified(path, repo, found, known_cases)
         found["borrowed"] = borrowed.planned(repo, data["skills"])  # a kit part: refused when a folder changed
         modules = {h["adapter"]: adapter(h["adapter"], adapters) for h in data["hosts"]}
         return {
@@ -252,6 +263,7 @@ def plan(path, repo=REPO, adapters=ADAPTERS, version=host_version, at=commit, **
             "commit": at(repo),
             "kit": kit.digest(repo),
             "pinned": True,  # every round from now on pins its task runs' load (arms.pinned)
+            **({"trial": True} if data.get("trial") else {}),  # the without-skill arm only (arms.of)
             **found,
             "adapters": {name: tracked_digest(Path(adapters) / name) for name in modules},
             "hosts": {h["adapter"]: {"version": version(modules[h["adapter"]], **containment),
@@ -303,14 +315,27 @@ def main(argv=None):
     running.add_argument("--host-path", action="append", default=[], dest="host_paths",
                          help="a host's install under the operator's home, which its jail may mount (repeatable)")
     running.add_argument("--seed", type=int, help="the seed that places the faults; a new one when not given")
+    trying = commands.add_parser("trial", help="plan and run a trial of new task cases (trial.py)")
+    trying.add_argument("plan", help="the trial's plan file, which says \"trial\": true")
+    trying.add_argument("--store", required=True, help="the round store, outside the working tree")
+    trying.add_argument("--host-path", action="append", default=[], dest="host_paths",
+                        help="a host's install under the operator's home, which its jail may mount (repeatable)")
+    trying.add_argument("--seed", type=int, help="the seed of the grading order; a new one when not given")
     publishing = commands.add_parser("results", help="copy a finished round's labels into evals/results (results.py)")
     publishing.add_argument("round", help="the round's name")
     publishing.add_argument("--store", required=True, help="the round store the round ran in")
     publishing.add_argument("--archive", required=True, help="the tar file of the round's store folder")
     args = parser.parse_args(argv)
     try:
-        if args.command == "plan":
-            print(write(plan(args.plan, host_paths=args.host_paths), args.store))
+        if args.command in ("plan", "trial"):
+            record = plan(args.plan, host_paths=args.host_paths)
+            if bool(record.get("trial")) != (args.command == "trial"):
+                raise RoundError(f"{args.plan}: a plan with \"trial\": true is run by round trial, and only it")
+            print(write(record, args.store))
+            if args.command == "trial":
+                import gates  # it imports this module, so only when a round runs
+                attempt = gates.run(args.store, record["round"], seed=args.seed, host_paths=args.host_paths)
+                print(json.dumps(attempt, indent=1, sort_keys=True))
         elif args.command == "results":
             import results
             try:

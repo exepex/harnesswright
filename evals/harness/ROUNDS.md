@@ -280,3 +280,19 @@ verdicts. The run goes through the round's kit check, lint, probe, faults, check
 gate that only finds those runs; there is no extra runs gate, so a measure that is too close stays too close. Its
 labels are proof of the kit, not results: `rounds.py results` refuses a round whose kit check names a kit other than
 the manifest's.
+
+## Trial
+
+A new task case gets a trial before its goldens (doc 12, Trial). The trial's plan is a round's plan with
+`"trial": true`, task cases only, each without goldens yet, 3 runs, and no previous version, extra runs or fault case
+(`trial.refused`). One command plans it and runs it; run it again to resume:
+
+```sh
+python3 evals/harness/rounds.py trial PLAN.json --store DIR [--host-path PATH ...] [--seed N]
+```
+
+It runs the without-skill arm only, through the lint, probe, run, check and grade gates (`gates.TRIAL_GATES`), then
+the trial gate, whose outcome in the attempt record is the graders' agreement on each question and the questions
+to rewrite (`agreement.questions`). With no goldens, no answer is trusted, so it has no label and `rounds.py
+results` refuses it. It runs no kit check, as the questions it tries are the kit the judges approve after it.
+`rounds.py plan` refuses a trial plan.

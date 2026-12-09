@@ -36,6 +36,9 @@ canaries and credentials of every containment its gates made, taken while its ho
 - `label`: the labels of 10 · Skills for each skill on each host, computed from the store alone and written to
   `labels/<attempt>.json` (`labels.label_gate`).
 
+A trial (`trial.py`) goes through `TRIAL_GATES`: the lint, probe, run, check and grade gates above, then `trial`,
+the graders' agreement per question (`trial_gate`). `run` picks them by the manifest's `trial` flag.
+
 The store gate follows in a later step. Every gate runs again when a round is run again,
 as each proves the kit and the hosts as they are now; only runs (`runs.run`) and their grades
 (`grades.KEPT`) are kept.
@@ -53,6 +56,7 @@ import os
 import secrets
 from pathlib import Path
 
+import agreement
 import arms
 import checks
 import endings
@@ -199,9 +203,18 @@ def check_one(r, made):
             "asked": [question["id"] for question in r.asked[made["key"]]]}
 
 
+def trial_gate(r):
+    """The trial gate of the trial `r`: the graders' agreement on each question its grade gate asked, over the runs it
+    graded (`agreement.questions`)."""
+    graded = [made for made in r.runs if made["status"] in ("kept", "made") and r.asked[made["key"]]]
+    return agreement.questions(r.folder, r.attempt, graded)
+
+
 GATES = (("kit check", kit_check), ("lint", lint_gate), ("probe", probe_gate), ("faults", faults_gate),
          ("run", run_gate), ("check", check_gate), ("grade", grades.grade_gate), ("extra runs", extras.extra_gate),
          ("label", labels.label_gate))
+TRIAL_GATES = (("lint", lint_gate), ("probe", probe_gate), ("run", run_gate), ("check", check_gate),
+               ("grade", grades.grade_gate), ("trial", trial_gate))
 
 
 def read(store, name, repo=REPO):
@@ -217,11 +230,12 @@ def read(store, name, repo=REPO):
         raise rounds.RoundError(f"round {name}: its manifest cannot be read: {error}") from None
 
 
-def run(store, name, repo=REPO, adapters=rounds.ADAPTERS, gates=GATES, at=None, **options):
-    """Take round `name` of `store` through `gates` in order, from the repository `repo` at the round's commit, or
+def run(store, name, repo=REPO, adapters=rounds.ADAPTERS, gates=None, at=None, **options):
+    """Take round `name` of `store` through `gates` in order (by default `GATES`, or `TRIAL_GATES` for a trial), from the repository `repo` at the round's commit, or
     at `at`, a relabel's (`relabel.py`). Return the attempt record; raise RoundError, naming the gate, at the first
     gate that fails."""
     record = read(store, name, repo)
+    gates = gates or (TRIAL_GATES if record.get("trial") is True else GATES)
     if sources.commit(repo) != (at or record["commit"]):
         raise rounds.RoundError(f"{repo} is not at round {name}'s commit {record['commit']}")
     r = Round(record, store, repo, adapters, **options)
