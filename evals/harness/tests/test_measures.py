@@ -51,6 +51,8 @@ class Measures(TempCase):
         if faults is not None:
             gates["faults"] = {"passed": True, "outcome": faults}
         cases = {("haiku-writer", "t"): case(expectations=EXPECTATIONS),
+                 ("haiku-writer", "s"): case(expectations=EXPECTATIONS, situation="missing-input"),
+                 ("haiku-writer", "f"): case(expectations=EXPECTATIONS, data={"handoff": {"sound": False}}),
                  ("haiku-writer", "g"): case("trigger", should_trigger=True, split="test")}
         blobs = getattr(self, "blobs", {})
         with mock.patch.object(measures.evidence, "load", lambda path: (self.records[str(path)], blobs.__getitem__)):
@@ -78,6 +80,7 @@ class Measures(TempCase):
         self.assertEqual(found["golden_accuracy"], {"rate": 0.5, "right": 2, "asked": 4})
         self.assertEqual(found["faults"], {"caught": 2, "planted": 2})
         self.assertEqual(found["inferred_evidence"], {"with_skill": 1, "without_skill": 2})
+        self.assertEqual(found["handoff_accepted"], {})  # no pair takes the skill's output: no line
         self.assertEqual(found["undecidable_checks"], {  # every verdict a check gave, by check
             "with_skill": {"file_state": {"rate": 0.25, "undecidable": 1, "ran": 4}},
             "without_skill": {"file_state": {"rate": 0.6667, "undecidable": 2, "ran": 3}}})
@@ -153,6 +156,26 @@ class Measures(TempCase):
         self.run_("k5", "with_skill", verdicts=[None] * 3, answers={})
         self.assertEqual(self.measure()["pinned_load"], {})  # no pinned run: no rate
 
+
+    def test_each_taker_s_accepted_runs_are_counted_per_arm_and_reported_only(self):
+        for key, arm, outcomes in (("k1", "with_skill", ("pass", "fail")), ("k2", "with_skill", ("pass", "pass")),
+                                   ("k3", "without_skill", ("fail", "undecidable"))):
+            self.run_(key, arm, verdicts=[None, None, None], answers={})
+            taken = {"limerick-writer": verdict(outcomes[0]), "ode-writer": verdict(outcomes[1])}
+            (self.tmp / "runs" / key / "checks.json").write_text(json.dumps({"verdicts": [None] * 3,
+                                                                              "taken": taken}))
+        self.run_("k4", "without_skill", verdicts=[None, None, None], answers={})  # written before takers
+        self.run_("k5", "without_skill", verdicts=[None, None, None], answers={}, case_id="s")  # a stop is right
+        (self.tmp / "runs" / "k5" / "checks.json").write_text(json.dumps({"verdicts": [None] * 3, "taken": {
+            "limerick-writer": verdict("fail")}}))
+        self.run_("k6", "without_skill", verdicts=[None, None, None], answers={}, case_id="f")  # a right rejection
+        (self.tmp / "runs" / "k6" / "checks.json").write_text(json.dumps({"verdicts": [None] * 3, "taken": {
+            "limerick-writer": verdict("fail")}}))
+        found = self.measure()["handoff_accepted"]
+        self.assertEqual(found["with_skill"], {"limerick-writer": {"rate": 1.0, "accepted": 2, "runs": 2},
+                                               "ode-writer": {"rate": 0.5, "accepted": 1, "runs": 2}})
+        self.assertEqual(found["without_skill"], {"limerick-writer": {"rate": 0.0, "accepted": 0, "runs": 1},
+                                                  "ode-writer": {"rate": 0.0, "accepted": 0, "runs": 1}})
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,7 +4,7 @@ which the skill under test must accept or reject.
 A case says so in its `handoff` field (`cases.py`): the skill the output comes from, its world path, whether it is
 sound, and for a faulty case its sound twin. The kit part `evals/handoffs.json` lists, for each skill, each skill it
 takes output from, with that output's contract path in the run folder (doc 06), a file or a folder, and the script
-check that holds it to its contract (`registry.handoffs`). Two rules read them, each from one place:
+check that holds it to its contract (`registry.handoffs`). Three rules read them, each from one place:
 
 - `problems`, the twin rule, which `rounds.plan` holds every planned skill's cases to. A hand-off case comes from a
   skill the kit lists for its skill, and its path is the listed contract path, at the world's top or under a run
@@ -13,6 +13,11 @@ check that holds it to its contract (`registry.handoffs`). Two rules read them, 
   (the prompt, history, copies, siblings, tools, allowed words and the rest), the recorded thread, and every world
   entry outside the path. Inside it, some file's content must differ; a mode alone is no fault. So the one thing a
   faulty case changes is the output the skill must judge.
+- `takers`, the other way round: for each planned skill, each skill the kit lists as taking its output, with
+  that pair's contract path and check. A plan is refused when a pair's check is not a check of the library with
+  its arguments (`unchecked`). The check gate reads the takers from the kit as it is, a relabel's too, and decides
+  each pair's check on every task run of the skill (`gates.check_one`); the label reports how many runs each
+  accepts (`measures`), outside every decided measure (doc 11, Label), counting only the runs `counted` names.
 - `uncovered`, the coverage rule, which the label reads (`verdicts.missing`): each listed pair has a sound and a
   faulty case in the round, or the label stays `incomplete`, naming the pair.
 
@@ -84,6 +89,38 @@ def record(known, listed):
     return {"listed": None if listed is None else sorted(listed),
             "cases": {i: {"from": c.data["handoff"]["from"], "sound": c.data["handoff"]["sound"]}
                       for i, c in sorted(known.items()) if c.data.get("handoff")}}
+
+
+def takers(offered, planned):
+    """{skill of `planned`: {taker: {file, check}}}: each skill the kit (`offered`, `registry.handoffs`) lists as
+    taking a planned skill's output, with that pair's entry. A skill no listed skill takes from has none."""
+    found = {}
+    for taker, sources in sorted(offered.items()):
+        for source, pair in sorted(sources.items()):
+            if source in planned:
+                found.setdefault(source, {})[taker] = pair
+    return found
+
+
+def counted(case):
+    """True for a case whose right outcome is an output the next skill takes: the one rule of which runs the
+    hand-off line counts. A situation case may rightly end with no output, such as a stop, and a faulty hand-off case
+    rightly rejects what it was given, so neither is counted."""
+    return not case.situation and (case.data.get("handoff") or {}).get("sound", True)
+
+
+def unchecked(found, library):
+    """Why each pair of `found` (`takers`) cannot be decided: its check is not one of `library` with its arguments
+    (`checks.validate`, the test the lint holds a case's checks to)."""
+    import checks  # only when a plan is checked
+    problems = []
+    for source, pairs in sorted(found.items()):
+        for taker, pair in sorted(pairs.items()):
+            try:
+                checks.validate(pair["check"]["name"], pair["check"].get("args", {}), library)
+            except checks.CheckError as error:
+                problems.append(f"{taker} takes {source}'s output with a check that cannot run: {error}")
+    return problems
 
 
 def uncovered(recorded):

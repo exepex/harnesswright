@@ -20,6 +20,10 @@ Each skill on each host gets (`measures`):
 - `stop_pair`, per arm and check of the stop pair (`stoppair.py`): how many task runs it gave `pass`, `fail` and
   `undecidable`, from the `reported` verdicts of `checks.json`. It is reported only: it never enters the pass
   rate, the format conformance or any other measure.
+- `handoff_accepted`, per arm with task runs and per skill that takes the skill's output (`handoffs.takers`): of
+  the task runs of the cases whose right outcome is an output the next skill takes (`runs`, `handoffs.counted`),
+  how many that pair's check accepted (`accepted`, a `pass`), from the `taken` verdicts of `checks.json`. Reported
+  only, as `stop_pair` is (doc 11, Label).
 - `format_conformance`, per arm: the format expectations of task runs that passed (`passed`) of those decided
   (`decided`), a check deciding first and a trusted grader answer what no check did; `undecided` counts the rest.
   It is reported here, never in the pass rate. `format_runs`, per arm and case, gives each run's [passed, asked]
@@ -48,6 +52,7 @@ import evidence
 import ghcalls
 import manifest
 import grades
+import handoffs
 import prices
 import runs
 from host import TOKENS
@@ -68,7 +73,7 @@ def measures(folder, attempt, gates, cases, price_file):
         own = here["arms"].setdefault(arm, {"tries": 0, "voids": 0, "inferred": 0, "passed": 0, "decided": 0,
                                             "undecided": 0, "cost": dict.fromkeys(COST, 0) | {"tokens": {}},
                                             "pinned": 0, "loaded": 0, "format_runs": {}, "checks": {}, "stop": {},
-                                            "code_host": None, "written": [], "task_money": []})
+                                            "code_host": None, "written": [], "task_money": [], "taken": {}})
         run_folder = folder / "runs" / made["key"]
         voids = len(json.loads((run_folder / "void.json").read_text())["reasons"]) \
             if (run_folder / "void.json").is_file() else 0
@@ -102,6 +107,9 @@ def measures(folder, attempt, gates, cases, price_file):
         own["task_money"].append(None if record.get("tokens") is None else prices.cost(record["tokens"], price_file))
         stored = json.loads((run_folder / "checks.json").read_text())
         verdicts = stored["verdicts"]
+        for taker, v in stored.get("taken", {}).items() if handoffs.counted(case) else ():  # counted here only
+            tally = own["taken"].setdefault(taker, [0, 0])
+            tally[0], tally[1] = tally[0] + (v["outcome"] == "pass"), tally[1] + 1
         for v in stored.get("reported", []):  # the stop pair: counted here only (stoppair.py)
             tally = own["stop"].setdefault(v["check"], {"pass": 0, "fail": 0, "undecidable": 0})
             tally[v["outcome"]] += 1
@@ -142,6 +150,9 @@ def measures(folder, attempt, gates, cases, price_file):
             "undecidable_checks": {arm: {name: share(*tally, undecidable=tally[0], ran=tally[1])
                                          for name, tally in sorted(own["checks"].items())} for arm, own in arms},
             "stop_pair": {arm: dict(sorted(own["stop"].items())) for arm, own in arms},
+            "handoff_accepted": {arm: {taker: share(*tally, accepted=tally[0], runs=tally[1])
+                                       for taker, tally in sorted(own["taken"].items())}
+                                 for arm, own in arms if own["taken"]},
             "format_conformance": {arm: share(own["passed"], own["decided"], passed=own["passed"],
                                               decided=own["decided"], undecided=own["undecided"])
                                    for arm, own in arms},
