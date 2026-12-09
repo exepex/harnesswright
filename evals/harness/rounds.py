@@ -36,7 +36,8 @@ null when the file does not list the skill) and the situation of each of its cas
 A `check-cannot-run` case runs with the skill only (`arms.of`), so a skill with no folder yet cannot run one.
 It records the same of hand-offs (`handoffs`): the skills `evals/handoffs.json` lists the skill as taking files
 from, and each hand-off case's source and soundness. A plan whose hand-off cases break the twin rule is refused
-(`handoffs.problems`).
+(`handoffs.problems`), and the pairs the file lists as taking each planned skill's output (`takers`,
+`handoffs.takers`), whose checks the label reports on its task runs.
 
 Every manifest records `pinned: true`: task runs of the with-skill and previous-version arms start with the lead
 line that pins the skill's load (`arms.pinned`, doc 12, Proven use). A manifest without the flag, written before
@@ -220,6 +221,7 @@ def plan(path, repo=REPO, adapters=ADAPTERS, version=host_version, at=commit, **
         if broken:  # the twin rule: a faulty hand-off case changes its file only (doc 12, Hand-offs)
             raise RoundError(f"{path}: " + "; ".join(broken))
         found["handoffs"] = {name: handoffs.record(known, offered.get(name)) for name, known in known_cases.items()}
+        found["takers"] = handoffs.takers(offered, data["skills"])  # the pairs that take each skill's output
         installed = set(data["skills"]) - set(found["absent"]) | siblings  # a sibling must be held
         if "fault_case" in data:  # the fault gate installs its skill too
             chosen = data["fault_case"]

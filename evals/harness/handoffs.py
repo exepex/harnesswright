@@ -13,6 +13,9 @@ check that holds it to its contract (`registry.handoffs`). Two rules read them, 
   (the prompt, history, copies, siblings, tools, allowed words and the rest), the recorded thread, and every world
   entry outside the path. Inside it, some file's content must differ; a mode alone is no fault. So the one thing a
   faulty case changes is the output the skill must judge.
+- `takers`, the other way round: for each planned skill, each skill the kit lists as taking its output, with
+  that pair's contract path and check. The check gate decides each on every task run of the skill (`gates.check_one`)
+  and the label reports how many runs each accepts (`measures`), outside every decided measure (doc 11, Label).
 - `uncovered`, the coverage rule, which the label reads (`verdicts.missing`): each listed pair has a sound and a
   faulty case in the round, or the label stays `incomplete`, naming the pair.
 
@@ -84,6 +87,17 @@ def record(known, listed):
     return {"listed": None if listed is None else sorted(listed),
             "cases": {i: {"from": c.data["handoff"]["from"], "sound": c.data["handoff"]["sound"]}
                       for i, c in sorted(known.items()) if c.data.get("handoff")}}
+
+
+def takers(offered, planned):
+    """{skill of `planned`: {taker: {file, check}}}: each skill the kit (`offered`, `registry.handoffs`) lists as
+    taking a planned skill's output, with that pair's entry. A skill no listed skill takes from has none."""
+    found = {}
+    for taker, sources in sorted(offered.items()):
+        for source, pair in sorted(sources.items()):
+            if source in planned:
+                found.setdefault(source, {})[taker] = pair
+    return found
 
 
 def uncovered(recorded):

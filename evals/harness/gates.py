@@ -27,7 +27,8 @@ canaries and credentials of every containment its gates made, taken while its ho
   (`checks.decide`), with the check library of the round's commit. The verdicts are written beside the bundle
   (`checks.json`, one per expectation, null for one with no check), and what no check decided is kept for the
   graders (`grading.questions`). The stop pair's checks are decided too and written beside them (`reported`),
-  never counted or asked (`stoppair.py`). A check that breaks stops the round.
+  never counted or asked (`stoppair.py`), and so is the check of each pair that takes the skill's output
+  (`taken`, `handoffs.takers`). A check that breaks stops the round.
 - `grade`: what no check decided, answered by blind panels of graders with the goldens mixed in, each page's
   grading written to the attempt's own folder (`grades.grade_gate`).
 - `extra runs`: while a measure or floor is `too close`, 3 more runs of each split case it reads, in each arm it
@@ -198,7 +199,11 @@ def check_one(r, made):
     # The stop pair is reported beside the verdicts, never counted or asked (stoppair.py).
     reported = [checks.decide(e["check"]["name"], bundle, e["check"]["args"], library)
                 for e in getattr(case, "reported", [])]
-    r.write(Path(made["bundle"]).parent / "checks.json", {"verdicts": verdicts, "reported": reported})
+    # Each pair that takes the skill's output checks a task run's output, reported only (handoffs.takers).
+    taken = {taker: checks.decide(pair["check"]["name"], bundle, pair["check"].get("args", {}), library)
+             for taker, pair in r.record.get("takers", {}).get(made["skill"], {}).items() if case.kind == "task"}
+    r.write(Path(made["bundle"]).parent / "checks.json", {"verdicts": verdicts, "reported": reported,
+                                                           "taken": taken})
     outcomes = [v["outcome"] for v in verdicts if v]
     return {"key": made["key"], **{o: outcomes.count(o) for o in checks.OUTCOMES},
             "asked": [question["id"] for question in r.asked[made["key"]]]}
