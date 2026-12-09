@@ -11,8 +11,8 @@ read by the rulebook reader. An expanded question is an expectation with the sou
 "version"}}`, a dict like a contract's, so it counts in the pass rate, the lift and false done as a contract
 expectation does (`verdicts.task_outcome`); the grader never sees the source (`grading.UNSHOWN`).
 
-Only a team skill's task cases ask one: an internal world may state harnesswright's rules itself, and a trigger
-case is not graded. Standard library only.
+Only a team skill's task cases ask one, by one allow rule (`expand`): an internal world may state harnesswright's
+rules itself, a trigger case is not graded, and a skill with no kind gets no label. Standard library only.
 """
 
 import json
@@ -23,6 +23,7 @@ from cases import EXPECTATION, REPO, RULE_QUESTION, CaseError, is_rule_ref as is
 
 FILE = "rule-questions.json"
 CORE = REPO / "v2" / "rules" / "core"  # the layer whose rules a question may cite
+SKILLS = REPO / "evals" / "skills"  # each skill's folder, which holds its one file
 
 
 def active_rules(folder=CORE):
@@ -39,12 +40,20 @@ def active_rules(folder=CORE):
     return {rule_id for rule_id, rule in layer.rules.items() if rule.status == "active"}
 
 
+def _once(pairs):
+    """A JSON object whose keys are each given once, so no question ID is silently given twice."""
+    keys = [key for key, _ in pairs]
+    if len(set(keys)) < len(keys):
+        raise ValueError(f"a key is given twice: {sorted({k for k in keys if keys.count(k) > 1})}")
+    return dict(pairs)
+
+
 def load(path, rules=None):
     """{ID: question} and the version, from the file at `path`, or CaseError naming every problem."""
     path = Path(path)
     try:
-        data = json.loads(path.read_bytes().decode("utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        data = json.loads(path.read_bytes().decode("utf-8"), object_pairs_hook=_once)
+    except (OSError, UnicodeDecodeError, ValueError) as error:
         raise CaseError(f"{path.name}: {error}") from None
     version = data.get("version") if isinstance(data, dict) else None
     if not (isinstance(data, dict) and set(data) == {"version", "questions"} and isinstance(version, int)
@@ -69,16 +78,17 @@ def load(path, rules=None):
     return data["questions"], version
 
 
-def expand(expectations, skill, folder, kind, internal, rules=None):
-    """(expectations, hashed): each `{"rule": ID}` of `expectations` replaced by its question from the skill's file
-    in `folder` (`evals/skills/<skill>`), and `{FILE: entry}` to hash with the case, empty when it cites none."""
+def expand(expectations, skill, team_task, rules=None):
+    """(expectations, hashed): each `{"rule": ID}` of `expectations` replaced by its question from the skill's one
+    file, `SKILLS/<skill>/rule-questions.json`, and `{FILE: entry}` to hash with the case, empty when it cites none.
+    The file is found by the skill's name alone, never by where the case folder lies, so a copy of a case reads the
+    same questions. `team_task` is true only for a task case of a skill whose kind is `team` with no internal
+    world: the one case allowed to ask one (doc 12)."""
     if not any(is_ref(e) for e in expectations):
         return expectations, {}
-    if kind != "task" or internal:
-        raise CaseError(f"only a team skill's task case asks rule questions, and {skill}'s "
-                        + ("internal world may state harnesswright's rules itself" if internal else
-                           "trigger cases are not graded"))
-    path = Path(folder) / FILE
+    if not team_task:
+        raise CaseError(f"only a team skill's task case asks rule questions, and this is not one of {skill}")
+    path = SKILLS / skill / FILE
     questions, version = load(path, rules)
     cited = [e["rule"] for e in expectations if is_ref(e)]
     missing = sorted(set(cited) - set(questions))

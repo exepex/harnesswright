@@ -3,6 +3,8 @@ the question in its place with a `rule` source, that source counts like a contra
 case may ask one."""
 
 import json
+import shutil
+from unittest import mock
 
 from helpers import JUDGED, TempCase, expect
 
@@ -12,15 +14,26 @@ import rulequestions
 import verdicts
 
 QUESTION = {"rules": ["CORE-PLAN-03"], "text": "No target number is made up", "judged": JUDGED}
+TEAM = "functional-planner"  # a skill of kind team in evals/kinds.json
 
 
 class RuleQuestions(TempCase):
+    def setUp(self):
+        super().setUp()
+        patch = mock.patch.object(rulequestions, "SKILLS", self.tmp / "skills-evals")
+        patch.start()
+        self.addCleanup(patch.stop)
+
     def questions(self, questions=None, version=2):
-        """The skill's rule-questions.json, beside its cases folder as in `evals/skills/<skill>/`."""
+        """The team skill's rule-questions.json, in its one place, `SKILLS/<skill>/`."""
         data = {"version": version, "questions": questions if questions is not None else {"S-1": QUESTION}}
-        path = self.tmp / rulequestions.FILE
+        path = rulequestions.SKILLS / TEAM / rulequestions.FILE
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(data))
         return path
+
+    def case(self, files, data=None, name=None, skill=TEAM):
+        return super().case(files, data, name, skill)
 
     def test_a_cited_question_is_read_in_its_place_with_a_rule_source(self):
         self.questions()
@@ -52,12 +65,22 @@ class RuleQuestions(TempCase):
         case = self.case({"README.md": "x"}, {"expectations": [{"rule": "S-1"}]})
         quotes, problems = cited.citations(case, [])
         self.assertEqual((quotes, problems), ([None, None], []))
+        unscored = self.case({"README.md": "x"}, {"expectations": [expect("Writes a haiku.")]})
+        self.assertIn("needs at least one contract or rule expectation", " ".join(cited.citations(unscored, [])[1]))
+
+    def test_a_copy_of_the_case_reads_the_same_questions(self):
+        self.questions()
+        case = self.case({"README.md": "x"}, {"expectations": [{"rule": "S-1"}]}, name="c1")
+        copy = self.tmp / "gate" / "cases" / "c1"
+        shutil.copytree(case.folder, copy, symlinks=True)  # as faults._copy plants in a copy
+        self.assertEqual(cases.Case(copy, TEAM).expectations, case.expectations)
 
     def test_only_a_team_skills_task_case_asks_one(self):
         self.questions()
-        with self.assertRaisesRegex(cases.CaseError, "internal world may state harnesswright's rules"):
-            self.case({"README.md": "x"}, {"expectations": [{"rule": "S-1"}]}, skill="skill-designer")
-        with self.assertRaisesRegex(cases.CaseError, "trigger cases are not graded"):
+        for skill in ("skill-designer", "haiku-writer"):  # internal, and no kind
+            with self.subTest(skill=skill), self.assertRaisesRegex(cases.CaseError, "only a team skill's task case"):
+                self.case({"README.md": "x"}, {"expectations": [{"rule": "S-1"}]}, skill=skill)
+        with self.assertRaisesRegex(cases.CaseError, "only a team skill's task case"):
             self.case({"README.md": "x"}, {"kind": "trigger", "should_trigger": True, "split": "train",
                                            "index": {"file": "AGENTS.md", "after": "| Skill |", "row": "| {name} |"},
                                            "expectations": [{"rule": "S-1"}]})
@@ -92,6 +115,10 @@ class RuleQuestions(TempCase):
             with self.subTest(version=version), self.assertRaisesRegex(cases.CaseError, "a whole number from 1"):
                 rulequestions.load(self.questions(version=version))
         self.assertEqual(rulequestions.load(self.questions()), ({"S-1": QUESTION}, 2))
+        twice = self.questions()
+        twice.write_text('{"version": 2, "questions": {"S-1": %s, "S-1": %s}}' % ((json.dumps(QUESTION),) * 2))
+        with self.assertRaisesRegex(cases.CaseError, "a key is given twice"):
+            rulequestions.load(twice)
 
 
 if __name__ == "__main__":

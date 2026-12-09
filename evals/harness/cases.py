@@ -321,9 +321,11 @@ class Case:
         if not bare and (not self.world.is_dir() or self.world.is_symlink()):
             raise CaseError(f"{self.id}: no world/ folder")
         import rulequestions  # here, as it reads this module's shapes
-        self.data["expectations"], hashed = rulequestions.expand(
-            self.data["expectations"], skill, self.folder.parent.parent, self.data["kind"],
-            self.data.get("internal_world") is not None or _kind(skill) == "internal")
+        team_task = self.data["kind"] == "task" and "internal_world" not in self.data and _kind(skill) == "team"
+        try:
+            self.data["expectations"], hashed = rulequestions.expand(self.data["expectations"], skill, team_task)
+        except CaseError as error:
+            raise CaseError(f"{self.id}: {error}") from None
         self.reported = []
         if self.data["kind"] == "task":
             import stoppair  # here, as it reads this module's shapes
