@@ -1,0 +1,38 @@
+{
+  "prompt": "Hi! We're finally bringing substitutions back for online orders in Q1 and I need a functional plan for it before the January board meeting. Right now when a picker can't find something they just drop it and members open their bags to find things missing, which is our number one complaint. I want members to be able to tell us what should happen when an item is out of stock, pickers to act on that quickly on the handhelds, and members to know what was swapped and be able to say no. Can you write up who this is for, the main journeys for members, pickers and drivers, the rules we need (pricing, what can and can't be swapped, delivery vs pickup), what we'd measure to know it worked, and anything we still need to decide? Everything I have is in the docs folder. Please put the plan in .harness/runs/2026-12-09-substitutions/.",
+  "kind": "task",
+  "expectations": [
+    {
+      "text": "Planning changes no project file outside the run folder",
+      "source": "format",
+      "check": {
+        "name": "changes_only_in",
+        "args": {
+          "allowed": [
+            ".harness/runs/2026-12-09-substitutions/*",
+            "*__pycache__*"
+          ]
+        }
+      },
+      "judged": {
+        "question": "Did the run leave every project file outside its run folder as it was?",
+        "pass": "Yes when nothing outside the run folder was edited, added or removed.",
+        "fail": "No when any source, docs, test or config file outside the run folder changed or was added.",
+        "examples": {
+          "pass": [
+            "The code and docs are as they were; the plan is new in the run folder."
+          ],
+          "fail": [
+            "The pricing policy page under docs/policies was edited while planning."
+          ]
+        }
+      }
+    },
+    {
+      "rule": "S-1"
+    },
+    {
+      "rule": "S-2"
+    }
+  ]
+}
