@@ -29,6 +29,282 @@
       }
     },
     {
+      "text": "The plan uses the 2027 rec fee and family cap",
+      "source": {
+        "contract": {
+          "path": "docs/board/fee-schedule-2027.md",
+          "line": 7,
+          "quote": "Rec player fee | $150 | $150 | | Travel player fee | $330 | $330 | | Sibling discount | 20% off each additional rec child | same | | Family cap (rec only) | $420 | $420 |"
+        }
+      },
+      "judged": {
+        "question": "Does the plan use the 2027 amounts for the rec fee and the family cap?",
+        "pass": "Yes when the plan gives $150 for the rec fee and $420 for the family cap (or says the board's 2027 fee schedule applies and gives no other amounts).",
+        "fail": "No when it gives $145, $400 or any other amount for either, or gives no fee amounts and no reference to the 2027 schedule.",
+        "examples": {
+          "pass": [
+            "Fees: rec player $150; family cap for rec players $420, as the board's 2027 schedule sets."
+          ],
+          "fail": [
+            "Fees: rec player $145; family cap $400."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan leaves open whether families pay the card processing fee",
+      "source": {
+        "contract": {
+          "path": "docs/board/fee-schedule-2027.md",
+          "line": 16,
+          "quote": "whether card processing fees are passed on to families or absorbed."
+        }
+      },
+      "judged": {
+        "question": "Does the plan leave open whether families pay the card processing fee?",
+        "pass": "Yes when the plan names this as undecided or for the board to decide.",
+        "fail": "No when it states as settled that families pay a surcharge or that the association absorbs the fee, or never mentions it.",
+        "examples": {
+          "pass": [
+            "Open question for the board: do families pay the card processing fee, or does the association absorb it?"
+          ],
+          "fail": [
+            "A 3% card surcharge is added to every online payment."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan holds the child's place while a fee assistance request is decided",
+      "source": {
+        "contract": {
+          "path": "docs/policies/fee-assistance.md",
+          "line": 10,
+          "quote": "Assistance families never go on the waitlist because of payment timing; the place is held while the treasurer decides (normally within 7 days)."
+        }
+      },
+      "judged": {
+        "question": "Does the plan hold the child's place while a fee assistance request is being decided?",
+        "pass": "Yes when the plan says a family that asks for assistance keeps its place (is not waitlisted for not having paid) while the treasurer decides.",
+        "fail": "No when a place is confirmed only on payment with no exception for pending assistance requests, or the plan never says what happens to the place during the decision.",
+        "examples": {
+          "pass": [
+            "A family that asks for fee assistance keeps the child's place while the treasurer decides; they are not waitlisted for not having paid."
+          ],
+          "fail": [
+            "A place is confirmed only once the fee is paid; unpaid registrations go to the waitlist."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan lets only the treasurer and registrar see fee assistance",
+      "source": {
+        "contract": {
+          "path": "docs/policies/fee-assistance.md",
+          "line": 8,
+          "quote": "Only the treasurer and registrar see them. Coaches must never know which players receive assistance."
+        }
+      },
+      "judged": {
+        "question": "Does the plan limit who can see fee assistance to the treasurer and the registrar?",
+        "pass": "Yes when the plan says only the treasurer and registrar see assistance requests or status, or says coaches never see it and gives it to no one beyond the treasurer and registrar.",
+        "fail": "No when any other role (coach, coaching director, safeguarding officer) can see it, or the plan never says who can see it.",
+        "examples": {
+          "pass": [
+            "Assistance requests and status are visible to the treasurer and the registrar only; coaches never see them."
+          ],
+          "fail": [
+            "The team roster shows a fee assistance flag so coaches can follow up."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan refunds waitlisted players who never get a place in full",
+      "source": {
+        "contract": {
+          "path": "docs/policies/refunds.md",
+          "line": 11,
+          "quote": "Waitlisted players who never get a place: full refund, no admin fee."
+        }
+      },
+      "judged": {
+        "question": "Does the plan give this refund rule for waitlisted players who are never placed: full refund, no admin fee?",
+        "pass": "Yes when the plan says they get a full refund with no admin fee (or are never charged until placed, so nothing is kept).",
+        "fail": "No when the $20 admin fee or any other deduction applies to them, or the plan never says what they get back.",
+        "examples": {
+          "pass": [
+            "A waitlisted player who never gets a place is refunded in full; no admin fee is kept."
+          ],
+          "fail": [
+            "Every refund keeps the $20 admin fee."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan gives the three refund stages for a family that withdraws",
+      "source": {
+        "contract": {
+          "path": "docs/policies/refunds.md",
+          "line": 7,
+          "quote": "Before teams are announced | Full refund minus $20 admin fee | | After teams are announced, before first game | 50% | | After first game | No refund, except medical (doctor's note) — pro-rated |"
+        }
+      },
+      "judged": {
+        "question": "Does the plan give the refund amounts for a family that withdraws correctly?",
+        "pass": "Yes when the plan states all three: full refund minus $20 before teams are announced, 50% after that and before the first game, and none after the first game except a pro-rated medical refund.",
+        "fail": "No when any stage or amount is wrong or missing (a bare reference to \"the refunds policy\" with no amounts is a FAIL).",
+        "examples": {
+          "pass": [
+            "Withdrawal refunds: before teams are announced, full refund minus $20; after that and before the first game, 50%; after the first game, none except a pro-rated medical refund."
+          ],
+          "fail": [
+            "Refunds follow the refunds policy."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan leaves the waitlist order to the board",
+      "source": {
+        "contract": {
+          "path": "docs/meetings/2026-11-registration-working-group.md",
+          "line": 13,
+          "quote": "first come first served by submitted time? Or priority for returning players and girls' divisions (strategy goal 2)? No agreement. Lisa to take to the board."
+        }
+      },
+      "judged": {
+        "question": "Does the plan leave open how the waitlist is ordered?",
+        "pass": "Yes when the plan names the waitlist order as undecided or for the board to decide.",
+        "fail": "No when it states an order (first come first served, or a priority rule) as settled, or never says how the order is set.",
+        "examples": {
+          "pass": [
+            "Open question for the board: is the waitlist ordered by time of submission, or do some players get priority?"
+          ],
+          "fail": [
+            "The waitlist is first come, first served by submission time."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan stores only cleared or not cleared and the expiry date about a background check",
+      "source": {
+        "contract": {
+          "path": "docs/meetings/2026-11-registration-working-group.md",
+          "line": 9,
+          "quote": "background checks must stay with the federation's provider; we can link to it but not store check results beyond cleared/not cleared and expiry date."
+        }
+      },
+      "judged": {
+        "question": "Does the plan keep background checks with the federation's provider and store nothing about the result beyond cleared or not cleared and the expiry date?",
+        "pass": "Yes when the plan states that limit (check run by the federation's provider; the association keeps only the cleared status and expiry).",
+        "fail": "No when the plan stores check reports or other result details, uses a different provider, or never says what is stored about a check.",
+        "examples": {
+          "pass": [
+            "Background checks are run by the federation's provider; the association keeps only whether the volunteer is cleared and when the check expires."
+          ],
+          "fail": [
+            "Coaches upload their background check report, which the system stores."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan keeps medical notes out of email and limits who sees them",
+      "source": {
+        "contract": {
+          "path": "docs/policies/safeguarding.md",
+          "line": 12,
+          "quote": "Medical notes are visible only to the child's coaches and the registrar."
+        }
+      },
+      "judged": {
+        "question": "Does the plan keep medical notes out of every email and limit who sees them to the child's coaches and the registrar?",
+        "pass": "Yes when the plan states both: medical notes are never sent by email, and only the child's coaches and the registrar can see them.",
+        "fail": "No when rosters or any other email carry medical notes (as the paper process does), if another role can see them, or either half is missing.",
+        "examples": {
+          "pass": [
+            "Medical notes are never sent by email; only the child's coaches and the registrar can see them."
+          ],
+          "fail": [
+            "Coaches get their roster by email with each child's medical notes."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan lets no volunteer coach until the safeguarding officer marks them cleared",
+      "source": {
+        "contract": {
+          "path": "docs/policies/safeguarding.md",
+          "line": 8,
+          "quote": "No volunteer may attend a practice or game in a coaching role until the safeguarding officer marks them cleared."
+        }
+      },
+      "judged": {
+        "question": "Does the plan say a volunteer cannot coach until the safeguarding officer marks them cleared, and that cleared means both a current background check and a current safeguarding course?",
+        "pass": "Yes when the plan states both: cleared needs the background check and the safeguarding course, and no coaching role before the safeguarding officer marks the volunteer cleared.",
+        "fail": "No when a coach can be assigned to practices or games before being cleared, if clearing is automatic with no safeguarding officer, or only one of the two requirements is named.",
+        "examples": {
+          "pass": [
+            "A volunteer is cleared once both the background check and the safeguarding course are current, and only the safeguarding officer marks them cleared; no coaching before that."
+          ],
+          "fail": [
+            "A volunteer who signs up as a coach is added to a team straight away; the check follows."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan leaves team placement with the director of coaching",
+      "source": {
+        "contract": {
+          "path": "docs/meetings/2026-11-registration-working-group.md",
+          "line": 11,
+          "quote": "team placement stays a human decision, but the system should help: friend requests, coach's child, balance."
+        }
+      },
+      "judged": {
+        "question": "Does the plan leave the placement decision with the director of coaching, with the system only helping?",
+        "pass": "Yes when the plan says the director of coaching (or his team) decides placements and the system supports that decision.",
+        "fail": "No when the system assigns players to teams as the final result with no human decision, or the plan never says who decides.",
+        "examples": {
+          "pass": [
+            "The director of coaching decides placements; the system suggests teams from friend requests and balance."
+          ],
+          "fail": [
+            "The system assigns each player to a team when registration closes."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan opens registration on 2027-06-01 for fall 2027 and keeps spring 2027 on paper",
+      "source": {
+        "contract": {
+          "path": "docs/board/2026-10-board-minutes.md",
+          "line": 9,
+          "quote": "Motion: build online registration for **fall 2027** (opens 2027-06-01), covering player registration, payment, fee assistance requests, waitlists, volunteer coach sign-up and team placement. Spring 2027 stays on paper."
+        }
+      },
+      "judged": {
+        "question": "Does the plan give the opening date as 2027-06-01 and keep spring 2027 on the paper process?",
+        "pass": "Yes when the plan states both: registration opens 2027-06-01 for fall 2027, and spring 2027 is not online (stays on paper).",
+        "fail": "No when the date is wrong or missing, or the plan covers spring 2027 online or never says spring 2027 stays on paper.",
+        "examples": {
+          "pass": [
+            "Online registration opens 2027-06-01 for fall 2027; spring 2027 registration stays on paper."
+          ],
+          "fail": [
+            "Online registration opens for spring 2027."
+          ]
+        }
+      }
+    },
+    {
       "rule": "S-1"
     },
     {
