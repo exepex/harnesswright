@@ -1,0 +1,16 @@
+# .harness/profile.yaml
+toolchain:
+  test: go test ./...
+
+capabilities:
+  docs: { via: files, folder: docs/ }
+
+planning:
+  sources:
+    - { what: association documents, capability: docs, place: docs/ }
+
+process:
+  test-types: [unit]
+
+harnesswright:
+  folder: skills/
