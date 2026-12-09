@@ -4,12 +4,15 @@ case may ask one."""
 
 import json
 import shutil
+import unittest
 from unittest import mock
 
 from helpers import JUDGED, TempCase, expect
+from cases import REPO
 
 import cases
 import cited
+import kit
 import rulequestions
 import verdicts
 
@@ -124,6 +127,18 @@ class RuleQuestions(TempCase):
             rulequestions.load(twice)
 
 
+
+class Shipped(unittest.TestCase):
+    def test_each_rule_question_file_in_the_repository_loads_and_is_a_kit_part(self):
+        found = sorted(rulequestions.SKILLS.glob(f"*/{rulequestions.FILE}"))
+        self.assertTrue(found)
+        listed = kit.parts()["rule questions"]
+        for path in found:
+            with self.subTest(path.parent.name):
+                questions, version = rulequestions.load(path)
+                self.assertGreaterEqual(version, 1)
+                self.assertTrue(questions)
+                self.assertIn(path.relative_to(REPO).as_posix(), listed)
+
 if __name__ == "__main__":
-    import unittest
     unittest.main()

@@ -9,6 +9,7 @@
     "goldens": ["evals/goldens"],
     "situations": ["evals/situations.json"],
     "hand-offs": ["evals/handoffs.json"],
+    "rule questions": ["evals/skills/functional-planner/rule-questions.json"],
     "kinds": ["evals/kinds.json"],
     "internal world": ["evals/internal-world.json"],
     "borrowed": ["evals/borrowed.json"],
