@@ -173,7 +173,8 @@ floor that fails is `unsupported`, each named, except a team skill's lift, whose
 that is `too close`, a lift included, gives the label `too close`, which is never `verified`. A team skill's
 headroom reads the without-skill arm alone: it fails when that arm's pass rate is above the bar (70%) even with each
 split case moved toward fail, and then the label is `inconclusive` ("no headroom"), never `unsupported`, as lift
-cannot show; only a failed measure or floor comes before it. Extra runs are not
+cannot show; it is named beside every other reason for `incomplete` or `inconclusive`, and only a failed
+measure or floor gives `unsupported` before it. Extra runs are not
 made yet (doc 12, Extra runs).
 
 Where this changes a number: the task, baseline and previous pass rates, lift and the false-done comparison were

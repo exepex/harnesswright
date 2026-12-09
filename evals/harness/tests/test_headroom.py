@@ -26,6 +26,7 @@ class Headroom(unittest.TestCase):
         self.assertEqual(lifted, {"label": "inconclusive", "gaps": [
             "no headroom: without the skill 90% of runs passed, above the bar of 70%, so lift cannot show"]})
         floor = measured(task=(1,) * 9 + (0,), baseline=(1,) * 10)  # another too-close measure is still named
+        self.assertEqual(decided(floor, [])["label"], "inconclusive")
         self.assertEqual(decided(floor, [])["gaps"], [
             "no lift over the baseline (90% with the skill, 100% without)",
             "no headroom: without the skill 100% of runs passed, above the bar of 70%, so lift cannot show",
@@ -37,6 +38,20 @@ class Headroom(unittest.TestCase):
             "headroom too close: 67% as measured, 100% at worst, 33% at best",
             "lift too close: 33% as measured, 0% at worst, 67% at best"]))
         self.assertEqual(close["verdicts"]["headroom"]["split"], {"without_skill": ["t"]})
+
+    def test_no_headroom_stands_beside_a_lift_that_passes_and_is_named_beside_any_other_reason(self):
+        four = {i: case() for i in "tuvw"}  # without the skill three cases pass and one fails, none split: 75%
+        scored = {**{(i, "with_skill"): [True] * 3 for i in four},
+                  **{(i, "without_skill"): [i != "t"] * 3 for i in four}}
+        found = {**summary(four, scored), **formatted()}
+        self.assertEqual(verdicts.judged(found)["lift"]["verdict"], "pass")  # 25% even at worst
+        no_room = "no headroom: without the skill 75% of runs passed, above the bar of 70%, so lift cannot show"
+        self.assertEqual(decided(found, []), {"label": "inconclusive", "gaps": [no_room]})
+        void = "t, with_skill, run 5: not scored (void)"
+        self.assertEqual(decided(found, [void]), {"label": "inconclusive", "gaps": [void, no_room]})
+        baseline = {**summary({"t": case()}, {("t", "without_skill"): [True] * 3}, absent=True), **formatted()}
+        label = decided(baseline, [])
+        self.assertEqual((label["label"], label["gaps"][-1]), ("incomplete", no_room.replace("75%", "100%")))
 
 
 if __name__ == "__main__":

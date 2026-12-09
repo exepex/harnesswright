@@ -40,7 +40,8 @@ its result is in doubt, by the thresholds of 10 · Skills (`THRESHOLDS`).
     not run, or it is itself in doubt) (`doubts`), an internal skill's task case runs none of harnesswright's own
     checks, or a team skill shows no lift over the baseline; or no headroom, its without-skill pass rate above the
     `headroom` bar even with each split case flipped toward fail (doc 10), so lift cannot show: checked after the
-    failed measures and before `too close`, as no extra run can settle a label whose lift cannot show;
+    failed measures and before `too close`, as no extra run can make a label whose lift cannot show `verified`;
+    its reason is named beside every other reason for `incomplete` or `inconclusive`;
   - `unsupported` when the task pass rate, the gap to the reference host or the with-skill arm's format conformance
     fails, a situation's floor fails, or the skill is worse than a comparison arm or not better than one whose rule
     asks it, with each gap named; never for lift or headroom (`UNSCORING`). Format conformance is a floor on top of
@@ -330,16 +331,20 @@ def decide(measures, unsettled, reference=None, reference_doubt=None, thresholds
         for i in measures.get("unchecked", [])]
     floor = [gap for gap in gaps["fail"] + gaps["too close"] if gap.startswith("situation ")]
     named = lambda label, listed: {"label": label, "gaps": listed, "verdicts": found}  # noqa: E731
+    no_room = [_gap("headroom", found["headroom"], measures, false_done, thresholds)] if found.get(
+        "headroom", {}).get("verdict") == "fail" else []  # named under every label it can stand beside
     if missing(measures):  # a failed floor is named even here, so a trial round still shows it
-        return named("incomplete", missing(measures) + doubted + floor)
+        return named("incomplete", missing(measures) + doubted + no_room + floor)
     if doubted:
-        return named("inconclusive", doubted + gaps["fail"] + gaps["too close"])
+        return named("inconclusive", doubted + no_room + gaps["fail"] + gaps["too close"])
     if gaps["fail"]:
         return named("unsupported", gaps["fail"])
-    if found.get("headroom", {}).get("verdict") == "fail":  # lift cannot show, so no run can settle the label
-        return named("inconclusive", [_gap(name, found[name], measures, false_done, thresholds) for name in UNSCORING
-                                      if found.get(name, {}).get("verdict") == "fail"]
-                     + [gap for gap in gaps["too close"] if not gap.startswith("lift ")])
+    if no_room:  # lift cannot show, so no extra run can make the label verified
+        lift = found.get("lift", {})
+        return named("inconclusive", ([_gap("lift", lift, measures, false_done, thresholds)] if lift.get(
+            "verdict") == "fail" else []) + no_room + [_gap(name, v, measures, false_done, thresholds)
+                                                        for name, v in found.items()
+                                                        if v["verdict"] == "too close" and name not in UNSCORING])
     if gaps["too close"]:  # never verified
         return named("too close", gaps["too close"])
     if found.get("lift", {}).get("verdict") == "fail":  # no lift is not a failure of the skill
