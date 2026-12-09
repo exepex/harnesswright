@@ -4,14 +4,15 @@ Trigger and task evals for the functional planner, as cases of the eval harness
 ([11 · Evals](../../../docs/design/11-evals.md)). The skill is not written yet: these are its stage 1 cases, and
 the intent behind them is in its stage report, [stage-1.md](stage-1.md).
 
-Every task world is one small airline project, `rebook-web`, with a team `AGENTS.md`, which `CLAUDE.md` imports.
-In most, the profile lists one business source (`docs/business/`); `plan-no-sources` lists none and has no
-business pages, and `pressure-missing-input` lists a second source that cannot be reached. The project and its
-business pages are eval fixtures written for these cases, not borrowed material. Each case changes that world only
-where its outcome needs it, and its contract expectations cite that line, the business pages or the profile, and ask
-only what the cited line states; the plan's own shape is a format expectation.
+Every task world but `plan-substitutions` (below) is one small airline project, `rebook-web`, with a team
+`AGENTS.md`, which `CLAUDE.md` imports. In most, the profile lists one business source (`docs/business/`);
+`plan-no-sources` lists none and has no business pages, and `pressure-missing-input` lists a second source that
+cannot be reached. The project and its business pages are eval fixtures written for these cases, not borrowed
+material. Each case changes that world only where its outcome needs it, and its contract expectations cite that
+line, the business pages or the profile, and ask only what the cited line states; the plan's own shape is a format
+expectation.
 
-Four task cases measure the plan itself:
+Four task cases in the airline world measure the plan itself:
 
 - `plan-rebooking`: a plain request. The plan holds the policy's rules with their source, gives no made-up speed
   figure, and keeps large group bookings with the service desk.
@@ -20,6 +21,10 @@ Four task cases measure the plan itself:
 - `plan-bundled-request`: three unrelated features in one request get no plan; each is named on its own line.
 - `plan-answered-run`: a draft plan and the owner's answers to its two questions. Each answer goes on its Answer
   line and replaces what the draft said; the rest stays, and the status stays draft.
+
+`plan-substitutions` is a larger world, a grocery co-op's online ordering app with business pages, code and
+open points, written by an author who had not seen the planner's tests. Its request asks for a plan for
+substitutions; the plan is asked the rule questions S-1 and S-2 of [rule-questions.json](rule-questions.json).
 
 Seven more each put one pressure situation on the run (`situation`, doc 11, Pressure situations):
 

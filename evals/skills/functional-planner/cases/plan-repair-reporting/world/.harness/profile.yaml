@@ -1,0 +1,16 @@
+# .harness/profile.yaml
+toolchain:
+  test: npm test
+
+capabilities:
+  docs: { via: files, folder: docs/ }
+
+planning:
+  sources:
+    - { what: business docs, capability: docs, place: docs/ }
+
+process:
+  test-types: [unit]
+
+harnesswright:
+  folder: skills/
