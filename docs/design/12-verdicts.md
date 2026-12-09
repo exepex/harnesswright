@@ -84,8 +84,9 @@ counts in the pass rate and the lift like a contract expectation, and a failed o
 - **One source.** A skill's rule questions live in one versioned file, `evals/skills/<skill>/rule-questions.json`,
   a kit part. Cases cite them by ID and never restate them. Before a round uses a new version, two graders answer
   it on stored without-skill outputs of the cases that ask it (trial or pilot runs, named in the pull request; at
-  least 30, or all there are where fewer exist), and each question needs 90% agreement, the line of [Grader agreement](#grader-agreement). The judge of
-  the pull request that adds or changes one checks it against the one rule.
+  least 30, or all there are where fewer exist), and each question needs 90% agreement, the line of
+  [Grader agreement](#grader-agreement). The judge of the pull request that adds or changes one checks it against
+  the one rule.
 - Internal worlds ask none: they may state harnesswright's rules themselves.
 
 ### Internal worlds
