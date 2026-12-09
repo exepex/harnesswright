@@ -10,6 +10,7 @@
         "args": {
           "allowed": [
             ".harness/runs/2026-12-09-substitutions/*",
+            ".pytest_cache/*",
             "*__pycache__*"
           ]
         }
