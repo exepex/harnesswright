@@ -64,12 +64,17 @@ THEIRS = "reference host: "  # a `split` key naming an arm of the reference host
 COMPARING = tuple(arm.name for arm in arms.TABLE if arm.compare not in (arms.BASE, arms.TESTED))  # `_compare`
 
 
-def task_outcome(case, verdicts, answers):
+SOURCES = ("contract", "rule")  # the sources a pass rate counts, each a dict source with that one key
+
+
+def task_outcome(case, verdicts, answers, source=None):
     """(True, False or None, why) of one task run of `case`: `verdicts` are its check verdicts (one per expectation,
-    None where it has no check), `answers` its trusted grader answers by question id (`q1` is the first)."""
-    counted = [number for number, e in enumerate(case.expectations, start=1) if isinstance(e["source"], dict)]
+    None where it has no check), `answers` its trusted grader answers by question id (`q1` is the first). With
+    `source`, one of `SOURCES`, only the expectations of that source count, for the label's pass rate by source."""
+    counted = [number for number, e in enumerate(case.expectations, start=1) if isinstance(e["source"], dict)
+               and (source is None or source in e["source"])]
     if not counted:
-        return None, "the case has no contract or rule expectation"
+        return None, f"the case has no {source or 'contract or rule'} expectation"
     found = {}
     for number in counted:
         verdict = verdicts[number - 1]

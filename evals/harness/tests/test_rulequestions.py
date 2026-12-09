@@ -59,6 +59,9 @@ class RuleQuestions(TempCase):
         case = self.case({"README.md": "x"}, {"expectations": [expect("Writes a haiku."), {"rule": "S-1"}]})
         self.assertEqual(verdicts.task_outcome(case, [None] * 3, {"q1": "yes", "q2": "no", "q3": "yes"})[0], False)
         self.assertEqual(verdicts.task_outcome(case, [None] * 3, {"q1": "no", "q2": "yes", "q3": "yes"})[0], True)
+        answers = {"q1": "no", "q2": "no", "q3": "yes"}  # the rule question failed
+        self.assertEqual([verdicts.task_outcome(case, [None] * 3, answers, source)[0] for source in verdicts.SOURCES],
+                         [None, False])  # no contract expectation here, so no contract rate
 
     def test_the_lint_reads_no_world_quote_for_it_and_counts_it_as_scored(self):
         self.questions()

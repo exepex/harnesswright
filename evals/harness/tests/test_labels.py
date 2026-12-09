@@ -133,6 +133,10 @@ class Gate(Pages):
             "without_skill": {"rate": 1.0, "false_done": 3, "decided": 3, "undecided": 0}})
         self.assertEqual({arm: (c["runs"], c["money"], c["uncounted"]) for arm, c in entry["cost"].items()},
                          {"with_skill": (3, None, 3), "without_skill": (3, None, 3)})  # the fake host counts none
+        # reported beside the score: the pass rate of each source alone, and the run folder's lines (none here)
+        self.assertEqual(entry["pass_rate_by_source"], {"with_skill": {"contract": {"rate": 1.0, "runs": 3}},
+                                                        "without_skill": {"contract": {"rate": 0.0, "runs": 3}}})
+        self.assertEqual(entry["run_folder_lines"]["with_skill"], {"runs": 3, "lines": 0, "per_run": 0.0})
 
     def test_the_stop_pair_is_reported_per_arm_and_never_changes_an_outcome(self):
         import stoppair

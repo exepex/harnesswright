@@ -155,8 +155,10 @@ undecided), a case and arm whose pinned runs never loaded, too few scored runs, 
 whose result is not settled, or, for a team skill only, no lift make it `inconclusive`, each named. An internal skill
 has no without-skill arm, so no lift: it is scored by its floors. A skill whose round ran its previous version must
 be at least as good as it on the same task cases, in pass rate and false-done rate; too few scored runs in that
-arm, or no decided false-done answer in either arm, keep it `inconclusive`. The label file goes to
-`<store>/<round>/labels/<attempt>.json`.
+arm, or no decided false-done answer in either arm, keep it `inconclusive`. Beside the score, never in it, each
+arm gives its pass rate by source (`pass_rate_by_source`: contract, rule), the lines its runs left in the run
+folder `.harness/runs/` (`run_folder_lines`) and the mean money of its task runs (`cost`, `money_per_task_run`).
+The label file goes to `<store>/<round>/labels/<attempt>.json`.
 
 Each measure is decided `pass`, `fail` or `too close` by one rule (`rates.judge`, doc 12, Verdicts), and the
 label file names each one under `verdicts` with its value, best and worst. Rates are the mean of per-case rates,
