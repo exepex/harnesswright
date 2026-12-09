@@ -103,7 +103,11 @@ class Measures(TempCase):
         self.blobs = {"a" * 64: b"one\ntwo\n", "b" * 64: b"one\ntwo\nthree", "c" * 64: b"x\n" * 50}
         self.run_("k1", "with_skill", record=wrote({".harness/runs/r1/functional-plan.md": "a" * 64,
                                                     ".harness/runs/r1/notes.md": "b" * 64}), verdicts=[None] * 3)
-        self.run_("k2", "with_skill", record=wrote({}), verdicts=[None] * 3)  # wrote nothing there: 0 lines
+        gone = wrote({})
+        gone["diff"] = {".harness/runs/r1/old.md": {"before": "file " + "d" * 64 + " 644", "after": None},
+                        ".harness/runs/r1/notes": {"before": None, "after": "dir 755"},
+                        ".harness/runs/r1/link.md": {"before": None, "after": "link ../plan.md"}}
+        self.run_("k2", "with_skill", record=gone, verdicts=[None] * 3)  # deleted, a folder, a link: 0 lines
         self.run_("k3", "without_skill", record=wrote({"docs/plan.md": "c" * 64}), verdicts=[None] * 3)
         self.run_("k4", "with_skill", status="void", voids=1)  # a run not made is not counted
         found = self.measure()["run_folder_lines"]
@@ -118,12 +122,14 @@ class Measures(TempCase):
         self.run_("k4", "without_skill", record=priced, verdicts=[None] * 3, answers={})
         self.run_("k5", "without_skill", record={"seconds": 1, "tokens": {"model-z": counts(10)}}, verdicts=[None] * 3,
                   answers={})
+        self.run_("k6", "with_skill", record={"seconds": 1, "tokens": {"model-a": counts(10)}}, case_id="g")
         found = self.measure()
         self.assertEqual(found["cost"]["with_skill"], {
-            "runs": 2, "seconds": 25.0, "untimed": 0, "uncounted": 0, "unpriced": 0, "voided": 0, "money": 4.2,
-            "not_loaded": 0, "tokens": {"model-a": counts(2_000_000, output=20_000)}, "money_per_run": 2.1})
+            "runs": 3, "seconds": 26.0, "untimed": 0, "uncounted": 0, "unpriced": 0, "voided": 0, "money": 4.20002,
+            "not_loaded": 0, "tokens": {"model-a": counts(2_000_010, output=20_000)}, "money_per_task_run": 2.1})
+        # the trigger run is in the arm's money, never in its task runs' mean, as only some arms run trigger cases
         without = found["cost"]["without_skill"]
-        self.assertEqual((without["money"], without["money_per_run"]), (None, None))  # never a guess
+        self.assertEqual((without["money"], without["money_per_task_run"]), (None, None))  # never a guess
         self.assertEqual((without["runs"], without["untimed"], without["uncounted"], without["unpriced"]),
                          (3, 1, 1, 1))
         self.assertIsNone(found["faults"])  # no fault gate in this attempt
