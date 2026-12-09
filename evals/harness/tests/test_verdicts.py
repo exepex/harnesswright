@@ -228,7 +228,8 @@ class Verdicts(unittest.TestCase):
                                 "split": {"with_skill": ["t"], "without_skill": ["t"]}})
         self.assertEqual(decided(measured(task=(1, 1, 1), baseline=(1, 1, 0)), [])["label"], "too close")
         self.assertEqual(decided(measured(task=(1, 1, 1), baseline=(1, 1, 1)), []), {"label": "inconclusive", "gaps": [
-            "no lift over the baseline (100% with the skill, 100% without)"]})  # a failed lift is no failure
+            "no lift over the baseline (100% with the skill, 100% without)",
+            "no headroom: without the skill 100% of runs passed, above the bar of 70%, so lift cannot show"]})
 
     def test_the_gap_to_the_reference_host_moves_both_hosts_one_run_per_split_case(self):
         reference = measured(task=(1, 1, 1, 1, 0))  # 4 of 5 on the reference host, 9 of 10 here

@@ -158,9 +158,9 @@ be at least as good as it on the same task cases, in pass rate and false-done ra
 arm, or no decided false-done answer in either arm, keep it `inconclusive`. The label file goes to
 `<store>/<round>/labels/<attempt>.json`.
 
-Each measure is decided `pass`, `fail` or `too close` by one rule (`verdicts.judge`, doc 12, Verdicts), and the
+Each measure is decided `pass`, `fail` or `too close` by one rule (`rates.judge`, doc 12, Verdicts), and the
 label file names each one under `verdicts` with its value, best and worst. Rates are the mean of per-case rates,
-each case's rate its passed runs over its scored runs (`verdicts.mean`); format conformance weighs each case by its
+each case's rate its passed runs over its scored runs (`rates.mean`); format conformance weighs each case by its
 format items per run. The label file gives what they are read from: `per_case`, each arm's passed and scored runs of
 each case the rates pool, and `format_runs`, each arm's passed and asked format items of each run, by case. A split
 case is one whose runs in an arm disagree: at its best one failed run of each split case passes, at its worst one
@@ -170,7 +170,11 @@ previous version's pass rate and its false-done rate move the with-skill arm one
 Format conformance moves the items of one run, from each run's format items (`format_runs`). Every with-skill run of
 a situation case must pass: one failed run makes that situation `too close`, a second makes it fail. A measure or
 floor that fails is `unsupported`, each named, except a team skill's lift, whose failure stays `inconclusive`; one
-that is `too close`, a lift included, gives the label `too close`, which is never `verified`. Extra runs are not
+that is `too close`, a lift included, gives the label `too close`, which is never `verified`. A team skill's
+headroom reads the without-skill arm alone: it fails when that arm's pass rate is above the bar (70%) even with each
+split case moved toward fail, and then the label is `inconclusive` ("no headroom"), never `unsupported`, as lift
+cannot show; it is named beside every other reason for `incomplete` or `inconclusive`, and only a failed
+measure or floor gives `unsupported` before it. Extra runs are not
 made yet (doc 12, Extra runs).
 
 Where this changes a number: the task, baseline and previous pass rates, lift and the false-done comparison were
