@@ -22,7 +22,8 @@ load, whether the baseline backstop reads its runs, and how the label compares i
     by, as in `previous pass rate`; None for the others.
 - `NAMES`: every arm's name. A grader must never learn its run's arm, so no world, prompt or page may hold one.
 - `of(record, case)`: the arms a case runs in, in round `record`; `allowed(record, skill, case_id)`: every arm a run
-  of that case may be keyed in. A skill with no folder yet runs in each arm that installs nothing of it.
+  of that case may be keyed in. A skill with no folder yet runs in each arm that installs nothing of it, and every
+  case of a trial (`trial.py`) runs without the skill only.
 - `pinned(record, case, arm)`: the one test of whether a run pins its skill's load (doc 12, Proven use).
 - `compared(record, skill)`: the arms a skill's label compares the arm under test with, in round `record`.
 
@@ -79,6 +80,8 @@ def _named(record, skill, arm):
 def _arms(record, skill, case_id, task):
     """The arms of the table a run of `skill`'s case `case_id` may be in: `task` is True for a task case, False for
     a trigger case, and None when its kind is not known (every arm its skill could run then)."""
+    if record.get("trial") is True:  # a trial grades its cases' questions on runs without the skill only
+        return (WITHOUT,)
     absent = skill in record.get("absent", [])  # no folder yet: a baseline round runs the arms with nothing of it
     if skill_only(record, skill, case_id) and not absent:  # a plain agent cannot fail it: the arm under test only
         return tuple(arm.name for arm in TABLE if arm.compare == TESTED)

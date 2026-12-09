@@ -50,6 +50,7 @@ Each file of the harness and what it does. How they fit together is in [README.m
 | `sources.py` | What a round reads from the repository: its commit, the hash of a folder's tracked files, a skill's hash and upstream, and a previous version of a skill |
 | `gates.py` | `round run`: a planned round through its gates in order, the first that fails stopping it, each outcome in the attempt record |
 | `pregates.py` | The gates of a round before any run: the kit check, the lint, the probes and the faults, which `gates.py` runs first |
+| `trial.py` | The trial of new task cases: 3 runs without the skill, graded with no goldens, for the graders' agreement per question |
 | `extras.py` | The extra runs gate: 3 more runs of each split case a too-close measure or floor reads, capped by the plan's `extra_runs` |
 | `agreement.py` | Grader agreement per judged question over every page and answer, and the questions to rewrite |
 | `grades.py` | The grade gate: what no check decided, answered by blind panels with the goldens mixed in, trusted only where the goldens were |
