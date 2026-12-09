@@ -231,9 +231,9 @@ def read(store, name, repo=REPO):
 
 
 def run(store, name, repo=REPO, adapters=rounds.ADAPTERS, gates=None, at=None, **options):
-    """Take round `name` of `store` through `gates` in order (by default `GATES`, or `TRIAL_GATES` for a trial), from the repository `repo` at the round's commit, or
-    at `at`, a relabel's (`relabel.py`). Return the attempt record; raise RoundError, naming the gate, at the first
-    gate that fails."""
+    """Take round `name` of `store` through `gates` in order (by default `GATES`, or `TRIAL_GATES` for a trial),
+    from the repository `repo` at the round's commit, or at `at`, a relabel's (`relabel.py`). Return the attempt
+    record; raise RoundError, naming the gate, at the first gate that fails."""
     record = read(store, name, repo)
     gates = gates or (TRIAL_GATES if record.get("trial") is True else GATES)
     if sources.commit(repo) != (at or record["commit"]):
