@@ -65,9 +65,11 @@ import extras
 import grader
 import grades
 import grading
+import handoffs
 import kit
 import labels
 import loadstop
+import registry
 from pregates import Stop, faults_gate, kit_check, lint_gate, probe_gate
 import rounds
 import runs
@@ -199,9 +201,11 @@ def check_one(r, made):
     # The stop pair is reported beside the verdicts, never counted or asked (stoppair.py).
     reported = [checks.decide(e["check"]["name"], bundle, e["check"]["args"], library)
                 for e in getattr(case, "reported", [])]
-    # Each pair that takes the skill's output checks a task run's output, reported only (handoffs.takers).
+    # Each pair that takes the skill's output checks a task run's output, reported only (handoffs.takers), from the
+    # kit as it is: the round's, which the kit check holds, or a relabel's.
+    pairs = handoffs.takers(registry.handoffs(r.repo / "evals" / "handoffs.json"), [made["skill"]])
     taken = {taker: checks.decide(pair["check"]["name"], bundle, pair["check"].get("args", {}), library)
-             for taker, pair in r.record.get("takers", {}).get(made["skill"], {}).items() if case.kind == "task"}
+             for taker, pair in pairs.get(made["skill"], {}).items() if case.kind == "task"}
     r.write(Path(made["bundle"]).parent / "checks.json", {"verdicts": verdicts, "reported": reported,
                                                            "taken": taken})
     outcomes = [v["outcome"] for v in verdicts if v]
