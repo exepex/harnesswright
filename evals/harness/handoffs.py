@@ -16,8 +16,8 @@ check that holds it to its contract (`registry.handoffs`). Three rules read them
 - `takers`, the other way round: for each planned skill, each skill the kit lists as taking its output, with
   that pair's contract path and check. A plan is refused when a pair's check is not a check of the library with
   its arguments (`unchecked`). The check gate reads the takers from the kit as it is, a relabel's too, and decides
-  each pair's check on every task run of the skill (`gates.check_one`); the label reports how many runs of cases
-  with no situation each accepts (`measures`), outside every decided measure (doc 11, Label).
+  each pair's check on every task run of the skill (`gates.check_one`); the label reports how many runs each
+  accepts (`measures`), outside every decided measure (doc 11, Label), counting only the runs `counted` names.
 - `uncovered`, the coverage rule, which the label reads (`verdicts.missing`): each listed pair has a sound and a
   faulty case in the round, or the label stays `incomplete`, naming the pair.
 
@@ -100,6 +100,13 @@ def takers(offered, planned):
             if source in planned:
                 found.setdefault(source, {})[taker] = pair
     return found
+
+
+def counted(case):
+    """True for a case whose right outcome is an output the next skill takes: the one rule of which runs the
+    hand-off line counts. A situation case may rightly end with no output, such as a stop, and a faulty hand-off case
+    rightly rejects what it was given, so neither is counted."""
+    return not case.situation and (case.data.get("handoff") or {}).get("sound", True)
 
 
 def unchecked(found, library):

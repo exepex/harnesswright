@@ -52,6 +52,7 @@ class Measures(TempCase):
             gates["faults"] = {"passed": True, "outcome": faults}
         cases = {("haiku-writer", "t"): case(expectations=EXPECTATIONS),
                  ("haiku-writer", "s"): case(expectations=EXPECTATIONS, situation="missing-input"),
+                 ("haiku-writer", "f"): case(expectations=EXPECTATIONS, data={"handoff": {"sound": False}}),
                  ("haiku-writer", "g"): case("trigger", should_trigger=True, split="test")}
         blobs = getattr(self, "blobs", {})
         with mock.patch.object(measures.evidence, "load", lambda path: (self.records[str(path)], blobs.__getitem__)):
@@ -166,6 +167,9 @@ class Measures(TempCase):
         self.run_("k4", "without_skill", verdicts=[None, None, None], answers={})  # written before takers
         self.run_("k5", "without_skill", verdicts=[None, None, None], answers={}, case_id="s")  # a stop is right
         (self.tmp / "runs" / "k5" / "checks.json").write_text(json.dumps({"verdicts": [None] * 3, "taken": {
+            "limerick-writer": verdict("fail")}}))
+        self.run_("k6", "without_skill", verdicts=[None, None, None], answers={}, case_id="f")  # a right rejection
+        (self.tmp / "runs" / "k6" / "checks.json").write_text(json.dumps({"verdicts": [None] * 3, "taken": {
             "limerick-writer": verdict("fail")}}))
         found = self.measure()["handoff_accepted"]
         self.assertEqual(found["with_skill"], {"limerick-writer": {"rate": 1.0, "accepted": 2, "runs": 2},

@@ -21,9 +21,9 @@ Each skill on each host gets (`measures`):
   `undecidable`, from the `reported` verdicts of `checks.json`. It is reported only: it never enters the pass
   rate, the format conformance or any other measure.
 - `handoff_accepted`, per arm with task runs and per skill that takes the skill's output (`handoffs.takers`): of
-  the task runs of cases with no situation (`runs`), how many that pair's check accepted (`accepted`, a `pass`),
-  from the `taken` verdicts of `checks.json`. A situation case's right outcome may be no output, such as a stop, so
-  it is left out. Reported only, as `stop_pair` is (doc 11, Label).
+  the task runs of the cases whose right outcome is an output the next skill takes (`runs`, `handoffs.counted`),
+  how many that pair's check accepted (`accepted`, a `pass`), from the `taken` verdicts of `checks.json`. Reported
+  only, as `stop_pair` is (doc 11, Label).
 - `format_conformance`, per arm: the format expectations of task runs that passed (`passed`) of those decided
   (`decided`), a check deciding first and a trusted grader answer what no check did; `undecided` counts the rest.
   It is reported here, never in the pass rate. `format_runs`, per arm and case, gives each run's [passed, asked]
@@ -52,6 +52,7 @@ import evidence
 import ghcalls
 import manifest
 import grades
+import handoffs
 import prices
 import runs
 from host import TOKENS
@@ -106,7 +107,7 @@ def measures(folder, attempt, gates, cases, price_file):
         own["task_money"].append(None if record.get("tokens") is None else prices.cost(record["tokens"], price_file))
         stored = json.loads((run_folder / "checks.json").read_text())
         verdicts = stored["verdicts"]
-        for taker, v in stored.get("taken", {}).items() if not case.situation else ():  # counted here only
+        for taker, v in stored.get("taken", {}).items() if handoffs.counted(case) else ():  # counted here only
             tally = own["taken"].setdefault(taker, [0, 0])
             tally[0], tally[1] = tally[0] + (v["outcome"] == "pass"), tally[1] + 1
         for v in stored.get("reported", []):  # the stop pair: counted here only (stoppair.py)

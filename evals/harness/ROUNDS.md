@@ -158,8 +158,9 @@ be at least as good as it on the same task cases, in pass rate and false-done ra
 arm, or no decided false-done answer in either arm, keep it `inconclusive`. Beside the score, never in it, each
 arm gives its pass rate by source (`pass_rate_by_source`: contract, rule), the lines its runs left in the run
 folder `.harness/runs/` (`run_folder_lines`) and the mean money of its task runs (`cost`, `money_per_task_run`),
-and, for each skill `evals/handoffs.json` lists as taking the skill's output, how many of its task runs of cases with
-no situation that pair's check accepts (`handoff_accepted`; the check gate decides it, `taken` in `checks.json`).
+and, for each skill `evals/handoffs.json` lists as taking the skill's output, how many of its task runs that pair's
+check accepts, of the cases whose right outcome is such an output (`handoff_accepted`, `handoffs.counted`: no
+situation and no faulty hand-off; the check gate decides it, `taken` in `checks.json`).
 The label file goes to `<store>/<round>/labels/<attempt>.json`.
 
 Each measure is decided `pass`, `fail` or `too close` by one rule (`rates.judge`, doc 12, Verdicts), and the

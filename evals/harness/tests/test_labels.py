@@ -46,7 +46,7 @@ def done_or_pond(adapter, page, asked, model=None, timeout=None, **containment):
 
 def case(kind="task", expectations=EXPECTATIONS, **fields):
     return types.SimpleNamespace(skill="haiku-writer", kind=kind, expectations=expectations,
-                                 **{"thread_data": None, "situation": None, **fields})
+                                 **{"thread_data": None, "situation": None, "data": {}, **fields})
 
 
 def verdict(outcome, name="file_state"):
