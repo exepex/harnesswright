@@ -165,6 +165,9 @@ text, since the case author writes it for this case.
   only itself, by its words: the case data file that cites it may hold it, and the expectation that cites it may
   restate it. Each check names a check of the library, with arguments that fit its list (`checks.validate`, the
   test `decide` runs too).
+- A rule question is cited by ID, `{"rule": "S-1"}`, and read from its skill's one file,
+  `evals/skills/SKILL/rule-questions.json`, each of its rules an active rule of the core rulebook
+  (`rulequestions.py`). It cites no world line, so it has no quote; only a team skill's task case asks one.
 - A copy is verified when its source is a regular file git tracks in the repository, spelled exactly as git
   tracks it and reached through real folders; the source still has its recorded `source_sha256`; and the world file
   is the source with its skill rows removed. A skill row is a table row that names a skill of the repository: the

@@ -23,7 +23,7 @@ class Outcomes(unittest.TestCase):
                          (None, "expectation 2 has no trusted answer"))  # untrusted or unanswered
         self.assertEqual(verdicts.task_outcome(case(), [verdict("pass"), None, verdict("fail")], {})[0], False)
         self.assertEqual(verdicts.task_outcome(case(expectations=EXPECTATIONS[:1]), [verdict("pass")], {}),
-                         (None, "the case has no contract expectation"))
+                         (None, "the case has no contract or rule expectation"))
 
     def test_a_trigger_run_passes_when_the_skill_loaded_exactly_when_it_should_an_inferred_load_named(self):
         def load(name, source="observed"):

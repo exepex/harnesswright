@@ -221,8 +221,8 @@ class Reader(TempCase):
                      "own checks decides (evals/own-checks.json): with none, the round lists it unchecked and its "
                      "skill's label stays at most inconclusive (verdicts.decide)")
         self.assertEqual(self.lint(unscored)[0], [
-            f"{unscored.id}: a task case needs at least one contract expectation: with none, no run of it is scored "
-            "(verdicts.task_outcome), and its skill's label stays at most inconclusive", unchecked])
+            f"{unscored.id}: a task case needs at least one contract or rule expectation: with none, no run of it is "
+            "scored (verdicts.task_outcome), and its skill's label stays at most inconclusive", unchecked])
         judged = self.case({"incoming/notes.md": "Ship the release on Friday.\n"},
                            dict(SCORED, expectations=[expect("The release ships on Friday", NOTE)]), skill=SKILL)
         shutil.rmtree(self.tmp / "arms")
