@@ -1,0 +1,43 @@
+"""Headroom (doc 12, Verdicts): the without-skill arm's pass rate at most the bar of 10 · Skills, decided by the one
+rule; no headroom leaves a team skill's label inconclusive, never unsupported."""
+
+import unittest
+
+from test_verdicts import case, decided, formatted, measured, summary
+
+import verdicts
+
+
+class Headroom(unittest.TestCase):
+    def test_headroom_is_the_without_skill_arm_at_most_70_percent_by_the_one_rule(self):
+        def headroom(baseline):
+            return verdicts.judged(measured(baseline=baseline)).get("headroom")
+        self.assertEqual(headroom((0, 0, 0)), {"verdict": "pass", "value": 0.0, "best": 0.0, "worst": 0.0,
+                                               "split": {"without_skill": []}})
+        self.assertEqual(headroom((1, 1, 0))["verdict"], "too close")  # 67%: 33% at best, 100% at worst
+        self.assertEqual(headroom((1, 1, 1, 1, 1, 1, 1, 1, 1, 0))["verdict"], "fail")  # 80% even at best
+        self.assertEqual(headroom((1, 1, 1, 1, 1, 1, 0, 0, 0, 0))["verdict"], "pass")  # 70% at worst: the bar holds
+        internal = {**summary({"t": case()}, {("t", "with_skill"): [True] * 3}, kind="internal"), **formatted()}
+        self.assertNotIn("headroom", verdicts.judged(internal))  # an internal skill has no without-skill arm
+        self.assertNotIn("headroom", verdicts.judged(measured() | {"kind": None}))  # a team skill's measure only
+
+    def test_no_headroom_is_inconclusive_never_unsupported_and_too_close_earns_extra_runs(self):
+        lifted = decided(measured(task=(1,) * 10, baseline=(1,) * 9 + (0,)), [])  # 90%: its lift too close is moot
+        self.assertEqual(lifted, {"label": "inconclusive", "gaps": [
+            "no headroom: without the skill 90% of runs passed, above the bar of 70%, so lift cannot show"]})
+        floor = measured(task=(1,) * 9 + (0,), baseline=(1,) * 10)  # another too-close measure is still named
+        self.assertEqual(decided(floor, [])["gaps"], [
+            "no lift over the baseline (90% with the skill, 100% without)",
+            "no headroom: without the skill 100% of runs passed, above the bar of 70%, so lift cannot show",
+            "task pass rate too close: 90% as measured, 80% at worst, 100% at best"])
+        failing = decided(measured(task=(1, 0, 0), baseline=(1, 1, 1)), [])  # a failed measure still names its gap
+        self.assertEqual(failing, {"label": "unsupported", "gaps": ["task pass rate 33% below 90%"]})
+        close = verdicts.decide(measured(baseline=(1, 1, 0)), [])
+        self.assertEqual((close["label"], close["gaps"]), ("too close", [
+            "headroom too close: 67% as measured, 100% at worst, 33% at best",
+            "lift too close: 33% as measured, 0% at worst, 67% at best"]))
+        self.assertEqual(close["verdicts"]["headroom"]["split"], {"without_skill": ["t"]})
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -38,11 +38,14 @@ its result is in doubt, by the thresholds of 10 · Skills (`THRESHOLDS`).
   - `inconclusive` when a case has fewer scored runs than `min_runs` in an arm it is scored in, a planned run is not
     scored, an expectation's goldens were missed (each named), the reference host's result is not settled (it was
     not run, or it is itself in doubt) (`doubts`), an internal skill's task case runs none of harnesswright's own
-    checks, or a team skill shows no lift over the baseline;
+    checks, or a team skill shows no lift over the baseline; or no headroom, its without-skill pass rate above the
+    `headroom` bar even with each split case flipped toward fail (doc 10), so lift cannot show: checked after the
+    failed measures and before `too close`, as no extra run can settle a label whose lift cannot show;
   - `unsupported` when the task pass rate, the gap to the reference host or the with-skill arm's format conformance
     fails, a situation's floor fails, or the skill is worse than a comparison arm or not better than one whose rule
-    asks it, with each gap named. Format conformance is a floor on top of the lift, never in its place;
-  - `too close` when a measure or floor is too close, a team skill's lift included; never `verified`;
+    asks it, with each gap named; never for lift or headroom (`UNSCORING`). Format conformance is a floor on top of
+    the lift, never in its place;
+  - `too close` when a measure or floor is too close, a team skill's lift and headroom included; never `verified`;
   - `verified` otherwise.
 
 Standard library only.
@@ -50,11 +53,12 @@ Standard library only.
 
 from cases import SKILL_ONLY
 from handoffs import uncovered
+from rates import EPSILON, _round, as_runs, judge, mean, split
 import arms
 
 THRESHOLDS = {"task_pass_rate": 0.9, "max_gap": 0.10, "trigger_accuracy": 0.9, "min_runs": 3, "min_lift": 0.0,
-              "format_conformance": 0.9}
-EPSILON = 1e-9
+              "format_conformance": 0.9, "headroom": 0.7}
+UNSCORING = ("lift", "headroom")  # measures whose failure is not the skill's: never unsupported (`decide`)
 THEIRS = "reference host: "  # a `split` key naming an arm of the reference host, not of the host judged
 COMPARING = tuple(arm.name for arm in arms.TABLE if arm.compare not in (arms.BASE, arms.TESTED))  # `_compare`
 
@@ -95,55 +99,6 @@ def own_doubt(case, verdicts, own_checks):
     if all((verdicts[n] or {}).get("outcome") in ("pass", "fail") for n in listed):  # none listed: `unchecked`
         return None
     return "no own check decided it on this run, and a grader's answer does not stand in for one"
-
-
-def as_runs(per_case):
-    """{case: [[passed, asked]] per run} of `per_case` ({case: [passed, scored]} runs): each run passed or failed."""
-    return {i: [[1, 1]] * passed + [[0, 1]] * (count - passed) for i, (passed, count) in per_case.items()}
-
-
-def mean(cases, move=0, by_items=False):
-    """The mean of per-case rates of `cases` ({case: [[passed, asked] of each run]}), each case's rate its passed
-    items over its asked items; None with no case. A split case is one whose runs disagree. At its best
-    (`move` 1) one run of each split case, its worst, passes whole; at its worst (`move` -1) one, its best, fails
-    whole: a run for a pass rate, the items of one run for format conformance. Unsplit cases never move. With
-    `by_items`, each case weighs as many as its items per run (format conformance: doc 10 counts the skill's format
-    expectations), so a clean round gives the pooled items' share, and extra runs on one case weigh it no more."""
-    rates, weights = [], []
-    for runs in cases.values():
-        runs = [run for run in runs if run[1]]
-        if not runs:
-            continue
-        passed, asked = sum(run[0] for run in runs), sum(run[1] for run in runs)
-        if move and len({run[0] / run[1] for run in runs}) > 1:
-            moved = (min if move > 0 else max)(runs, key=lambda run: run[0] / run[1])
-            passed += moved[1] - moved[0] if move > 0 else -moved[0]
-        rates.append(passed / asked)
-        weights.append(sum(run[1] for run in runs) / len(runs) if by_items else 1)
-    return sum(w * rate for w, rate in zip(weights, rates)) / sum(weights) if rates else None
-
-
-def split(cases):
-    """The ids of the split cases of `cases` (as `mean` reads them): those whose scored runs disagree."""
-    return sorted(i for i, runs in cases.items() if len({run[0] / run[1] for run in runs if run[1]}) > 1)
-
-
-def _round(value):
-    return None if value is None else round(value, 4)
-
-
-def judge(at, meets, reads):
-    """The verdict of one measure (doc 12, Verdicts), the one rule for every measure: {"verdict", "value", "best",
-    "worst", "split"}, where `at(move)` is the measure as measured (0), at its best for the skill (1) and at its worst
-    (-1), and `meets(value)` says whether a value passes. It fails when it fails even at its best, passes when it
-    passes even at its worst, and is `too close` otherwise. `split` names the split cases of each arm it `reads`
-    ({arm: cases}), where extra runs go (`extras.wanted`). None when the measure has no value."""
-    value, best, worst = at(0), at(1), at(-1)
-    if None in (value, best, worst):
-        return None
-    verdict = "fail" if not meets(best) else "pass" if meets(worst) else "too close"
-    return {"verdict": verdict, "value": _round(value), "best": _round(best), "worst": _round(worst),
-            "split": {arm: split(cases) for arm, cases in sorted(reads.items())}}
 
 
 def summary(cases, scored, compared=(), absent=False, situations=None, kind=None, own_checks=(), handoffs=None):
@@ -291,6 +246,9 @@ def judged(measures, reference=None, false_done=None, thresholds=THRESHOLDS):
     if formats:
         found["format conformance"] = judge(lambda m: mean(formats, m, by_items=True),
                                             at_least(thresholds["format_conformance"]), {"with_skill": formats})
+    if measures.get("kind") == "team":  # the without-skill arm alone: its best for the skill flips toward fail
+        found["headroom"] = judge(lambda m: mean(base, -m), lambda value: value <= thresholds["headroom"] + EPSILON,
+                                  {"without_skill": base})
     if measures.get("kind") != "internal":
         found["lift"] = judge(lambda m: _less(mean(ran, m), mean(base, -m)),
                               lambda value: value > thresholds["min_lift"] + EPSILON,
@@ -331,6 +289,9 @@ def _gap(name, verdict, measures, false_done, thresholds):
     if name == "format conformance":
         return (f"format conformance {value:.0%} below {thresholds['format_conformance']:.0%} ({tally['passed']} of "
                 f"{tally['decided'] + tally['undecided']}, {tally['undecided']} undecided)")
+    if name == "headroom":
+        return (f"no headroom: without the skill {measures['baseline_pass_rate']:.0%} of runs passed, above the bar "
+                f"of {thresholds['headroom']:.0%}, so lift cannot show")
     if name == "lift":
         return (f"no lift over the baseline ({measures['task_pass_rate']:.0%} with the skill, "
                 f"{measures['baseline_pass_rate']:.0%} without)")
@@ -359,7 +320,7 @@ def decide(measures, unsettled, reference=None, reference_doubt=None, thresholds
     `verdicts` names each measure's and floor's verdict, with its best and worst values (`judged`, `floors`)."""
     found = {**judged(measures, reference, false_done, thresholds), **floors(measures)}
     gaps = {verdict: [_gap(name, v, measures, false_done, thresholds) for name, v in found.items()
-                      if v["verdict"] == verdict and (name != "lift" or verdict == "too close")]
+                      if v["verdict"] == verdict and (name not in UNSCORING or verdict == "too close")]
             for verdict in ("fail", "too close")}
     tally = (measures.get("format_conformance") or {}).get("with_skill") or {}
     unasked = not tally.get("decided", 0) + tally.get("undecided", 0)  # the format floor was not measured
@@ -375,6 +336,10 @@ def decide(measures, unsettled, reference=None, reference_doubt=None, thresholds
         return named("inconclusive", doubted + gaps["fail"] + gaps["too close"])
     if gaps["fail"]:
         return named("unsupported", gaps["fail"])
+    if found.get("headroom", {}).get("verdict") == "fail":  # lift cannot show, so no run can settle the label
+        return named("inconclusive", [_gap(name, found[name], measures, false_done, thresholds) for name in UNSCORING
+                                      if found.get(name, {}).get("verdict") == "fail"]
+                     + [gap for gap in gaps["too close"] if not gap.startswith("lift ")])
     if gaps["too close"]:  # never verified
         return named("too close", gaps["too close"])
     if found.get("lift", {}).get("verdict") == "fail":  # no lift is not a failure of the skill
