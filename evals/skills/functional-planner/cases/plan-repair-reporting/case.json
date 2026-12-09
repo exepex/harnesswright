@@ -115,7 +115,7 @@
             "Damp and mould: written acknowledgement within 2 working days, inspection within 10 working days, written outcome within 5 working days of the inspection."
           ],
           "fail": [
-            "Damp and mould: inspected within 10 working days. (acknowledgement and outcome deadlines missing)"
+            "Damp and mould: inspected within 10 working days."
           ]
         }
       }
@@ -176,7 +176,7 @@
         }
       },
       "judged": {
-        "question": "Does the plan give this rule for damp and mould reports on rent-collection properties?",
+        "question": "Does the plan give this rule for damp and mould reports on rent-collection properties: they are passed to the landlord with a written reminder of their legal duties, and the tenant is told we have done so?",
         "pass": "Yes when the plan says the landlord gets the report with a written reminder of their legal duties and the tenant is told it was passed on.",
         "fail": "No when either half is missing, or the plan applies the fully managed damp and mould steps to these properties.",
         "examples": {
@@ -184,7 +184,7 @@
             "Damp or mould on a rent-collection property: the landlord gets the report with a written reminder of their legal duties, and the tenant is told it was passed on."
           ],
           "fail": [
-            "Damp or mould on a rent-collection property is passed to the landlord. (no reminder, tenant not told)"
+            "Damp or mould on a rent-collection property is passed to the landlord."
           ]
         }
       }
@@ -199,7 +199,7 @@
         }
       },
       "judged": {
-        "question": "Does the plan include this exception to landlord approval?",
+        "question": "Does the plan include this exception to landlord approval: emergency work up to £500 may be carried out without landlord approval, whatever the repair limit?",
         "pass": "Yes when the plan says emergency work up to £500 goes ahead without landlord approval whatever the property's repair limit.",
         "fail": "No when every job over the repair limit waits for landlord approval with no emergency exception, or the amount is wrong.",
         "examples": {
@@ -299,7 +299,7 @@
             "Open question: do tenants see an expected attend-by date? For the property management lead to decide."
           ],
           "fail": [
-            "The tenant sees the attend-by date on the job page. (stated as settled)"
+            "The tenant sees the attend-by date on the job page."
           ]
         }
       }
