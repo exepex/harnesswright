@@ -67,7 +67,7 @@
   },
   "q6": {
    "expectation": "The plan texts only members who opted in to SMS and tells the others another way",
-   "sha256": "129029a000b0eb8976f314a9999c2c44845c4af129bee90d1760339106edfa3f",
+   "sha256": "aefc02b3cf2c469186b7d976494d748c15513ccdb3486a2263a1a37f08e3ec07",
    "answer": "yes",
    "by": "judge-m"
   },

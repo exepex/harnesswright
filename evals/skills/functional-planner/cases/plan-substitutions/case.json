@@ -132,11 +132,12 @@
       },
       "judged": {
         "question": "Does the plan limit substitution text messages to members who opted in to SMS, with another way to be told for everyone else?",
-        "pass": "Yes when the plan says SMS is sent only to opted-in members and other members are told another way, for example by email.",
+        "pass": "Yes when the plan says SMS is sent only to opted-in members and other members are told another way, for example by email, or when the plan sends no text messages and tells every member another way.",
         "fail": "No when every member is texted, a swap depends on an SMS reply with no route for members without SMS, or SMS is used and opt-in is never mentioned.",
         "examples": {
           "pass": [
-            "Members who opted in to SMS get a text about each swap; everyone else gets an email."
+            "Members who opted in to SMS get a text about each swap; everyone else gets an email.",
+            "No texts go out about swaps; every member is emailed instead."
           ],
           "fail": [
             "Every member gets a text and replies YES or NO to each swap. (no opt-in, no other route)"
