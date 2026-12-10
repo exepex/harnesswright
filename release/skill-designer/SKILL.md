@@ -9,12 +9,12 @@ metadata:
   source-licence: Apache-2.0
   sourcing: adapted
   copied-ids: "CORE-SKILL-07, CORE-SKILL-18, CORE-SKILL-19, CORE-SKILL-20, CORE-SKILL-21, CORE-SKILL-22, CORE-SKILL-24, CORE-SKILL-25, CORE-SKILL-27, CORE-TEMPLATE-02, CORE-TEMPLATE-03, CORE-TEMPLATE-05, CORE-TEMPLATE-06, CORE-WORK-01, CORE-WORK-02, CORE-WORK-03, CORE-WORK-04, CORE-WORK-05, CORE-WORK-06, CORE-WORK-07, CORE-CATALOG-01, CORE-SKILL-01, CORE-SKILL-03, CORE-SKILL-05, CORE-SKILL-09, CORE-SKILL-10, CORE-SKILL-12, CORE-SKILL-13, CORE-SKILL-14, CORE-SKILL-15, CORE-SKILL-16, CORE-SKILL-17, CORE-SKILL-23, CORE-SKILL-26, CORE-SKILL-28, CORE-SKILL-29, CORE-WORK-08"
-  rulebook-version: "0.11.1"
-  content-hash: "805a514c35052330114c208ad818d3ea5d53eda2168ce0ca9f5e79d8a34d02f3"
+  rulebook-version: "0.11.2"
+  content-hash: "1b617797178c3d16cf031031620c6ca360e0905b49685d9e30f21303d9367649"
   size-floors: "15627"
-  size-rest: "29258"
+  size-rest: "29384"
 ---
-<!-- Generated from v2/skills/skill-designer/SKILL.tmpl.md at version 0.11.1. Do not edit. -->
+<!-- Generated from v2/skills/skill-designer/SKILL.tmpl.md at version 0.11.2. Do not edit. -->
 
 # Skill designer
 
@@ -560,8 +560,9 @@ Check: nothing the run needs is missing; the run folder holds `rules.md` and the
    compares; read a round marked `not comparable: setup changed` or `unknown` on its own, never as a regression,
    and with no `compared` list read every round alone.
    Stage 3 needs the label `verified` on the reference host. Otherwise the stage 2 test applies, and it is the only
-   one: the label's no-skill arm has at least 3 scored runs of every task case, and for an improvement the round
-   report lists the failed cases. When the test fails, treat the label file as missing.
+   one: the label's no-skill arm has at least 3 scored runs of every task case it can run, and for an improvement
+   the round report lists the failed cases. A case whose `situation` is `check-cannot-run` runs with the skill only
+   (doc 11), so it needs no no-skill runs. When the test fails, treat the label file as missing.
 3. The test reads only the label file and the round report. Goldens are kept by others and are not in the project:
    never search for them, and never stop because you see none. A project may hold only some of the cases, as
    samples; that is no reason to stop either.

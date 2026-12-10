@@ -118,8 +118,9 @@ Check: nothing the run needs is missing; the run folder holds `rules.md` and the
    compares; read a round marked `not comparable: setup changed` or `unknown` on its own, never as a regression,
    and with no `compared` list read every round alone.
    Stage 3 needs the label `verified` on the reference host. Otherwise the stage 2 test applies, and it is the only
-   one: the label's no-skill arm has at least 3 scored runs of every task case, and for an improvement the round
-   report lists the failed cases. When the test fails, treat the label file as missing.
+   one: the label's no-skill arm has at least 3 scored runs of every task case it can run, and for an improvement
+   the round report lists the failed cases. A case whose `situation` is `check-cannot-run` runs with the skill only
+   (doc 11), so it needs no no-skill runs. When the test fails, treat the label file as missing.
 3. The test reads only the label file and the round report. Goldens are kept by others and are not in the project:
    never search for them, and never stop because you see none. A project may hold only some of the cases, as
    samples; that is no reason to stop either.
