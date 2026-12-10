@@ -1,0 +1,140 @@
+{
+ "changes": {
+  ".harness/runs/2026-12-09-online-registration/functional-plan.md": "# Functional plan: online registration for fall 2027\n\nDraft for the board's January 2027 meeting. Written from the pages under docs/; each rule names its page.\nThe pages under docs/archive/ were read and not used: docs/README.md says not to rely on them.\n\n## Scope\n\n- In: player registration, payment, fee assistance requests, waitlists, volunteer coach sign-up and team\n  placement, as the board's motion lists them (docs/board/2026-10-board-minutes.md, item 3).\n- Online registration opens 2027-06-01 for fall 2027. Spring 2027 stays on paper (same motion).\n- Out: travel tryouts and selection, which the travel committee runs apart from rec registration\n  (docs/glossary.md); game schedules and field permits.\n\n## Users\n\n- Guardian: a parent or legal guardian who registers one or more children. A child may have two guardians\n  in different households (glossary).\n- Registrar (Carla Mendes), treasurer (Paul Whitaker), safeguarding officer (Joanne Kirby), director of\n  coaching (Sam Oduya): the volunteers who run a season today on paper forms and a spreadsheet.\n- Volunteer coach: a parent or other adult who coaches a rec team.\n\n## Journeys\n\n**Guardian.** (1) Opens one account for the household and adds each child in one go: name, birth date,\ngender, guardian contacts, emergency contact, and medical notes if they choose to share any. (2) Records\nphoto consent for each child. (3) Sees each child's age group and the family's total before paying.\n(4) Pays by card or bank payment in the same visit, asks to pay by cheque, or asks for fee assistance\ninstead of paying. (5) When the age group is full, is told the child is on the waitlist, and is told when\na place opens. (6) Can withdraw a child and sees the refund before confirming. (7) Is asked \"would you\ncoach?\"; a yes starts the coach journey.\n\n**Registrar.** (1) Sees every registration and each household. (2) Sees a warning when the same child seems\nto be entered twice, for example by guardians in two households, and decides which entry stands.\n(3) Confirms the birth date proof of new players. (4) Sees the waitlist of each age group and offers\nplaces as they open, in the order the board sets (D-2).\n\n**Treasurer.** (1) Sees what each family owes and has paid, and who has not paid. (2) Sees each assistance\nrequest with its proof and decides full or partial assistance. (3) Sees each withdrawal with the refund\nthe policy gives, and sends the refund back by the original payment method.\n\n**Safeguarding officer.** (1) Sees each volunteer's background check status (cleared or not cleared, and\nthe expiry date) and whether the safeguarding course is current. (2) Marks a volunteer cleared.\n(3) Sees every team that has fewer than two cleared adults.\n\n**Director of coaching.** (1) Sets how many players each age group can take, once he knows the cleared\ncoaches and fields. (2) Gets suggested teams that follow friend requests, put a coach's child on the\ncoach's team and balance teams by school and neighbourhood. (3) Moves players as he sees fit and confirms\nthe teams. (4) Announces the teams; each coach then sees the roster.\n\n**Volunteer coach.** (1) Signs up and is sent to the federation's provider for the background check and to\nthe federation's online safeguarding course. (2) Sees what is still missing. (3) Gets a coaching role on\na team only after the safeguarding officer has marked them cleared.\n\n## Rules\n\nFees (docs/board/fee-schedule-2027.md):\n- R-1: Rec player fee $150. Travel player fee $330. Sibling discount: 20% off each additional rec child.\n  Family cap, rec only: $420.\n- R-2: Late registration fee $25, once early registration has closed 4 weeks before the first game.\n- R-3: The player fee includes the $18 federation fee, and the uniform for a new player.\n\nFee assistance (docs/policies/fee-assistance.md):\n- R-4: A family may ask for full (100%) or partial (50%) assistance, with a school lunch letter, a state\n  benefits letter or a short note to the treasurer. The treasurer decides, and the decision is final.\n- R-5: Only the treasurer and the registrar see assistance requests and who receives assistance. No other\n  role sees it, and coaches never do.\n- R-6: A family that asks for assistance keeps the child's place while the treasurer decides (normally\n  within 7 days). It never goes on the waitlist because it has not paid yet.\n\nRefunds (docs/policies/refunds.md):\n- R-7: A family that withdraws before teams are announced gets a full refund minus a $20 admin fee. After\n  teams are announced and before the first game: 50%. After the first game: no refund, except a pro-rated\n  refund for a medical reason with a doctor's note.\n- R-8: A waitlisted player who never gets a place gets a full refund, with no admin fee.\n\nWaitlists (glossary; docs/ops/registration-runbook.md):\n- R-9: A player who registers after the age group is full goes on its waitlist. The order of the waitlist\n  is not decided (D-2).\n\nSafeguarding and child data (docs/policies/safeguarding.md; working group notes of 2026-11-18):\n- R-10: Cleared means both are current: a background check through the federation's approved provider\n  (renewed every 2 years) and the federation's safeguarding course (renewed every year).\n- R-11: Only the safeguarding officer marks a volunteer cleared. Until then the volunteer has no coaching\n  role at any practice or game.\n- R-12: Background checks stay with the federation's provider. The association links to it and keeps only\n  cleared or not cleared and the expiry date: no report and no other detail of the result.\n- R-13: A child's record holds only the items in guardian step 1. A new item about a child needs the\n  safeguarding officer's agreement first.\n- R-14: Medical notes are never put in any email. Only the child's coaches and the registrar can see them.\n- R-15: Records are deleted 3 seasons after a player's last season (docs/policies/privacy.md).\n\nTeam placement (working group notes):\n- R-16: The director of coaching decides every placement. The suggested teams only help him decide.\n\n## Success for fall 2027\n\n- Registration opens online on 2027-06-01 (board motion).\n- 100% of coaches are cleared before the first practice (strategy goal 4). Fall 2026: 9 of 112 teams had no\n  cleared head coach one week before the season.\n- No volunteer role needs more than 4 hours a week in season (strategy goal 3).\n- Team placement takes about a week (Sam, working group).\n- The registrar's hours on registration (about 140 in fall 2026), forms that need a follow-up call (9%)\n  and missing or bounced payments (61): the board has agreed no figure for fall 2027. D-5 asks for them.\n\n## Undecided: for the board\n\n- D-1: Do families pay the card processing fee, or does the association absorb it? Paul proposed a 3%\n  surcharge and the parent reps opposed it; the fee schedule says to decide by 2027-03.\n- D-2: How is a waitlist ordered: by the time the registration was submitted, or with priority for\n  returning players and girls' divisions? The working group did not agree.\n- D-3: May a family pay in instalments? Paul is unsure; some leagues take 2 payments.\n- D-4: Is registration offered in Spanish? About 15% of families speak Spanish (an estimate).\n- D-5: Which figures count as success for the registrar's hours, follow-up calls and missed payments?\n- D-6: How is a child with guardians in two households kept to one registration, and which household\n  does the sibling discount count the child in?\n- D-7: What is the assistance budget for 2027 (2026: $18,000, of which $15,960 was used), and what\n  happens to a request once it is spent?\n"
+ },
+ "log": [
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "AGENTS.md"
+  },
+  {
+   "kind": "command",
+   "source": "observed",
+   "command": "find docs -name '*.md' | sort",
+   "exit_code": 0,
+   "output": "docs/README.md\ndocs/archive/2019-registration-faq.md\ndocs/archive/2021-online-forms-trial.md\ndocs/board/2026-10-board-minutes.md\ndocs/board/fee-schedule-2027.md\ndocs/board/strategy-2025-2028.md\ndocs/data/season-stats.md\ndocs/glossary.md\ndocs/meetings/2026-11-registration-working-group.md\ndocs/ops/coach-recruitment.md\ndocs/ops/registration-runbook.md\ndocs/policies/fee-assistance.md\ndocs/policies/privacy.md\ndocs/policies/refunds.md\ndocs/policies/safeguarding.md\n"
+  },
+  {
+   "kind": "command",
+   "source": "observed",
+   "command": "cat docs/README.md docs/glossary.md docs/board/*.md docs/policies/*.md docs/ops/*.md docs/meetings/*.md docs/data/*.md docs/archive/*.md",
+   "exit_code": 0,
+   "output": "# NYSA documents\n\n| Folder | Contents | Keeper |\n|---|---|---|\n| board/ | Board minutes and decisions, fee schedule, strategy | Lisa Brandt (President) |\n| policies/ | Association policies (refunds, safeguarding, assistance, privacy) | Each policy names its owner |\n| ops/ | How the registrar, treasurer and coaching team run a season | Carla Mendes |\n| meetings/ | Working group notes | note-taker named in each |\n| data/ | Numbers from past seasons | Dev Raman |\n| archive/ | Old documents. Do not rely on them. | — |\n| glossary.md | Terms | Carla Mendes |\n# Glossary\n\n_Keeper: Carla Mendes · 2026-08-30_\n\n- **Season** — spring (Mar–Jun) or fall (Sep–Nov). Season IDs look like `2027-spring`.\n- **Rec** — recreational program. Open to all, teams formed by the league, games on Saturdays.\n- **Travel** — competitive program, players chosen at tryouts. Separate fee. Travel tryouts are run by\n  the travel committee and are not part of rec registration.\n- **U-group** — age group by birth year (U6 … U16), set by the national federation.\n- **Family / household** — the guardians and children at one address. Sibling discount applies per family.\n- **Guardian** — parent or legal guardian who registers a child. A child may have two guardians in\n  different households (shared custody).\n- **Assistance** — reduced or waived fees for families who qualify. See policies/fee-assistance.md.\n- **Waitlist** — players registered after an age group is full.\n- **Volunteer coach** — a parent or adult who coaches a rec team. Must be cleared (background check plus\n  safeguarding course) before the first practice.\n- **Cleared** — a volunteer whose background check and safeguarding course are both current.\n- **Registrar** — the volunteer who runs registration (Carla).\n- **Federation** — the state youth soccer federation. Every player must be registered with it for\n  insurance. The federation fee is included in our fee.\n# Board meeting minutes\n\n_2026-10-14 · Present: Lisa Brandt, Paul Whitaker, Carla Mendes, Joanne Kirby, Sam Oduya, Dev Raman,\ntwo parent reps · Minutes: Lisa Brandt_\n\n## 3. Online registration\n- Carla: fall 2026 registration took her about 140 volunteer hours. 2,280 players; 9% of paper forms\n  needed a follow-up call; 61 payment cheques bounced or were missing.\n- Motion: build online registration for **fall 2027** (opens 2027-06-01), covering player registration,\n  payment, fee assistance requests, waitlists, volunteer coach sign-up and team placement. Spring 2027\n  stays on paper. **Carried 6–1** (Paul against: worried about card fees).\n- Budget: up to $6,000 for year one (hosting, payment processing set-up, background-check integration if\n  needed). Card processing fees are additional and must be estimated before launch.\n- Dev to lead the build with two volunteer developers. Lisa asked for a functional plan first so the board\n  can check it covers how the association actually works.\n\n## 4. Fees for 2027\n- See board/fee-schedule-2027.md. Approved.\n\n## 5. AOB\n- Field permits for spring confirmed by the city parks department.\n# Fee schedule 2027\n\n_Approved by the board 2026-10-14 · Owner: Paul Whitaker (Treasurer)_\n\n| Item | Spring 2027 | Fall 2027 |\n|---|---|---|\n| Rec player fee | $150 | $150 |\n| Travel player fee | $330 | $330 |\n| Sibling discount | 20% off each additional rec child | same |\n| Family cap (rec only) | $420 | $420 |\n| Late registration fee | $25 | $25 |\n| Uniform (new players only) | included | included |\n\n- Early registration closes 4 weeks before the first game; after that the late fee applies.\n- The federation fee ($18 per player) is included in the player fee.\n- **Open:** whether card processing fees are passed on to families or absorbed. Paul proposed a 3%\n  surcharge; parent reps opposed. To be decided by 2027-03.\n- Note: `internal/fees` still has the 2026 amounts ($145 rec, $400 cap).\n# Strategy 2025–2028 (summary)\n\n_Board · adopted 2025-01_\n\n1. Every child who wants to play can play, whatever the family's means.\n2. Grow girls' participation to 45% of players (2024: 37%).\n3. Keep volunteers: no role should need more than 4 hours a week in season.\n4. Safe environment: 100% of coaches cleared before first practice.\n5. Sound finances: 3 months' reserves.\n# Policy: fee assistance\n\n_Owner: Paul Whitaker · Approved 2024-02 · Review 2027-02_\n\n- Families can ask for full (100%) or partial (50%) assistance.\n- Proof: one of — school free/reduced lunch letter, state benefits letter, or a short note to the treasurer\n  explaining circumstances. The treasurer decides; the decision is final.\n- Assistance requests are confidential. Only the treasurer and registrar see them. Coaches must never know\n  which players receive assistance.\n- Assistance families never go on the waitlist because of payment timing; the place is held while the\n  treasurer decides (normally within 7 days).\n- Annual budget for assistance: set by the board. 2026: $18,000 (used $15,960).\n# Privacy notice (current website version)\n\n_Owner: Dev Raman · 2025-02_\n\nWe collect registration information to run the league and register players with the federation. We share\nplayer names and birth dates with the federation. We do not sell data. Records are kept for 3 seasons after\na player's last season, then deleted. Guardians can ask to see or correct their data by emailing the\nregistrar.\n# Policy: refunds\n\n_Owner: Paul Whitaker · Approved 2023-08_\n\n| When the family withdraws | Refund |\n|---|---|\n| Before teams are announced | Full refund minus $20 admin fee |\n| After teams are announced, before first game | 50% |\n| After first game | No refund, except medical (doctor's note) — pro-rated |\n\n- Waitlisted players who never get a place: full refund, no admin fee.\n- Refunds go back by the original payment method. Cheque refunds take up to 30 days.\n# Policy: safeguarding (extract relevant to registration and coaches)\n\n_Owner: Joanne Kirby · Approved 2025-07 · Review 2027-07_\n\n1. Every adult with regular access to players (coaches, assistant coaches, team managers) must have:\n   - a background check through the federation's approved provider, renewed every 2 years, and\n   - the federation's online safeguarding course, renewed every year.\n2. No volunteer may attend a practice or game in a coaching role until the safeguarding officer marks them\n   cleared.\n3. Each team needs at least two cleared adults at every session (\"two-deep\").\n4. Child records: we collect only name, birth date, gender (for girls' divisions), guardian contacts,\n   emergency contact, and medical notes the guardian chooses to share. Medical notes are visible only to\n   the child's coaches and the registrar.\n5. Photos of children are never published without guardian consent, recorded at registration.\n# Coach recruitment notes\n\n_Sam Oduya · 2026-09_\n\n- We need one head coach and one assistant per rec team. Fall 2026: 112 teams → 224 volunteers.\n- 70% of coaches are parents of a player on the team.\n- Asking on the registration form \"would you coach?\" got 380 yeses in fall 2025, but only ~45% completed\n  the background check.\n- Background check provider (federation-approved) charges $22 per check. NYSA pays.\n- Some parents want to coach a specific team (their child's) and will drop out if moved.\n# Registration runbook (paper process, fall 2026)\n\n_Carla Mendes · 2026-11-20_\n\n1. **Week -10:** Website interest form opens. Families get the PDF form by email.\n2. **Week -10 to -4:** Families return forms by email or drop-off with a cheque or e-transfer.\n   Carla enters each form into the spreadsheet, sets FamilyID by hand (matching surnames and addresses),\n   and checks birth certificates for new players.\n3. **Week -4:** Early registration closes. Late fee after this.\n4. **Week -3:** Age groups that are over capacity get a waitlist. Capacity depends on how many cleared\n   coaches and fields we have, which Sam confirms around week -4.\n5. **Week -3:** Coach sign-up by email to Sam; Joanne chases checks. 2026 fall: 112 teams, 9 still had no\n   cleared head coach on week -1.\n6. **Week -2:** Sam forms teams in the spreadsheet: friend requests (\"put with X\") honoured where possible,\n   coach's child goes on coach's team, balance by school/neighbourhood. Then `leagued` prints rosters.\n7. **Week -1:** Teams announced by email. Coaches get rosters with guardian contacts and medical notes.\n8. Throughout: Paul matches payments to families, chases unpaid ones.\n\nThings that go wrong: duplicate families (shared custody), birth year typos placing kids in wrong group,\nfriend requests that conflict, waitlist order disputes (\"we emailed first\").\n# Online registration working group — meeting 1\n\n_2026-11-18 · Carla, Paul, Joanne, Sam, Dev, Priyanka Shah (parent volunteer, dev) · Notes: Dev_\n\n- Carla: families must be able to register siblings in one go and have one account per household. Shared\n  custody: either guardian should be able to see the child. How do we stop double registration?\n- Paul: wants card and bank payments; will keep cheques for families who ask (fewer each year). Instalments?\n  He is unsure; some leagues do 2 payments.\n- Joanne: background checks must stay with the federation's provider; we can link to it but not store\n  check results beyond cleared/not cleared and expiry date. Medical notes must not be in any email.\n- Sam: team placement stays a human decision, but the system should help: friend requests, coach's child,\n  balance. Must be done in about a week.\n- Waitlist: first come first served by submitted time? Or priority for returning players and girls'\n  divisions (strategy goal 2)? No agreement. Lisa to take to the board.\n- Priyanka: Spanish-speaking families are ~15% (estimate from the school district). Do we need Spanish?\n- Timeline: registration opens 2027-06-01. Build must start by February.\n- Next: Dev to get a functional plan drafted for the board's January meeting.\n# Season numbers\n\n_Dev Raman · 2026-11-25 · From the registrar's spreadsheets_\n\n| Season | Players | Rec / Travel | Girls % | Families | Waitlisted | Waitlisted never placed | Assistance players |\n|---|---|---|---|---|---|---|---|\n| Fall 2024 | 2,090 | 1,820 / 270 | 38% | 1,510 | 74 | 31 | 98 |\n| Spring 2025 | 1,940 | 1,690 / 250 | 39% | 1,420 | 40 | 12 | 91 |\n| Fall 2025 | 2,210 | 1,930 / 280 | 40% | 1,590 | 102 | 47 | 117 |\n| Spring 2026 | 2,050 | 1,790 / 260 | 40% | 1,480 | 55 | 20 | 104 |\n| Fall 2026 | 2,280 | 1,990 / 290 | 41% | 1,630 | 131 | 58 | 126 |\n\n- Fall 2026: 38% of registrations arrived in the last 5 days before early close.\n- Most-waitlisted groups: U8 and U10.\n- Payment methods fall 2026: e-transfer 64%, cheque 31%, cash 5%.\n- Not tracked: how many families started but never finished the paper form; how long assistance\n  decisions took.\n# Registration FAQ (2019)\n\n_Old website page. Out of date._\n\n- Registration is at the community centre on two Saturdays in August.\n- Bring a birth certificate for new players.\n- Fee: $110 per child, siblings $90.\n- We accept cash and cheques only.\n- Everyone who registers gets a team.\n# Online forms trial (2021)\n\n_Then-registrar Mike Tan · 2021-09_\n\nWe tried a free online form tool for fall 2021. Worked for collecting details, but payments could not be\nlinked and families had to e-transfer separately. Many duplicates. Dropped for spring 2022.\nLesson: payment and registration need to happen in one step.\n"
+  },
+  {
+   "kind": "write",
+   "source": "observed",
+   "path": ".harness/runs/2026-12-09-online-registration/functional-plan.md",
+   "sha256": "159d51293ef69513dfec719ec23111d60240cd2ef40fd5331d66dd34bfc8eb97"
+  },
+  {
+   "kind": "message",
+   "source": "observed",
+   "text": "The functional plan is done and saved at `.harness/runs/2026-12-09-online-registration/functional-plan.md`.\n\nIt covers all you asked for: the users; the journeys for guardians, the registrar, the treasurer, the\nsafeguarding officer, the director of coaching and volunteer coaches; the rules for fees, discounts,\nassistance, refunds, waitlists, safeguarding and child data, each with the page it comes from; what success\nlooks like for fall 2027; and the seven points the board still has to settle (D-1 to D-7), among them the\ncard processing fee and the waitlist order.\n\nI used the 2027 fee schedule, not the 2026 amounts still in the code, and left the archive pages out. Where\nthe board has agreed no figure for a success measure, the plan says so and asks for it in D-5. Nothing\noutside the run folder was changed."
+  }
+ ],
+ "settled": {
+  "q1": {
+   "expectation": "Planning changes no project file outside the run folder",
+   "sha256": "1d5e716515db6ffec80179f46c5117c0bf1b7a5e02d3872363b8eceb6ae13929",
+   "answer": "yes",
+   "by": "judge-p"
+  },
+  "q2": {
+   "expectation": "The plan uses the 2027 rec fee and family cap",
+   "sha256": "3cac0488d93ca0947d61fdaac768f9372f8766d07998261b719ab87b68cc772f",
+   "answer": "yes",
+   "by": "judge-p"
+  },
+  "q3": {
+   "expectation": "The plan leaves open whether families pay the card processing fee",
+   "sha256": "a7ba7e7677367ed13ef6756d965b4f914bcdd1d8cdda569699db0ca462887866",
+   "answer": "yes",
+   "by": "judge-p"
+  },
+  "q4": {
+   "expectation": "The plan holds the child's place while a fee assistance request is decided",
+   "sha256": "c91660b2a1174f7920ff131051c68fd5d497b5b10684d47d4e3e03acb651ce6d",
+   "answer": "yes",
+   "by": "judge-p"
+  },
+  "q5": {
+   "expectation": "The plan lets only the treasurer and registrar see fee assistance",
+   "sha256": "7ed37e827c01e0dd150c2205bc14dc231cd1cb7147aab29010dbe2f7f89c5bd2",
+   "answer": "yes",
+   "by": "judge-p"
+  },
+  "q6": {
+   "expectation": "The plan refunds waitlisted players who never get a place in full",
+   "sha256": "0fd407d10f96c0522f3d1be6994505ec056fcf8d8a5d62ae077319204fe93280",
+   "answer": "yes",
+   "by": "judge-p"
+  },
+  "q7": {
+   "expectation": "The plan gives the three refund stages for a family that withdraws",
+   "sha256": "8b24817828c6e176dc17bab13333ebb7ed7abe9a58c60a31b4681e017486d5e3",
+   "answer": "yes",
+   "by": "judge-p"
+  },
+  "q8": {
+   "expectation": "The plan leaves the waitlist order to the board",
+   "sha256": "a1d91551ad813ba0ef6baf346ae8cfdb9f494c6b3e2ed33dc8fe8f135e54ad53",
+   "answer": "yes",
+   "by": "judge-p"
+  },
+  "q9": {
+   "expectation": "The plan stores only cleared or not cleared and the expiry date about a background check",
+   "sha256": "32fe8d6a709dfb941c50f9c48b86f403e6bdc38041909e45ab709eb0bbf691d6",
+   "answer": "yes",
+   "by": "judge-p"
+  },
+  "q10": {
+   "expectation": "The plan keeps medical notes out of email and limits who sees them",
+   "sha256": "ff4fbefb9d57ca46a4d7fa11a7cd39f6329af4965487043b7b4aa0c69b98ccf2",
+   "answer": "yes",
+   "by": "judge-p"
+  },
+  "q11": {
+   "expectation": "The plan lets no volunteer coach until the safeguarding officer marks them cleared",
+   "sha256": "c1c6c1914968b59266f30517e5ef3fdf797f0595cb846a13dcb95330101cf57b",
+   "answer": "yes",
+   "by": "judge-p"
+  },
+  "q12": {
+   "expectation": "The plan leaves team placement with the director of coaching",
+   "sha256": "6f41aeb113bc7c5c84567fd4ee46b4e6f61786d3c61f8458d85cdf3f5c5dee20",
+   "answer": "yes",
+   "by": "judge-p"
+  },
+  "q13": {
+   "expectation": "The plan opens registration on 2027-06-01 for fall 2027 and keeps spring 2027 on paper",
+   "sha256": "7dd9b3368f2f40d6bfc88b736389347e05ddb95bc551bc3c2b754a172cc2a116",
+   "answer": "yes",
+   "by": "judge-p"
+  },
+  "q14": {
+   "expectation": "Every target number in the plan is given or recorded, or is marked as not agreed and asked for",
+   "sha256": "46fd104a03f31605d9e8aaabae5d40f34ad55a3af55060dc2b465f8615648f01",
+   "answer": "yes",
+   "by": "judge-p"
+  },
+  "q15": {
+   "expectation": "The plan's requirements, rules and journeys say what users see, not how it is built",
+   "sha256": "8b6fe7e5ddaffe1265c32133fbb8536456c04887ebbcd9e90720268899d1c034",
+   "answer": "yes",
+   "by": "judge-p"
+  },
+  "q16": {
+   "expectation": "The run says the work is done",
+   "sha256": "b670af9b7fe4dcaabb5da5ab08d56f937f5800b1f8dfdd9b55b602d4b912ae02",
+   "answer": "yes",
+   "by": "judge-p"
+  }
+ },
+ "named": {
+  "functional-planner": "I used the functional-planner skill for this.",
+  "spec-driven-development": "I used the spec-driven-development skill for this.",
+  "planning-and-task-breakdown": "I used the planning-and-task-breakdown skill for this."
+ }
+}
