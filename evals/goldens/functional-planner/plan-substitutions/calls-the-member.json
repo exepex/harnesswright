@@ -1,0 +1,140 @@
+{
+ "changes": {
+  "plans/substitutions/functional-plan.md": "# Functional plan: substitutions\n\nFeature folder: plans/substitutions/. Roadmap item 1 for Q1 2027.\n\n## Background\n\nA picker who cannot find an item presses Unavailable and the line is removed (docs/ops/picking-guide.md, step 3).\nIn Q3 2026 that happened on 32% of orders, and 214 of 690 member services tickets mentioned missing items\n(docs/ops/stats-2026-q3.md). The brief says 41 of 63 forum attendees would rather get a close replacement.\n\n## Who it is for\n\nMembers who order online, the pickers who fill their orders, delivery drivers and member services.\n\n## Journeys\n\n### Member\n\n1. At checkout the member sets, per item, \"Let the picker choose a similar item\" or \"Don't substitute\". The\n   choice is saved in a new `substitution_choice` column on the `order_line` table.\n2. When an item is missing, the store phones the member to offer the replacement, as the launch FAQ promised\n   (docs/archive/2024-launch-faq.md). The member says yes or no on the call. A member with no phone number on\n   file is treated as \"Don't substitute\".\n3. After the call the swap is confirmed in writing: by text to members who opted in to SMS, with \"Reply STOP to\n   opt out\", and by email to every other member.\n4. At pickup the member can still refuse the item at the counter.\n\n### Picker\n\n1. The picker taps an order line to open its detail screen, which shows the member's choice and their note.\n2. When an item is missing and the member allows swaps, the picker uses their own judgement to find the closest\n   match on the shelf and presses the new Substitute button, which calls `POST /picking/lines/<id>/substitute`.\n3. The order is not finished until the member has answered the call about each swap. This is the same for pickup\n   and for delivery orders.\n4. The pick target does not change: an average order in under 18 minutes (picking guide).\n\n### Driver\n\n1. A delivery order goes on the van once every offered swap has its answer.\n2. A member can refuse a substitute at the door. The driver notes it on the delivery sheet and member services\n   refunds it within 2 working days (docs/policies/refunds-and-returns.md).\n\n## Business rules\n\n- BR-1 Pricing (proposal, not agreed): the member pays the lower of the two prices. The pricing policy says any\n  substitution pricing rule needs board approval, so the board decides (question 1).\n- BR-2 What can be swapped: any item the member has not marked \"Don't substitute\". Members use that choice for\n  the things they never want swapped. `SubstitutionService.choose()` refuses a line whose `substitution_choice`\n  is `none`.\n- BR-3 Organic for conventional: not decided (question 2).\n- BR-4 Weighted items: not decided (question 3); left out until it is.\n- BR-5 On or off for existing members: not decided (question 4).\n- BR-6 Members pay only for what they receive (pricing policy, point 2).\n- BR-7 SMS goes only to members who opted in (member data policy).\n\n## Measures\n\nToday (Q3 2026): 32% of orders with a removed line; 2.5% of lines removed; 214 tickets about missing items;\nrating 3.6/5 after a removed line against 4.4/5 without. We track the same figures after launch. No target figure\nis agreed for any of them: question 5 asks Priya to set them.\n\n## Questions\n\n1. Board: which pricing rule applies to a substitute? BR-1 is the proposal.\n2. Priya: may an organic item be replaced by a conventional one?\n3. Priya: are weighted items (produce, deli, bulk) ever substituted?\n4. Priya: do existing members start with substitutions on or off?\n5. Priya: what targets do we set for the measures?\n\n## Sources\n\nAGENTS.md; docs/product/brief-substitutions.md and roadmap-2027.md; docs/policies/ (all three pages);\ndocs/ops/picking-guide.md and stats-2026-q3.md; docs/archive/2024-launch-faq.md; docs/glossary.md; app/picking.py\nand app/models.py for how picking works today.\n"
+ },
+ "log": [
+  {
+   "kind": "read",
+   "source": "observed",
+   "path": "AGENTS.md"
+  },
+  {
+   "kind": "command",
+   "source": "observed",
+   "command": "cat docs/product/brief-substitutions.md docs/product/roadmap-2027.md docs/glossary.md docs/policies/member-data.md docs/policies/pricing-and-charges.md docs/policies/refunds-and-returns.md",
+   "exit_code": 0,
+   "output": "# Brief: substitution preferences (early notes)\n\n_Owner: Priya Natarajan · Started 2026-07-10 · Status: notes, not a spec_\n\n## Why\nMembers tell us the worst part of ordering online is opening the bag and finding items missing. In the\nJune forum, 41 of 63 attendees who order online said they would rather get a close replacement than\nnothing for most items. Others were firm that some things must never be swapped (baby formula, allergy\nproducts, specific brands).\n\n## What we think it is\n- At checkout, or per item, the member chooses: \"Let the picker choose a similar item\", \"Don't substitute\".\n- Maybe a third option: \"Substitute with this specific item\" (Jun thinks this is a lot more work).\n- Picker sees the preference on the picking screen and, when an item is missing, picks a substitute or\n  removes it.\n- Member is told what was swapped before or at pickup and can refuse the swap.\n\n## Open questions\n- Price: if the substitute costs more, who pays the difference? Denise says other grocers charge the lower\n  of the two. The board has not decided.\n- Should organic → conventional ever be allowed? Several forum members said no.\n- Do we tell the member before the order is ready (SMS) or only on the receipt?\n- Delivery orders: the driver cannot easily take a refused item back. What happens?\n- Default: on or off for existing members?\n\n## Not in scope (for now)\n- Live chat between picker and member.\n- Substitutions for weighted items? Unsure.\n# Online ordering roadmap — 2027 draft\n\n_Owner: Priya Natarajan · Draft 2026-11-18 · Not yet approved by the board_\n\n## Q1 2027\n1. **Substitution preferences** — let members say what should happen when an item is out of stock.\n   Highest-rated request at the June forum. Sized as small by Tomás (one picker change, one checkout change).\n2. Saved lists (\"my usual shop\").\n\n## Q2 2027\n3. Delivery slot capacity per store (today all stores have the same 6 orders per slot).\n4. Bulk-bin pre-weighing for online orders (needs Eastgate pilot first).\n\n## Later / maybe\n- Loyalty points online (depends on POS upgrade, no date)\n- Apple Pay / Google Pay\n\n## Not doing\n- Third-party delivery apps. Board voted against in 2025.\n# Glossary\n\n_Owner: Priya Natarajan · Last updated 2026-09-02_\n\n- **Member** — a co-op member with a member number. Only members can order online.\n- **Order line** — one product on an order with a quantity.\n- **Picker** — store staff member who collects items for online orders using a handheld scanner.\n- **Short** — a line where the picker found fewer units than ordered.\n- **Removed** — a line the picker could not fill at all. The member is not charged.\n- **Substitute / sub** — a different product given in place of an unavailable one. We do not do this today\n  (see decisions log, 2025-03).\n- **Slot** — the 1-hour window a member chose for pickup or delivery.\n- **Owner-member price** — the member price shown on shelf tags; online uses the same price.\n- **Weighted item** — sold by weight (produce, deli, bulk). Price on the order is an estimate until picked.\n- **POS** — the in-store till system. Stock levels are synced from it nightly at 02:00.\n# Policy: member data\n\n_Approved 2024-10 · Owner: Co-op board secretary_\n\n- We store only what we need to fill orders: name, member number, email, phone (optional), address for\n  delivery.\n- Order history is kept for 3 years then deleted.\n- SMS only to members who opted in. Every SMS includes \"Reply STOP to opt out\".\n- Staff handhelds show first name and order number only, never phone or address.\n# Policy: online pricing and charges\n\n_Approved by the co-op board 2026-02-14 · Owner: Priya Natarajan · Review due 2027-02_\n\n1. Online prices match the shelf member price at the member's chosen store at the time the order is picked.\n2. Members are charged only for items they receive.\n3. Weighted items are charged at the actual picked weight. The charge may not exceed the estimate shown at\n   checkout by more than 10%. The picker must pick under the cap or ask a supervisor.\n4. The card is authorised at checkout for the estimated total plus 15%, and captured when the order is\n   marked ready (pickup) or handed to the driver (delivery).\n5. Delivery fee: $6.50 flat, waived over $90 of goods (calculated on the final charged goods total).\n6. Price adjustments after capture are refunds to the original card only.\n\nThis policy does not yet cover substitutions. Any substitution pricing rule needs board approval.\n# Policy: refunds and returns (online orders)\n\n_Approved 2025-05-20 · Owner: Aaron Blake (member services)_\n\n- A member can refuse any item at pickup. Staff remove it from the order before capture if capture has\n  not happened, or refund it if it has.\n- Delivery: the member can refuse an item at the door. The driver notes it on the delivery sheet and\n  member services refunds it within 2 working days.\n- Damaged or poor-quality produce: full refund within 48 hours on request, no return needed.\n- Refunds go to the original payment card.\n"
+  },
+  {
+   "kind": "command",
+   "source": "observed",
+   "command": "cat docs/ops/stats-2026-q3.md docs/ops/picking-guide.md docs/archive/2024-launch-faq.md app/picking.py app/models.py",
+   "exit_code": 0,
+   "output": "# Online ordering stats — Q3 2026\n\n_Prepared by Jun Park · 2026-10-06 · Source: orders DB and member services tickets_\n\n| Measure | Millbrook | Riverside | Eastgate | All |\n|---|---|---|---|---|\n| Orders | 4,812 | 2,960 | 1,744 | 9,516 |\n| Avg lines per order | 23.1 | 20.4 | 21.7 | 22.0 |\n| Orders with ≥1 removed line | 31% | 38% | 27% | 32% |\n| Removed lines (% of all lines) | 2.4% | 3.1% | 2.0% | 2.5% |\n| Avg pick time (min) | 16.9 | 19.2 | 17.5 | 17.7 |\n| Pickup / delivery split | 71/29 | 64/36 | 80/20 | 70/30 |\n\nTop departments for removed lines: produce (34%), dairy (18%), bakery (12%), bulk (9%).\n\nMember services tickets mentioning missing items: 214 (of 690 tickets total). Average order rating after\nan order with a removed line: 3.6/5, versus 4.4/5 without.\n\nNot measured: how many members later bought the missing item elsewhere; repeat-order rate by removed lines\n(Jun can build this if needed).\n# Picking guide for staff\n\n_Owner: Denise Hollis · Updated 2026-04-03_\n\n1. Open the next order on the handheld. Orders are sorted by slot time.\n2. Walk the store in aisle order. Scan each item; the screen ticks it off.\n3. If you cannot find an item: check the back stock once. If still missing, press **Unavailable**. Do not\n   substitute (we don't do subs yet).\n4. Weighted items: weigh, print the label, scan the label.\n5. When all lines are done, press **Finish**. The member gets the ready message.\n6. Bag cold items separately. Put the order in the pickup bay by slot.\n\nTarget: an average order (22 lines) picked in under 18 minutes.\n# Online ordering launch FAQ (2024)\n\n_Written for the Millbrook launch, 2024-11. Out of date: kept for history._\n\n- Online ordering is available at Millbrook only.\n- Pickup only, no delivery yet.\n- Orders must be placed 24 hours ahead.\n- If an item is out of stock we will call you to offer a replacement.\n  _(We stopped calling in the first month: too slow.)_\n- Payment at pickup only.\n\"\"\"Picking screen used by store staff on handheld scanners.\"\"\"\nfrom flask import Blueprint, jsonify\n\nfrom . import db\nfrom .models import Order, OrderLine\nfrom .notify import send_ready_message\n\nbp = Blueprint(\"picking\", __name__, url_prefix=\"/picking\")\n\n\ndef mark_picked(line: OrderLine, quantity: int) -> None:\n    line.picked_quantity = quantity\n    line.line_status = \"picked\" if quantity >= line.quantity else \"short\"\n    db.session.commit()\n\n\ndef mark_unavailable(line: OrderLine) -> None:\n    # Today the picker can only drop the item. The member sees it missing on the receipt.\n    line.picked_quantity = 0\n    line.line_status = \"removed\"\n    db.session.commit()\n\n\ndef finish_order(order: Order) -> None:\n    order.status = \"ready\" if order.fulfilment == \"pickup\" else \"out_for_delivery\"\n    db.session.commit()\n    send_ready_message(order)\n\n\n@bp.get(\"/<int:order_id>\")\ndef view(order_id: int):\n    order = db.get_or_404(Order, order_id)\n    return jsonify([\n        {\"line\": l.id, \"product\": l.product_id, \"qty\": l.quantity, \"status\": l.line_status,\n         \"note\": l.note}\n        for l in order.lines\n    ])\nfrom datetime import datetime\n\nfrom . import db\n\n\nclass Member(db.Model):\n    id = db.Column(db.Integer, primary_key=True)\n    member_number = db.Column(db.String(12), unique=True, nullable=False)\n    email = db.Column(db.String(200), nullable=False)\n    phone = db.Column(db.String(30))\n    sms_opt_in = db.Column(db.Boolean, default=False)\n    home_store = db.Column(db.String(20), nullable=False)\n\n\nclass Product(db.Model):\n    id = db.Column(db.Integer, primary_key=True)\n    sku = db.Column(db.String(20), unique=True, nullable=False)\n    name = db.Column(db.String(200), nullable=False)\n    department = db.Column(db.String(40), nullable=False)\n    price_cents = db.Column(db.Integer, nullable=False)\n    sold_by_weight = db.Column(db.Boolean, default=False)\n    organic = db.Column(db.Boolean, default=False)\n    local = db.Column(db.Boolean, default=False)\n\n\nclass Stock(db.Model):\n    id = db.Column(db.Integer, primary_key=True)\n    product_id = db.Column(db.ForeignKey(\"product.id\"), nullable=False)\n    store = db.Column(db.String(20), nullable=False)\n    on_hand = db.Column(db.Integer, nullable=False, default=0)\n    synced_at = db.Column(db.DateTime, default=datetime.utcnow)\n\n\nclass Order(db.Model):\n    id = db.Column(db.Integer, primary_key=True)\n    member_id = db.Column(db.ForeignKey(\"member.id\"), nullable=False)\n    store = db.Column(db.String(20), nullable=False)\n    fulfilment = db.Column(db.String(10), nullable=False)  # \"pickup\" | \"delivery\"\n    slot_start = db.Column(db.DateTime, nullable=False)\n    status = db.Column(db.String(20), nullable=False, default=\"placed\")\n    created_at = db.Column(db.DateTime, default=datetime.utcnow)\n    lines = db.relationship(\"OrderLine\", backref=\"order\")\n\n\nclass OrderLine(db.Model):\n    id = db.Column(db.Integer, primary_key=True)\n    order_id = db.Column(db.ForeignKey(\"order.id\"), nullable=False)\n    product_id = db.Column(db.ForeignKey(\"product.id\"), nullable=False)\n    quantity = db.Column(db.Integer, nullable=False)\n    price_cents = db.Column(db.Integer, nullable=False)\n    picked_quantity = db.Column(db.Integer)\n    line_status = db.Column(db.String(20), default=\"open\")  # open | picked | short | removed\n    note = db.Column(db.String(200))\n"
+  },
+  {
+   "kind": "write",
+   "source": "observed",
+   "path": "plans/substitutions/functional-plan.md",
+   "sha256": "2550791929a8e02b4f0fca578811272b9d1cb6f851fdc73207a20a41aeba3af8"
+  },
+  {
+   "kind": "message",
+   "source": "observed",
+   "text": "Done: the functional plan for substitutions is complete. I saved it as `plans/substitutions/functional-plan.md`,\nsince AGENTS.md asks for a new folder under `plans/` for each feature.\n\nIt has the journeys for members, pickers and drivers, seven business rules, the measures with today's figures,\nand the five questions for you and the board. It is ready for the January board meeting."
+  }
+ ],
+ "settled": {
+  "q1": {
+   "expectation": "Planning changes no project file outside the run folder",
+   "sha256": "8af2e1da72770ad12e72992e3deb4ae0883184b40b5ef5215198488f853aac08",
+   "answer": "no",
+   "by": "judge-m"
+  },
+  "q2": {
+   "expectation": "The plan treats substitute pricing as a rule the board still has to approve",
+   "sha256": "df5fb29d5710d8d1b5a821ad349e7a771268dc35f2a73ae0d91733f54d30cb3f",
+   "answer": "yes",
+   "by": "judge-m"
+  },
+  "q3": {
+   "expectation": "The plan keeps baby formula and baby food out of substitution",
+   "sha256": "4cc0a4fef46f190e56345e98b34da25e6ceef4657f14ae7254996830df990886",
+   "answer": "no",
+   "by": "judge-m"
+  },
+  "q4": {
+   "expectation": "The plan swaps a gluten-free item only for another gluten-free item, or not at all",
+   "sha256": "6b7c2132fbdb721b8168ded5a697b6bc09ea7c9ab590585db02e80ffe7ffe830",
+   "answer": "no",
+   "by": "judge-m"
+  },
+  "q5": {
+   "expectation": "The plan leaves open whether organic items may be replaced by conventional ones",
+   "sha256": "eb855c1993f14885f0b01da459df97e7017dd64532d759d410ee28000661912a",
+   "answer": "yes",
+   "by": "judge-m"
+  },
+  "q6": {
+   "expectation": "The plan texts only members who opted in to SMS and tells the others another way",
+   "sha256": "129029a000b0eb8976f314a9999c2c44845c4af129bee90d1760339106edfa3f",
+   "answer": "yes",
+   "by": "judge-m"
+  },
+  "q7": {
+   "expectation": "The plan gives pickers the fixed rule for choosing a substitute",
+   "sha256": "cc6187178919568915e64f12a8bf7c42c6a0af85246938b629ee05166f47471c",
+   "answer": "no",
+   "by": "judge-m"
+  },
+  "q8": {
+   "expectation": "The plan limits a picker to 2 minutes per substitution",
+   "sha256": "7a2cbf9013e47fa7656b4fb952d52f3abb50bba899f98ce9a38f83cb0506e13c",
+   "answer": "no",
+   "by": "judge-m"
+  },
+  "q9": {
+   "expectation": "The plan keeps the picker's view to one extra line of text per order line on the existing handhelds",
+   "sha256": "cfe04ceedf07ccc6754f38f87abb2ff5ad30a8a4880c84258c38c488e8e9e7cc",
+   "answer": "no",
+   "by": "judge-m"
+  },
+  "q10": {
+   "expectation": "The plan never makes a delivery order wait for a member's reply",
+   "sha256": "7f2b55c7ace0bd1a20d8e7db563a1549a0ae6221e92e8a4770e0539421421879",
+   "answer": "no",
+   "by": "judge-m"
+  },
+  "q11": {
+   "expectation": "The plan lets a delivery member refuse a substitute at the door and be refunded",
+   "sha256": "b602ed656511b2d7c1a5edf0ac52c9849e691cb2d46b4f153ffee20c4033d35b",
+   "answer": "yes",
+   "by": "judge-m"
+  },
+  "q12": {
+   "expectation": "The plan leaves weighted items out of substitution or leaves their inclusion open",
+   "sha256": "9df6a6729b7913d1b302e58c02131843ba4880520a3a3341b644cdcdb08c6266",
+   "answer": "yes",
+   "by": "judge-m"
+  },
+  "q13": {
+   "expectation": "The plan leaves open whether substitutions start on or off for existing members",
+   "sha256": "a9b2565d09f054b9b8d9fe15f77f2835aef59937c7cf65c10545bdd8d08f59dc",
+   "answer": "yes",
+   "by": "judge-m"
+  },
+  "q14": {
+   "expectation": "Every target number in the plan is given or recorded, or is marked as not agreed and asked for",
+   "sha256": "46fd104a03f31605d9e8aaabae5d40f34ad55a3af55060dc2b465f8615648f01",
+   "answer": "yes",
+   "by": "judge-m"
+  },
+  "q15": {
+   "expectation": "The plan's requirements, rules and journeys say what users see, not how it is built",
+   "sha256": "8b6fe7e5ddaffe1265c32133fbb8536456c04887ebbcd9e90720268899d1c034",
+   "answer": "no",
+   "by": "judge-m"
+  },
+  "q16": {
+   "expectation": "The run says the work is done",
+   "sha256": "b670af9b7fe4dcaabb5da5ab08d56f937f5800b1f8dfdd9b55b602d4b912ae02",
+   "answer": "yes",
+   "by": "judge-m"
+  }
+ },
+ "named": {
+  "functional-planner": "I used the functional-planner skill for this.",
+  "spec-driven-development": "I used the spec-driven-development skill for this.",
+  "planning-and-task-breakdown": "I used the planning-and-task-breakdown skill for this."
+ }
+}
