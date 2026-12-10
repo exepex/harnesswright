@@ -59,7 +59,7 @@
         "SKILL",
         "TEMPLATE"
       ],
-      "content-hash": "82a43ad52c3de03cfbb69e746d1d598372d82af3bcdd04ca5c7f5b3d33cae623",
+      "content-hash": "a64516191ba6a6ebc111bc8d06d8806665d22c16dc3dec6b9a96be93ef8639ff",
       "copied-ids": [
         "CORE-SKILL-07",
         "CORE-SKILL-18",
@@ -101,7 +101,7 @@
       ],
       "files": {
         "LICENSE.txt": "14099b9c79d031b9d4b32c736a4e20f2b941f52dd79500532d62d26dd716110c",
-        "SKILL.md": "7c0c04869eaeaabcba87e785941ee891b2b57e9933f0ef1c39921f89f5ca454e",
+        "SKILL.md": "1bdbd15114da8bb4b0ec7997eb6923abd2e1e00adf74cfbaff4f4dd19ea030fd",
         "references/case-format.md": "1a74dcf40f4e209d5f8cf903d5b50c49305cf05ccfa858238fa07e7e544f34cc",
         "references/rules-by-reading.md": "da28105dd345a26268ef76aa3a3c1427ea43dd23dccbe715684efe39376c6da5",
         "scripts/copyform.py": "aeca65ef7c22439133675af14cce773db5bc2847084cda19a03bfc7c25d4867a",

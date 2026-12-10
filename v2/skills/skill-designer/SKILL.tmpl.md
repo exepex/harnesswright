@@ -122,8 +122,8 @@ Check: nothing the run needs is missing; the run folder holds `rules.md` and the
    `check-cannot-run`, which runs with the skill only (doc 11), and for an improvement the round report lists the
    failed cases. When the test fails, treat the label file as missing.
 3. The test reads only the label file, the round report and each case's `situation`. Goldens are kept by others
-   and are not in the project: never search for them, and never stop because you see none. A project may hold only some of the cases, as
-   samples; that is no reason to stop either.
+   and are not in the project: never search for them, and never stop because you see none. A project may hold only
+   some of the cases, as samples; that is no reason to stop either.
 
 Check: you know the stage and why, from files you read.
 
