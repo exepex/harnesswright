@@ -6,7 +6,8 @@ round that asked it, the runs, extra runs included, and the goldens alike, and o
 each grader's accepted sheet, the sheets it gave in tries refused for their form (`offered`, `grader.given`) and the
 tie-breaker's. A page agrees on the question when every answer given to it there is the same; a page that fewer
 than two different graders answered says nothing about agreement and is left out, however often one of them
-answered. A slot's first try set aside for its remake (`runs.tries`) counts with its page. The goldens are
+answered. A slot's first try set aside for its remake counts with its kept grade, for each run of
+`made_runs` (the run gate's, `labels.with_extras`). The goldens are
 those every pass graded (`grades.golden_records`). The output gives the bar
 (`threshold`, `AGREEMENT`) and the share of agreed pages over the same pages of every question (`overall`), the label
 file's one measure of grader agreement. A question below `AGREEMENT`, or one a grader's retry flipped on some page
@@ -25,17 +26,18 @@ from grades import golden_records
 AGREEMENT = 0.9  # a judged question below it is named for rewriting (doc 12, Grader agreement)
 
 
-def questions(folder, attempt, graded_runs):
+def questions(folder, attempt, graded_runs, made_runs=()):
     """{"questions": {question: {"agreement", "flipped"}}, "rewrite": [question]} of attempt `attempt` of the round
     in `folder` (`<store>/<round>`): every run of `graded_runs` (the grade outcome's runs, extra runs included,
     `labels.with_extras`) and every golden its gradings graded."""
     grades = folder / "grades" / attempt
     pages = [(made["key"], json.loads((grades / "runs" / f"{made['key']}.json").read_text()), None)
              for made in graded_runs]
-    for key, record, _ in list(pages):  # a first try set aside for its remake was graded too, and still counts
-        first = folder / "runs" / key / runs.UNSETTLED_RUNS / "0" / "grade.json"
+    for made in made_runs:  # a first try set aside for its remake was graded too, and counts whatever its remake did
+        first = folder / "runs" / made["key"] / runs.UNSETTLED_RUNS / "0" / "grade.json"
         if first.is_file():
-            pages.append((f"{key} (first try)", json.loads(first.read_text()), record["case"]))
+            pages.append((f"{made['key']} (first try)", json.loads(first.read_text()),
+                          f"{made['skill']}/{made['case']}"))
     for path in golden_records(grades):
         case = f"{path.parent.parent.name}/{path.parent.name}"
         pages.append((f"golden {case}/{path.stem} ({path.relative_to(grades).parts[0]})", json.loads(path.read_text()),

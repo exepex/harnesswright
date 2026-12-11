@@ -176,7 +176,8 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
             entry["extra_runs"] = {f"{made['case']}, {made['arm']}": n for made, n in _added(gates, host, skill)}
             found["skills"][skill][host] = entry
     found["shipped"] = {skill: shipped(hosts, grades.REFERENCE) for skill, hosts in found["skills"].items()}
-    found["agreement"] = agreement.questions(folder, attempt, gates["grade"]["outcome"]["runs"])  # changes no label
+    found["agreement"] = agreement.questions(folder, attempt, gates["grade"]["outcome"]["runs"],
+                                             gates["run"]["outcome"])  # changes no label
     found["no_reason"] = endings.unrecorded(folder / "attempts", attempt)  # changes no label
     return found
 

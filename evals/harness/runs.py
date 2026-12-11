@@ -267,7 +267,7 @@ def run(record, store, case, arm, host_name, number, adapter, drift, version, ti
 
 def unsettled(path):
     """How many tries of the run slot at `path` were remade because their own page was not settled: 0 or 1."""
-    return len(_reasons(Path(path) / UNSETTLED))
+    return min(1, len(_reasons(Path(path) / UNSETTLED)))  # one remake, however many reasons the marker gives
 
 
 def tries(path):

@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 import test_runs
 from test_gate import Upstream
@@ -33,13 +34,13 @@ class Unsettled(test_runs.Round):
         shutil.copytree(FAKE, self.tool, ignore=shutil.ignore_patterns("adapter.py", "__pycache__"))
         self.adapter = rounds.adapter("fakehost", self.repo / "adapters")
 
-    def first(self):
+    def first(self, name="r1"):
         """A made run with its checks and kept grade, then marked unsettled: (record, its result, its folder)."""
-        record = self.plan()
+        record = self.plan(round=name)
         made = self.run_one(record)
-        path = self.store / "r1" / "runs" / made["key"]
+        path = self.store / name / "runs" / made["key"]
         (path / "checks.json").write_text('{"verdicts": []}\n')
-        kept = self.store / "r1" / runs.KEPT_GRADES
+        kept = self.store / name / runs.KEPT_GRADES
         kept.mkdir(parents=True, exist_ok=True)
         (kept / f"{made['key']}.json").write_text('{"first": true}\n')
         runs._mark(path / runs.UNSETTLED, ["q3: no settled answer on its own page"])
@@ -77,6 +78,31 @@ class Unsettled(test_runs.Round):
     def test_a_stop_after_the_grade_and_checks_moved_is_finished_on_the_next_entry(self):
         self.half(["grade", "checks"])
 
+    def test_a_stop_at_any_move_is_finished_on_the_next_entry_bundle_last(self):
+        names = ["grade.json", "checks.json", "backstop.json", "bundle"]
+        for stop in range(4):
+            with self.subTest(stop=names[stop]):
+                record, made, path = self.first(f"r{stop}")
+                (path / runs.SHORT).write_text('{"short": []}\n')
+                done, real = [], os.rename
+
+                def rename(source, target):
+                    if len(done) == stop:
+                        raise OSError("stopped")
+                    done.append(Path(target).name)
+                    real(source, target)
+                with mock.patch.object(runs.os, "rename", rename), self.assertRaises(OSError):
+                    self.run_one(record)
+                self.assertEqual(done, names[:stop])  # in order: the bundle only after the rest
+                self.assertEqual(self.run_one(record)["status"], "made")
+                self.assertEqual(sorted(p.name for p in (path / runs.UNSETTLED_RUNS / "0").iterdir()), sorted(names))
+
+    def test_a_first_try_with_no_checks_goes_aside_all_the_same(self):
+        record, made, path = self.first()
+        (path / "checks.json").unlink()
+        self.assertEqual(self.run_one(record)["status"], "made")
+        self.assertEqual(sorted(p.name for p in (path / runs.UNSETTLED_RUNS / "0").iterdir()), ["bundle", "grade.json"])
+
     def test_a_slot_remade_for_its_page_whose_remake_voids_is_empty_never_tried_a_third_time(self):
         record, made, path = self.first()
         void = self.run_one(record, version={**VERSION, "version": "fakehost 2.0"})
@@ -99,21 +125,26 @@ class Counts(unittest.TestCase):
         with self.assertRaisesRegex(gates.Stop, "1 of 9 pinned tries"):  # without it, 1 in 9 would stop
             gates.pinned_stop(SimpleNamespace(folder=self.tmp), made)
 
-    def test_agreement_counts_the_page_of_a_first_try_set_aside(self):
+    def test_agreement_counts_the_page_of_a_first_try_set_aside_whatever_its_remake_did(self):
         def page(answer):
-            return {"case": "s/c", "asked": ["q1"], "graders": [{"sheet": {"answers": [{"id": "q1", "answer": a}]}}
-                                                                for a in ("yes", answer)]}
-        (self.tmp / "grades" / "a1" / "runs").mkdir(parents=True)
-        (self.tmp / "grades" / "a1" / "runs" / "k.json").write_text(json.dumps(page("yes")))
-        found = agreement.questions(self.tmp, "a1", [{"key": "k"}])
-        self.assertEqual(found["questions"]["s/c q1"]["agreement"]["pages"], 1)
+            return {"asked": ["q1"], "graders": [{"sheet": {"answers": [{"id": "q1", "answer": a}]}}
+                                                 for a in ("yes", answer)]}
+        made = [{"key": "k", "skill": "s", "case": "c"}]
         first = self.tmp / "runs" / "k" / runs.UNSETTLED_RUNS / "0"
         first.mkdir(parents=True)
-        (first / "grade.json").write_text(json.dumps({key: v for key, v in page("no").items() if key != "case"}))
-        found = agreement.questions(self.tmp, "a1", [{"key": "k"}])
+        (first / "grade.json").write_text(json.dumps(page("no")))  # a kept grade holds no case
+        found = agreement.questions(self.tmp, "a1", [], made)  # its remake void: no grade of it
+        self.assertEqual(found["questions"]["s/c q1"]["agreement"]["pages"], 1)
+        (self.tmp / "grades" / "a1" / "runs").mkdir(parents=True)
+        (self.tmp / "grades" / "a1" / "runs" / "k.json").write_text(json.dumps({**page("yes"), "case": "s/c"}))
+        found = agreement.questions(self.tmp, "a1", [{"key": "k"}], made)
         self.assertEqual({k: found["questions"]["s/c q1"]["agreement"][k] for k in ("agreed", "pages")},
                          {"agreed": 1, "pages": 2})
 
+    def test_a_marker_with_two_reasons_still_owes_one_remake(self):
+        (self.tmp / "k").mkdir()
+        runs._mark(self.tmp / "k" / runs.UNSETTLED, ["q2", "q3"])
+        self.assertEqual(runs.unsettled(self.tmp / "k"), 1)
 
 if __name__ == "__main__":
     unittest.main()

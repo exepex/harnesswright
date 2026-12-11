@@ -9,6 +9,7 @@ from test_labels import EXPECTATIONS, case
 from test_prices import PRICES, counts
 
 import measures
+import runs
 
 
 def verdict(outcome, inferred=False):
@@ -156,6 +157,19 @@ class Measures(TempCase):
         self.run_("k5", "with_skill", verdicts=[None] * 3, answers={})
         self.assertEqual(self.measure()["pinned_load"], {})  # no pinned run: no rate
 
+
+    def test_a_first_try_set_aside_for_its_remake_is_a_paid_loaded_try(self):
+        self.run_("k1", "with_skill", verdicts=[None] * 3, answers={})
+        self.made[-1]["pinned"] = True
+        folder = self.tmp / "runs" / "k1"
+        (folder / runs.UNSETTLED).write_text(json.dumps({"reasons": ["q2 not settled"]}))
+        (folder / runs.UNSETTLED_RUNS / "0" / runs.BUNDLE).mkdir(parents=True)
+        self.records[str(folder / runs.UNSETTLED_RUNS / "0" / runs.BUNDLE)] = {"seconds": 7, "tokens": None}
+        found = self.measure()
+        self.assertEqual(found["pinned_load"], {"with_skill": {"rate": 1.0, "loaded": 2, "tries": 2}})
+        self.assertEqual((found["void_rate"]["with_skill"]["tries"], found["void_rate"]["with_skill"]["voids"]), (2, 0))
+        cost = found["cost"]["with_skill"]
+        self.assertEqual((cost["runs"], cost["seconds"]), (2, 17))
 
     def test_each_taker_s_accepted_runs_are_counted_per_arm_and_reported_only(self):
         for key, arm, outcomes in (("k1", "with_skill", ("pass", "fail")), ("k2", "with_skill", ("pass", "pass")),
