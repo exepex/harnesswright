@@ -20,7 +20,8 @@ A run closes in `PayrollRun#close`: it writes payslips, marks the run closed, th
 - **Run fails before it is marked closed.** Nothing was sent. Delete the run's rows in `payslips` and its folder
   under `PAYSLIP_ROOT`, fix the cause, and close the run again.
 - **Run closed, some emails failed.** `close` returned the failed employee IDs. Once the relay is healthy, resend
-  each with `Notifier#deliver(:payslip_ready, ...)` from `irb -r ./app.rb` on the app host. Never reopen the run.
+  each with `Notifier#deliver(:payslip_ready, ...)` from
+  `irb -r ./app.rb -r ./lib/ledgerly/notifier.rb` on the app host. Never reopen the run.
 - **Mail relay down.** Page Jonah Aberle (notifications owner). Employees can still see payslips once signed in;
   post a banner in the employer portal.
 - **Payslip shows wrong figures.** Stop. Figures come from `ledgerly-engine`. Page Marta Quensel and do not
