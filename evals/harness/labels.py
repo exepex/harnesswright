@@ -133,7 +133,8 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
         measured = {host: verdicts.summary(own, scored.get((host, skill), {}), arms.compared(record, skill),
                                            skill in record.get("absent", []), record.get("situations", {}).get(skill),
                                            record.get("kinds", {}).get(skill), record.get("own_checks", []),
-                                           record.get("handoffs", {}).get(skill))
+                                           record.get("handoffs", {}).get(skill),
+                                           _rules(by_source.get((host, skill), {})))
                     for host in passed}
         for host in passed:  # each situation's false dones, per arm
             for group in measured[host]["situations"].values():
@@ -176,6 +177,12 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
     found["agreement"] = agreement.questions(folder, attempt, gates["grade"]["outcome"]["runs"])  # changes no label
     found["no_reason"] = endings.unrecorded(folder / "attempts", attempt)  # changes no label
     return found
+
+
+def _rules(per_arm):
+    """{(case id, arm): [rule outcome]} of `per_arm` ({arm: {source: {case id: [outcome]}}}): each scored run's
+    outcome counting its rule expectations only, the one input lift and headroom read (`verdicts.summary`)."""
+    return {(i, arm): found for arm, sources in per_arm.items() for i, found in sources.get("rule", {}).items()}
 
 
 def _sources(per_arm):

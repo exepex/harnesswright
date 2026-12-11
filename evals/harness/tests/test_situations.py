@@ -131,7 +131,7 @@ def situated(scored, situation_of, listed_=None, plain="t"):
               **{(i, "without_skill"): [False] * 3 for i in plain}, **scored}
     record = {"listed": sorted(set(situation_of.values())) if listed_ is None else listed_, "cases": situation_of}
     return {**verdicts.summary(own, scored, situations=record, kind="team",
-                                       handoffs={"listed": [], "cases": {}}), **formatted()}
+                                       handoffs={"listed": [], "cases": {}}, rules=scored), **formatted()}
 
 
 class Label(unittest.TestCase):

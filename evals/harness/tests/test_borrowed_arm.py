@@ -129,7 +129,7 @@ def against(task, before, mapped, absent=False):
     tally = {("t", arm): {"false_done": 0, "decided": 3, "undecided": 0}
              for arm in ("with_skill", arms.PREVIOUS, arms.BORROWED)}
     return verdicts.summary(cases, scored, compared, absent, {"listed": [], "cases": {}}, "team",
-                            handoffs={"listed": [], "cases": {}}), tally
+                            handoffs={"listed": [], "cases": {}}, rules=scored), tally
 
 
 class Verdicts(unittest.TestCase):

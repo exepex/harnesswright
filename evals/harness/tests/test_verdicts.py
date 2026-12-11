@@ -45,6 +45,9 @@ NOTHING = {"listed": [], "cases": {}}  # a skill whose situation list leaves eve
 
 
 def summary(cases, scored, situations=NOTHING, kind="team", handoffs=NOTHING, **flags):
+    """The measures, every scored outcome standing as a rule outcome too unless `rules` is given: these cases ask
+    rule questions, so lift and headroom read them (doc 12, Rule questions)."""
+    flags.setdefault("rules", scored)
     return verdicts.summary(cases, scored, situations=situations, kind=kind, handoffs=handoffs, **flags)
 
 
@@ -228,8 +231,9 @@ class Verdicts(unittest.TestCase):
                                 "split": {"with_skill": ["t"], "without_skill": ["t"]}})
         self.assertEqual(decided(measured(task=(1, 1, 1), baseline=(1, 1, 0)), [])["label"], "too close")
         self.assertEqual(decided(measured(task=(1, 1, 1), baseline=(1, 1, 1)), []), {"label": "inconclusive", "gaps": [
-            "no lift over the baseline (100% with the skill, 100% without)",
-            "no headroom: without the skill 100% of runs passed, above the bar of 70%, so lift cannot show"]})
+            "no lift over the baseline on the rule questions (100% with the skill, 100% without)",
+            ("no headroom: without the skill 100% of runs passed the rule questions, above the bar of 70%, "
+             "so lift cannot show")]})
 
     def test_the_gap_to_the_reference_host_moves_both_hosts_one_run_per_split_case(self):
         reference = measured(task=(1, 1, 1, 1, 0))  # 4 of 5 on the reference host, 9 of 10 here

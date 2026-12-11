@@ -105,7 +105,8 @@ class Gate(Pages):
         [path] = (self.store / "r1" / "labels").iterdir()
         found = json.loads(path.read_text())
         entry = found["skills"]["haiku-writer"]["fakehost"]
-        self.assertEqual((entry["task_pass_rate"], entry["baseline_pass_rate"], entry["lift"]), (1.0, 0.0, 1.0))
+        # the fixture asks contract questions only, so it has no lift to measure (doc 12, Rule questions)
+        self.assertEqual((entry["task_pass_rate"], entry["baseline_pass_rate"], entry["lift"]), (1.0, 0.0, None))
         self.assertEqual(entry["runs"], {"c1, with_skill": 3, "c1, without_skill": 3})
         self.assertEqual((entry["model"], entry["gaps"]), ("named-model", [
             "kind: none declared in evals/kinds.json", "situations: the skill is not in evals/situations.json",
@@ -160,7 +161,7 @@ class Gate(Pages):
         [path] = (self.store / "r1" / "labels").iterdir()
         entry = json.loads(path.read_text())["skills"]["haiku-writer"]["fakehost"]
         # the same outcome as with no pair at all (the test above): every run scored, every rate as it was
-        self.assertEqual((entry["task_pass_rate"], entry["baseline_pass_rate"], entry["lift"]), (1.0, 0.0, 1.0))
+        self.assertEqual((entry["task_pass_rate"], entry["baseline_pass_rate"], entry["lift"]), (1.0, 0.0, None))
         self.assertEqual(entry["runs"], {"c1, with_skill": 3, "c1, without_skill": 3})
         self.assertFalse([gap for gap in entry["gaps"] if "not scored" in gap or "stop" in gap])
         self.assertEqual(entry["false_done"]["with_skill"]["decided"], 3)
