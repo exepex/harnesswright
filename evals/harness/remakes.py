@@ -87,10 +87,10 @@ def owing(attempt):
 
 
 def final(attempt):
-    """Whether attempt record `attempt` is the round's result: it ran its whole gate list (`endings.PASSED`), a
+    """Whether attempt record `attempt` is the round's result: it ran its whole gate list (`endings.ended`), a
     passed label gate is in it, and its remakes gate, where it had one, returned no slot. A relabel attempt and a
     round labelled before remakes existed have no remakes gate; a trial has no label gate."""
     gates = attempt.get("gates") or []
-    return ((attempt.get("ended") or {}).get("reason") == endings.PASSED
+    return (endings.ended(attempt) == endings.PASSED
             and any(g.get("gate") == "label" and g.get("passed") for g in gates)
             and all(g.get("passed") for g in gates) and not owing(attempt))

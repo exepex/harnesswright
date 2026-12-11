@@ -125,6 +125,8 @@ class Final(unittest.TestCase):
         self.assertFalse(remakes.final(attempt(self.NAMES, passed=False)))
         self.assertFalse(remakes.final(attempt(self.NAMES[:-1], ended="stopped at the remakes gate: x")))
         self.assertFalse(remakes.final(attempt(self.NAMES, ended=None)))  # cut short: no reason written
+        self.assertTrue(remakes.final(attempt(old, ended=None)))  # a record from before attempts wrote why
+        self.assertFalse(remakes.final(attempt(old[:-1], ended=None)))  # one cut before its label gate
 
 
 class Finished(TempCase):
@@ -162,13 +164,14 @@ class NextAttempt(Gated):
         self.planned()
         seeds, owing = [], [[{"key": "k1"}], []]
         steps = (("probe", lambda r: seeds.append(r.seed) or {}), (remakes.GATE, lambda r: owing.pop(0)))
-        last = self.go(steps)
+        last = gates.run(self.store, "r1", repo=self.repo, adapters=self.repo / "adapters", gates=steps)  # no seed
         found = sorted((self.store / "r1" / "attempts").glob("*.json"))
         self.assertEqual(len(found), 2)
         first = json.loads(found[0].read_text())
         self.assertEqual(first["ended"]["reason"], endings.PASSED)
         self.assertEqual(remakes.owing(first), [{"key": "k1"}])
-        self.assertEqual(seeds, [7, 7])
+        self.assertEqual(len(seeds), 2)
+        self.assertEqual(seeds[0], seeds[1])  # drawn once, by the first attempt
         self.assertEqual(last["gates"][-1]["outcome"], [])
         self.assertEqual(json.loads(found[1].read_text())["gates"], last["gates"])
 
@@ -176,6 +179,20 @@ class NextAttempt(Gated):
         self.planned()
         self.go((("probe", lambda r: {}), (remakes.GATE, lambda r: [])))
         self.assertEqual(len(list((self.store / "r1" / "attempts").glob("*.json"))), 1)
+
+
+class RelabelRuns(TempCase):
+    def test_a_relabels_run_gate_reads_a_marked_slot_and_never_runs_it(self):
+        slot = self.tmp / "store" / "r1" / "runs" / "k1"
+        (slot / runs.BUNDLE).mkdir(parents=True)
+        runs.mark_unsettled(slot, "its own page left q2 unanswered")
+        (slot.parent.parent / relabel.SOURCE).write_text(json.dumps({"run": [made("k1", "kept")]}))
+        r = SimpleNamespace(folder=slot.parent.parent, runs=[])
+        with mock.patch.object(runs, "run", side_effect=AssertionError("a relabel never runs a slot")), \
+                mock.patch.object(runs.evidence, "load"):
+            relabel.found_gate(r)
+        self.assertTrue((slot / runs.BUNDLE).is_dir())
+        self.assertFalse((slot / runs.UNSETTLED_RUNS).exists())
 
 
 if __name__ == "__main__":

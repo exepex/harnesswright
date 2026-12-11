@@ -94,6 +94,12 @@ def reason(path):
         record = json.loads(path.read_text())
     except (OSError, ValueError):
         return None
+    return ended(record)
+
+
+def ended(record):
+    """Why the attempt `record` ended, or None when it does not say. A record from before attempts wrote why (no
+    `ended`) passed every gate when its last gate is a passed label gate."""
     if not isinstance(record, dict):
         return None
     if isinstance(record.get("ended"), dict):
