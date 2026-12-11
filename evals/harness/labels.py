@@ -5,9 +5,9 @@ each kept or made run its bundle, its check verdicts and its trusted grades. A r
 same label. And a label rests only on settled results: every planned run that is not scored, whatever the reason,
 is named, and so is a reference result that is not settled, and either keeps the label at most `inconclusive`.
 This module is the one entry point callers use (`labels`, `label_gate`). It scores each stored run and writes the
-label file; a task run's outcome, the measures and the task label are `verdicts.py`'s, and a trigger run's outcome
-and the trigger label, its own line (`trigger`) that the task label never reads, are `triggers.py`'s. A trigger
-run not scored is named in the trigger label only.
+label file; a task run's outcome and the measures are `verdicts.py`'s, the task label `decision.py`'s, and a trigger
+run's outcome and the trigger label, its own line (`trigger`) that the task label never reads, are `triggers.py`'s.
+A trigger run not scored is named in the trigger label only.
 
 - Each label gives, per arm, `pass_rate_by_source`: the pass rate counting only contract or only rule expectations
   (`verdicts.SOURCES`), of the cases the pass rate pools, beside the total (doc 11). The rule outcomes it gathers

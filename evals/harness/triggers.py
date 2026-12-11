@@ -20,7 +20,7 @@ Standard library only.
 """
 
 import arms
-from verdicts import EPSILON
+from rates import EPSILON
 
 
 def trigger_outcome(case, log):

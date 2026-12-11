@@ -3,7 +3,7 @@
 A rate is the mean of per-case rates, so extra runs on some cases weigh them no more (`mean`). A split case is one
 whose runs disagree (`split`). A measure is decided `pass`, `fail` or `too close` by one function (`judge`): it fails
 when it fails even at its best for the skill, passes when it passes even at its worst, and is `too close` otherwise.
-`verdicts.py` applies it to each measure. Standard library only.
+`decision.py` applies it to each measure. Standard library only.
 """
 
 EPSILON = 1e-9

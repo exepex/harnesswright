@@ -8,6 +8,7 @@ from unittest import mock
 from test_labels import EXPECTATIONS, case, verdict
 
 import arms
+import decision
 import triggers
 import verdicts
 
@@ -143,7 +144,7 @@ class Previous(unittest.TestCase):
         tally = {("t", arm): {"false_done": 0, "decided": 3, "undecided": 0}
                  for arm in ("with_skill", "previous_version", "another_arm")}
         with mock.patch.object(arms, "BY_NAME", {arm.name: arm for arm in table}), \
-                mock.patch.object(verdicts, "COMPARING", (arms.PREVIOUS, "another_arm")):
+                mock.patch.object(decision, "COMPARING", (arms.PREVIOUS, "another_arm")):
             found = {**summary(cases, scored, compared=(arms.PREVIOUS, "another_arm")), **formatted()}
             self.assertEqual((found["another_pass_rate"], found["runs"]["t, another_arm"]), (1.0, 3))
             self.assertEqual(decided(found, [], false_done=tally)["gaps"][-1:],
