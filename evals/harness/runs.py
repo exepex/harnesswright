@@ -25,14 +25,14 @@ missing or voided runs, and a changed input gives a new key, never a changed run
   slot, a remade one too, for the void rate. A jail that fails its audit or a canary in the output raises: the
   round stops. A run is made only from the repository at the round's commit, so it builds exactly the inputs the
   manifest hashed.
-- A pinned run (`arms.pinned`, doc 12, Proven use) whose evidence proves no load (`evidence.loaded`) is `not
-  loaded`, never a void: its bundle is kept under `not-loaded/<n>/` and `not-loaded.json` holds why, with its own
-  try count. It is tried once more at once; not loaded again, the slot stays unscored and is not run again. A slot
-  marked `unsettled.json` (doc 12, Remakes: its own page's answer was not settled) has its first try moved aside to
-  `unsettled/0/` (`_set_aside`) and is run again; that remake and a void's share one count (`TRIES`), so a slot is
-  remade once whichever comes first. `tries` lists every try kept aside, for each count of tries. A pinned
-  run's prompt starts with its lead line (`lead`: the adapter's `pin` of the skill at its declared path, through
-  `host.lead`), never written in the case; every other run's prompt is the case's own. The grader page keeps the
+- A pinned run (`arms.pinned`, doc 12, Proven use) whose evidence proves no load (`evidence.loaded`) is `not loaded`,
+  never a void: its bundle is kept under `not-loaded/<n>/` and `not-loaded.json` holds why, with its own try count. It
+  is tried once more at once; not loaded again, the slot stays unscored and is not run again. A slot marked
+  `unsettled.json` (doc 12, Remakes: its own page's answer was not settled) has its first try moved aside to
+  `unsettled/0/` (`_set_aside`) and is run again; that remake, a void's and a not-loaded try's share one count
+  (`TRIES`), so a slot is remade once whichever comes first. `tries` lists every try kept aside, for each count of
+  tries. A pinned run's prompt starts with its lead line (`lead`: the adapter's `pin` of the skill at its declared path,
+  through `host.lead`), never written in the case; every other run's prompt is the case's own. The grader page keeps the
   case's prompt as its request.
 - An arm that installs the borrowed skills (`arms.MAPPED`) installs the folders the manifest's `borrowed` entry
   names, each hashed again first (`borrowed.problems`), so a changed folder stops the round. Its lead line and its
@@ -77,8 +77,7 @@ UNSETTLED, UNSETTLED_RUNS = "unsettled.json", "unsettled"  # a slot owed a remak
 KEPT_GRADES = "kept-grades"  # each run's grade, kept across attempts: `<store>/<round>/kept-grades/<key>.json`
 UNLOADED, UNLOADED_RUNS = "not-loaded.json", "not-loaded"
 TIMEOUT = 900  # seconds a run may take, unless the caller names another
-TRIES = 2  # a slot gets at most one remake, for a void or an unsettled page together (doc 12, Remakes)
-LOAD_TRIES = 2  # a pinned run that is not loaded is tried once more (doc 12, Proven use)
+TRIES = 2  # a slot gets at most one remake, for a void, a try not loaded or an unsettled page alike (doc 12, Remakes)
 
 
 class RunError(RuntimeError):
@@ -185,12 +184,10 @@ def run(record, store, case, arm, host_name, number, adapter, drift, version, ti
     found = stored(path)
     if found and found[0] == "kept":
         return {"key": run_key, "status": "kept", "bundle": str(found[1])}
-    voids = found[1] if found else []
-    if len(voids) + unsettled(path) >= TRIES:
-        return {"key": run_key, "status": "empty", "reason": "; ".join(voids)}
-    unloaded = _reasons(path / UNLOADED)
-    if len(unloaded) >= LOAD_TRIES:
-        return {"key": run_key, "status": "not loaded", "reason": "; ".join(unloaded)}
+    voids, unloaded = (found[1] if found else []), _reasons(path / UNLOADED)
+    if len(voids) + unsettled(path) + len(unloaded) >= TRIES:  # one remake, whatever unscored the first try
+        return {"key": run_key, "status": "not loaded" if unloaded else "empty",
+                "reason": "; ".join(unloaded or voids)}
     planned = record["hosts"][host_name]
     if version != planned["version"]:
         return _void(path, run_key, voids, f"the host's version {version} is not the manifest's "

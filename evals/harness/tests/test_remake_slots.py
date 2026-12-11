@@ -102,6 +102,16 @@ class Unsettled(test_runs.Round):
         (path / "checks.json").unlink()
         self.assertEqual(self.run_one(record)["status"], "made")
         self.assertEqual(sorted(p.name for p in (path / runs.UNSETTLED_RUNS / "0").iterdir()), ["bundle", "grade.json"])
+        (path / "checks.json").write_text('{"verdicts": ["remade"]}\n')  # the remake's: never moved aside
+        self.assertEqual(self.run_one(record)["status"], "kept")
+        self.assertTrue((path / "checks.json").exists())
+
+    def test_a_slot_remade_for_its_page_whose_remake_is_not_loaded_is_not_tried_a_third_time(self):
+        record, made, path = self.first()
+        runs._set_aside(path)  # the remake ran, and did not load the skill
+        runs._mark(path / runs.UNLOADED, ["the run's evidence proves no load of the skill"])
+        self.assertEqual(self.run_one(record)["status"], "not loaded")
+        self.assertFalse((path / runs.BUNDLE).exists())
 
     def test_a_slot_remade_for_its_page_whose_remake_voids_is_empty_never_tried_a_third_time(self):
         record, made, path = self.first()
