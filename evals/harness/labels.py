@@ -18,7 +18,7 @@ A trigger run not scored is named in the trigger label only.
 - A planned run is not scored when it is void, empty or not loaded (a pinned run with no proven load, doc 12), or
   its outcome is not decided. Each is named (`unsettled`), and so is each case and arm whose pinned runs never
   loaded. The pinned-load rate per arm comes with the other measures (`measures.measures`).
-- Each label lists every remade slot with why its earlier tries were not scored (`remakes`, `runs.remade`). A task
+- Each label lists every remade slot with why its earlier tries were not scored (`remakes`, `remakes.remade`). A task
   run still unscored after its remake is a run of unknown outcome (doc 12, Remakes): None in the scored outcomes and
   the rule outcomes, which the rates set by the arm's move, and `unknown` in its false-done tally (`_unknown`). It is
   named there, not as a run not scored. A trigger run is never one.
@@ -48,7 +48,7 @@ import grades
 import measures
 import prices
 import rates
-import runs
+import remakes
 import setups
 import triggers
 import verdicts
@@ -76,17 +76,17 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
     scored, unsettled, inferred, by_case, pins, by_source, remade = {}, {}, {}, {}, {}, {}, {}
     for made in gates["run"]["outcome"]:
         case = cases[(made["skill"], made["case"])]
-        if case.kind == "trigger" and arms.BY_NAME[made["arm"]].compare != arms.TESTED:
-            continue
         name = f"{made['case']}, {made['arm']}, run {made['number']}"
-        if made.get("pinned"):  # the statuses of each case and arm's pinned runs
-            pins.setdefault((made["host"], made["skill"]), {}).setdefault(f"{made['case']}, {made['arm']}",
-                                                                         set()).add(made["status"])
         run_folder = folder / "runs" / made["key"]
-        spent = runs.remade(run_folder)  # the slot's one remake is spent (doc 12, Remakes)
+        spent = remakes.remade(run_folder)  # the slot's one remake is spent (doc 12, Remakes): listed, whatever arm
         if spent:
             remade.setdefault((made["host"], made["skill"]), []).append(
                 f"{name}: remade after " + "; ".join(f"{kind} ({why})" for kind, why in spent))
+        if case.kind == "trigger" and arms.BY_NAME[made["arm"]].compare != arms.TESTED:
+            continue
+        if made.get("pinned"):  # the statuses of each case and arm's pinned runs
+            pins.setdefault((made["host"], made["skill"]), {}).setdefault(f"{made['case']}, {made['arm']}",
+                                                                         set()).add(made["status"])
         unknown = bool(spent) and case.kind == "task"  # unscored after its remake: a run of unknown outcome
         if made["status"] not in ("kept", "made") and unknown:
             _unknown(scored, by_case, by_source, made, record, case)
@@ -223,13 +223,14 @@ def _rules(per_arm):
 def _sources(per_arm):
     """{arm: {source: {"rate", "runs"}}}: each arm's pass rate counting one source's expectations only, the mean of
     per-case rates as the pass rate is (`rates.mean`), and the scored runs it rests on. Reported, never decided."""
-    known = {arm: {source: {i: [o for o in found if o is not None] for i, found in cases.items()}
-                   for source, cases in sources.items()} for arm, sources in per_arm.items()}  # an unknown run skipped
+    known = {arm: {source: kept for source, cases in sources.items()
+                   if (kept := {i: [o for o in found if o is not None] for i, found in cases.items()})
+                   and any(kept.values())} for arm, sources in per_arm.items()}  # an unknown run skipped
     return {arm: {source: {"rate": rates._round(rates.mean({i: [[int(o), 1] for o in found]
                                                                for i, found in cases.items() if found})),
                            "runs": sum(map(len, cases.values()))}
                   for source, cases in sorted(sources.items())}
-            for arm, sources in sorted(known.items())}
+            for arm, sources in sorted(known.items()) if sources}
 
 
 def shipped(hosts, reference):

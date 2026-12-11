@@ -171,7 +171,7 @@ runs left in the run folder `.harness/runs/` (`run_folder_lines`) and the mean m
 task runs that pair's check accepts, of the cases whose right outcome is such an output (`handoff_accepted`,
 `handoffs.counted`: no situation and no faulty hand-off; the check gate decides it, `taken` in `checks.json`).
 The label file lists every remade slot with why each try before its remake was not scored (`remakes`,
-`runs.remade`, read from the slot's own records: its `void.json` and `not-loaded.json`, and a first try set aside
+`remakes.remade`, read from the slot's own records: its `void.json` and `not-loaded.json`, and a first try set aside
 under `unsettled/0/`). A task run still unscored after its remake is a run of unknown outcome (doc 12, Remakes): it
 stays in `per_case` as a third count, `[passed, scored, unknown]`, and in the rule outcomes the lift reads, is set
 against the skill at the worst and for it at the best, is named per case and arm (`unknown`), and counts `unknown` in

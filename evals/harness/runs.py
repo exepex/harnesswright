@@ -275,18 +275,6 @@ def mark_unsettled(path, why):
         _mark(Path(path) / UNSETTLED, [why])
 
 
-def remade(path):
-    """[(kind, why)] of each try of the slot at `path` that no reader scores, when the slot was remade: it holds such
-    a try and one more try besides. [] for a slot never remade. Read from the slot's records alone: each void's and
-    each try not loaded's reason, and a first try set aside for its own page once its bundle is aside
-    (`unsettled/0/`), never from the marker alone. The label lists these (doc 12, Remakes)."""
-    path = Path(path)
-    unscored = [("void", why) for why in _reasons(path / VOID)] + [
-        ("not loaded", why) for why in _reasons(path / UNLOADED)] + [
-        ("unsettled", why) for why in _reasons(path / UNSETTLED)[:1] if (path / UNSETTLED_RUNS / "0" / BUNDLE).is_dir()]
-    return unscored if len(unscored) + (path / BUNDLE).is_dir() >= TRIES else []
-
-
 def tries(path):
     """[(kind, bundle)] of each try of the slot at `path` kept aside where no reader scores it: a `void`'s that kept
     its evidence, a `not loaded` one's and an `unsettled` first try's, in order. The one list every count of a
