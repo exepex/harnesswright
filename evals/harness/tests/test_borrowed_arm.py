@@ -17,7 +17,6 @@ from test_verdicts import with_rule
 import arms
 import backstop
 import borrowed
-import decision
 import evidence
 import gates
 import goldens
@@ -138,11 +137,11 @@ class Verdicts(unittest.TestCase):
     def test_a_skill_worse_than_the_borrowed_skill_is_unsupported_with_its_gap_named(self):
         found, tally = against((0, 0, 0), (0, 0, 0), (1, 1, 1))
         self.assertEqual((found["previous_pass_rate"], found["borrowed_pass_rate"]), (0.0, 1.0))
-        self.assertEqual(decision.decide(found, [], false_done=tally)["gaps"][-2:],
+        self.assertEqual(verdicts.decide(found, [], false_done=tally)["gaps"][-2:],
                          ["task pass rate 0% below the borrowed skill's 100%",
                           "not better than the borrowed skill (ours ahead by: pass rate -100%, false-done rate 0%)"])
         found, tally = against((1, 1, 1), (1, 1, 1), (1, 1, 1))
-        self.assertEqual({name: one["verdict"] for name, one in decision.judged(found, false_done=tally).items()
+        self.assertEqual({name: one["verdict"] for name, one in verdicts.judged(found, false_done=tally).items()
                           if name.startswith("borrowed")},
                          {"borrowed pass rate": "pass", "borrowed false-done rate": "pass",
                           "borrowed better": "fail"})  # equal is as good, never better (test_better)
@@ -152,13 +151,13 @@ class Verdicts(unittest.TestCase):
         self.assertEqual((found["absent"], found["borrowed_pass_rate"], found["task_pass_rate"]), (True, 0.6667, None))
         self.assertEqual(sorted(found["runs"]), ["t, borrowed_skill", "t, without_skill"])
         tally = {("t", arms.BORROWED): {"false_done": 0, "decided": 3, "undecided": 0}}
-        self.assertEqual(decision.doubts(found, [], tally), [])  # no with-skill arm: nothing to compare yet
+        self.assertEqual(verdicts.doubts(found, [], tally), [])  # no with-skill arm: nothing to compare yet
 
     def test_a_row_whose_rule_is_not_on_the_allow_list_is_never_applied(self):
         odd = arms.Arm("odd_arm", None, True, True, "better", False, None, "odd")
         with mock.patch.object(arms, "BY_NAME", {**arms.BY_NAME, "odd_arm": odd}), \
                 self.assertRaisesRegex(ValueError, "no comparison rule 'better'"):
-            decision._compare("odd_arm", [], [], {})
+            verdicts._compare("odd_arm", [], [], {})
 
 
 def borrow(test, text):

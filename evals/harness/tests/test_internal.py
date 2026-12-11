@@ -11,7 +11,6 @@ from unittest import mock
 
 from helpers import TempCase, expect
 
-import decision
 import internal
 import lint
 import manifest

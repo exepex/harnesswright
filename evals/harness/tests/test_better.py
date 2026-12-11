@@ -8,7 +8,6 @@ from unittest import mock
 from test_verdicts import formatted, with_rule
 
 import arms
-import decision
 import verdicts
 
 NOTHING = {"listed": [], "cases": {}}
@@ -32,7 +31,7 @@ def measured(ours, theirs, done=0, done_theirs=0, previous=None):
 
 def label(ours, theirs, **options):
     found, tally = measured(ours, theirs, **options)
-    return decision.decide(found, [], false_done=tally)
+    return verdicts.decide(found, [], false_done=tally)
 
 
 class Better(unittest.TestCase):
@@ -43,7 +42,7 @@ class Better(unittest.TestCase):
     def test_a_tie_on_pass_rate_with_no_decided_false_done_run_claims_no_false_done_tie(self):
         found, tally = measured([True] * 3, [True] * 3)
         tally = {key: {**one, "decided": 0, "false_done": 0} for key, one in tally.items()}
-        self.assertIn("tied with the borrowed skill on pass rate", decision.decide(found, [], false_done=tally)["gaps"])
+        self.assertIn("tied with the borrowed skill on pass rate", verdicts.decide(found, [], false_done=tally)["gaps"])
 
     def test_worse_by_one_split_case_names_each_measured_gap(self):
         found = label([True] * 3, [True] * 3, done=1)  # one false done of 3, in a split case: too close, not failed
@@ -65,16 +64,16 @@ class Better(unittest.TestCase):
     def test_a_split_case_that_decides_better_is_too_close_with_both_arms_split_cases_named(self):
         found, tally = measured([True, True, False], [True, True, True], done_theirs=0)
         tally[("t", arms.BORROWED)] = {"false_done": 1, "decided": 3, "undecided": 0}
-        verdict = decision.judged(found, false_done=tally)["borrowed better"]
+        verdict = verdicts.judged(found, false_done=tally)["borrowed better"]
         self.assertEqual(verdict["verdict"], "too close")
         self.assertEqual(verdict["split"], {"with_skill": ["t"], arms.BORROWED: ["t"]})
 
     def test_the_previous_version_is_held_to_not_worse_only(self):
         found, tally = measured([True] * 3, [False] * 3, previous=[True] * 3)
-        names = sorted(decision.judged(found, false_done=tally))
+        names = sorted(verdicts.judged(found, false_done=tally))
         self.assertNotIn("previous better", names)
         self.assertIn("borrowed better", names)
-        self.assertEqual(decision.decide(found, [], false_done=tally)["label"], "verified")  # a tie with it passes
+        self.assertEqual(verdicts.decide(found, [], false_done=tally)["label"], "verified")  # a tie with it passes
 
 
 if __name__ == "__main__":

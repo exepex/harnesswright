@@ -74,8 +74,8 @@ def formatted(passed=9, decided=10, undecided=0):
 
 
 def decided(*args, **options):
-    """The label and gaps `decision.decide` gives, without each measure's verdict."""
-    found = decision.decide(*args, **options)
+    """The label and gaps `verdicts.decide` gives, without each measure's verdict."""
+    found = verdicts.decide(*args, **options)
     return {"label": found["label"], "gaps": found["gaps"]}
 
 
@@ -128,7 +128,7 @@ class Previous(unittest.TestCase):
 
     def test_a_previous_version_doubt_unsettles_the_reference_host_too(self):
         found, tally = against(done_before=(0, 0))  # the one list `labels` settles the reference host on
-        self.assertEqual(decision.doubts(found, [], tally),
+        self.assertEqual(verdicts.doubts(found, [], tally),
                          ["false-done rate: no decided run in the with-skill or the previous version's arm"])
 
     def test_a_round_with_no_previous_version_is_decided_as_before(self):
@@ -150,7 +150,7 @@ class Previous(unittest.TestCase):
             self.assertEqual(decided(found, [], false_done=tally)["gaps"][-1:],
                              ["task pass rate 0% below the another arm's 100%"])
             tally[("t", "another_arm")]["decided"] = 0
-            self.assertEqual(decision.doubts(found, [], tally),
+            self.assertEqual(verdicts.doubts(found, [], tally),
                              ["false-done rate: no decided run in the with-skill or the another arm's arm"])
 
 
@@ -221,7 +221,7 @@ class Decide(unittest.TestCase):
 
 class Verdicts(unittest.TestCase):
     def test_a_clean_round_is_decided_at_once(self):
-        found = decision.decide(measured(), [])["verdicts"]
+        found = verdicts.decide(measured(), [])["verdicts"]
         self.assertEqual(found["task pass rate"], {"verdict": "pass", "value": 1.0, "best": 1.0, "worst": 1.0,
                                                   "split": {"with_skill": []}})  # nothing to extend
         self.assertEqual(found["lift"], {"verdict": "pass", "value": 1.0, "best": 1.0, "worst": 1.0,
@@ -233,7 +233,7 @@ class Verdicts(unittest.TestCase):
                   ("t", "without_skill"): [False] * 10, ("u", "without_skill"): [False] * 3}
         found = {**summary(two, scored), **formatted()}
         self.assertEqual(found["task_pass_rate"], 0.95)  # pooled counts would give 12 of 13, 92%
-        self.assertEqual(decision.decide(found, [])["verdicts"]["task pass rate"],
+        self.assertEqual(verdicts.decide(found, [])["verdicts"]["task pass rate"],
                          {"verdict": "pass", "value": 0.95, "best": 1.0, "worst": 0.9, "split": {"with_skill": ["t"]}})
         self.assertEqual(decided(measured(task=(1, 1, 1, 1, 0)), []), {"label": "too close", "gaps": [
             "task pass rate too close: 80% as measured, 60% at worst, 100% at best"]})
@@ -241,7 +241,7 @@ class Verdicts(unittest.TestCase):
             "task pass rate 33% below 90%"]})  # 67% even at its best
 
     def test_a_two_arm_measure_moves_each_arm_its_own_way(self):
-        lift = decision.judged(measured(task=(1, 1, 0), baseline=(1, 0, 0)))["lift"]
+        lift = verdicts.judged(measured(task=(1, 1, 0), baseline=(1, 0, 0)))["lift"]
         self.assertEqual(lift, {"verdict": "too close", "value": 0.3333, "best": 1.0, "worst": -0.3333,
                                 "split": {"with_skill": ["t"], "without_skill": ["t"]}})
         self.assertEqual(decided(measured(task=(1, 1, 1), baseline=(1, 1, 0)), [])["label"], "too close")
@@ -252,7 +252,7 @@ class Verdicts(unittest.TestCase):
 
     def test_the_gap_to_the_reference_host_moves_both_hosts_one_run_per_split_case(self):
         reference = measured(task=(1, 1, 1, 1, 0))  # 4 of 5 on the reference host, 9 of 10 here
-        gap = decision.judged(measured(task=(1,) * 9 + (0,)), reference)["gap to the reference host"]
+        gap = verdicts.judged(measured(task=(1,) * 9 + (0,)), reference)["gap to the reference host"]
         self.assertEqual(gap, {"verdict": "too close", "value": -0.1, "best": -0.4, "worst": 0.2,
                                "split": {"reference host: with_skill": ["t"], "with_skill": ["t"]}})
 
@@ -260,13 +260,13 @@ class Verdicts(unittest.TestCase):
         two = {"a": case(), "b": case()}
         mine = summary(two, {("a", "with_skill"): [True] * 3, ("b", "with_skill"): [False] * 3})
         theirs = summary(two, {("a", "with_skill"): [True] * 3, ("b", "with_skill"): [True, False, False]})
-        gap = decision.judged(mine, theirs)["gap to the reference host"]
+        gap = verdicts.judged(mine, theirs)["gap to the reference host"]
         self.assertEqual(gap, {"verdict": "too close", "value": 0.1667, "best": 0.0, "worst": 0.3333,
                                "split": {"reference host: with_skill": ["b"], "with_skill": []}})
 
     def test_format_conformance_flips_the_items_of_one_run(self):
         found = {**measured(), "format_runs": {"with_skill": {"t": [[3, 4], [4, 4]]}}}
-        self.assertEqual(decision.judged(found)["format conformance"],
+        self.assertEqual(verdicts.judged(found)["format conformance"],
                          {"verdict": "too close", "value": 0.875, "best": 1.0, "worst": 0.375,
                           "split": {"with_skill": ["t"]}})
         self.assertEqual(verdicts.mean({"t": [[3, 4]]}, 1), 0.75)  # one run: no split, never moved
@@ -274,7 +274,7 @@ class Verdicts(unittest.TestCase):
     def test_format_conformance_weighs_each_case_by_its_format_items_so_a_clean_round_gives_the_pooled_items(self):
         # claims-writer: two cases of 13 format items failing 4 each, eight of 5 passing all, 3 runs each
         items = {**{f"long{n}": [[9, 13]] * 3 for n in (1, 2)}, **{f"short{n}": [[5, 5]] * 3 for n in range(8)}}
-        found = decision.judged({**measured(), "format_runs": {"with_skill": items}})["format conformance"]
+        found = verdicts.judged({**measured(), "format_runs": {"with_skill": items}})["format conformance"]
         self.assertEqual((found["verdict"], found["value"], found["best"], found["worst"]),
                          ("fail", round(174 / 198, 4), round(174 / 198, 4), round(174 / 198, 4)))  # not 93.85%
         self.assertAlmostEqual(verdicts.mean(items), 0.9385, places=4)  # the plain mean a pass rate takes
@@ -289,7 +289,7 @@ class Verdicts(unittest.TestCase):
         found = {**summary({"t": case()}, {("t", "with_skill"): [True] * 4 + [False]}, kind="internal",
                            own_checks=OWN), **formatted()}
         self.assertEqual(decided(found, [])["label"], "too close")
-        self.assertNotIn("lift", decision.judged(found))
+        self.assertNotIn("lift", verdicts.judged(found))
 
 
 class Kinds(unittest.TestCase):
@@ -354,7 +354,7 @@ class TriggerLabel(unittest.TestCase):
     def label(self, outcomes, should=True, unsettled=(), inferred=0):
         cases = {"g": case("trigger", should_trigger=should, split="test")} if outcomes is not None else {}
         scored = {("g", "with_skill"): [bool(o) for o in outcomes or ()]}
-        return triggers.label(cases, scored, list(unsettled), inferred, decision.THRESHOLDS)
+        return triggers.label(cases, scored, list(unsettled), inferred, verdicts.THRESHOLDS)
 
     def test_a_trigger_case_passes_on_half_its_runs_only_when_it_should_trigger(self):
         self.assertEqual(self.label((1, 1, 0, 0))["accuracy"], 1.0)
@@ -382,10 +382,10 @@ class TriggerLabel(unittest.TestCase):
                   ("b", "with_skill"): [False, False, True, True],  # loaded in 2 of 4: a should-not that missed
                   ("c", "with_skill"): [True, True, False, False], ("d", "with_skill"): [True, True, False],
                   ("e", "without_skill"): [False] * 3}  # passed, passed, and no with-skill run scored
-        found = triggers.label(cases, scored, [], 0, decision.THRESHOLDS)
+        found = triggers.label(cases, scored, [], 0, verdicts.THRESHOLDS)
         self.assertEqual(found["train_misses"], ["a: loaded in 1 of 3 run(s), should trigger",
                                                  "b: loaded in 2 of 4 run(s), should not trigger"])
-        test_only = triggers.label({"g": cases["g"]}, scored, [], 0, decision.THRESHOLDS)
+        test_only = triggers.label({"g": cases["g"]}, scored, [], 0, verdicts.THRESHOLDS)
         self.assertEqual({**found, "train_misses": []}, test_only)  # accuracy, cases, runs, gaps and met: the test's
         self.assertTrue(found["met"])
 

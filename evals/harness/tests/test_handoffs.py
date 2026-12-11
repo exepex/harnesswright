@@ -15,7 +15,6 @@ from test_labels import case
 from test_verdicts import NOTHING, formatted, with_rule
 
 import cases
-import decision
 import handoffs
 import registry
 import rounds
@@ -168,10 +167,10 @@ class Label(unittest.TestCase):
     def test_each_listed_pair_needs_a_sound_and_a_faulty_case(self):
         both = {"listed": ["planner"], "cases": {"h1": {"from": "planner", "sound": True},
                                                  "h2": {"from": "planner", "sound": False}}}
-        self.assertEqual(decision.missing(self.measured(both)), [])
+        self.assertEqual(verdicts.missing(self.measured(both)), [])
         sound_only = {"listed": ["planner"], "cases": {"h1": {"from": "planner", "sound": True}}}
-        self.assertEqual(decision.missing(self.measured(sound_only)), ["hand-off from planner faulty: no case"])
-        self.assertEqual(decision.missing(self.measured(None)), [
+        self.assertEqual(verdicts.missing(self.measured(sound_only)), ["hand-off from planner faulty: no case"])
+        self.assertEqual(verdicts.missing(self.measured(None)), [
             "hand-offs: none recorded (the skill is not in evals/handoffs.json, or the round was planned before "
             "hand-offs)"])
         self.assertEqual(handoffs.uncovered({"listed": ["planner", "designer"], "cases": {}}),
