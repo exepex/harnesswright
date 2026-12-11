@@ -32,12 +32,14 @@ import copy as copying
 import json
 import shutil
 import sys
+from pathlib import Path
 
 sys.dont_write_bytecode = True  # its imports leave no bytecode in the kit's folder, which must hold only tracked files
 
 import evidence  # noqa: E402
 import gates  # noqa: E402
 import pregates  # noqa: E402
+import remakes  # noqa: E402
 import grades  # noqa: E402
 import kit  # noqa: E402
 import labels  # noqa: E402
@@ -46,6 +48,7 @@ import runs  # noqa: E402
 import sources  # noqa: E402
 from cases import REPO, Case  # noqa: E402
 
+ASIDE = "grade.json"  # a first try's kept grade, which `runs.run` set aside for its remake (`remakes`)
 CHECKED = "checks.json"  # a slot's check verdicts (`gates.check_one`), the one file of a slot a relabel makes again
 SOURCE = "relabel.json"  # in the copy's round folder: where it came from, and the run gate outcome it relabels
 GRADING_ONLY = ("reads_final_message",)  # the case fields a relabel may find changed: none shapes a run
@@ -62,21 +65,33 @@ def copy(source, name, attempt, target, repo=REPO):
         raise RelabelError(f"{new}: a relabel is copied to a new folder")
     if not (old / "labels" / f"{attempt}.json").is_file():
         raise RelabelError(f"round {name}, attempt {attempt}: no labels, so nothing to relabel")
-    found = {g["gate"]: g for g in json.loads((old / "attempts" / f"{attempt}.json").read_text())["gates"]}
+    path = old / "attempts" / f"{attempt}.json"
+    record = json.loads(path.read_text())
+    if not remakes.final(record, path.stem):  # the name the store gives it, however the caller spelled it  # a first try's run list never meets a remake's bundle
+        raise RelabelError(f"round {name}, attempt {attempt}: not the round's result: it did not pass every gate "
+                           f"through the label gate, or it owes a remake")
+    found = {g["gate"]: g for g in record["gates"]}
     if found.get("extra runs", {}).get("outcome", {}).get("passes"):
         raise RelabelError(f"round {name}, attempt {attempt}: it made extra runs, which a relabel does not grade")
     made = found["run"]["outcome"]
     new.mkdir(parents=True)
     shutil.copy2(old / rounds.MANIFEST, new / rounds.MANIFEST)
     shutil.copytree(old / "drift", new / "drift", symlinks=True)
-    for run in made:  # each slot as the run gate left it, its voids and tries not loaded too
+    for run in made:  # each slot as the run gate left it, its voids, tries not loaded and set aside too
         slot = old / "runs" / run["key"]
-        if slot.is_dir():  # all but the check gate's verdicts, which the relabel makes again
-            shutil.copytree(slot, new / "runs" / run["key"], symlinks=True, ignore=lambda folder, names, top=str(
-                slot): [CHECKED] if folder == top and CHECKED in names else [])
+        if slot.is_dir():  # all but the check gate's verdicts, which the relabel makes again, and a first try's
+            # kept grade, set aside for its remake, so a relabel's grader agreement is its own
+            shutil.copytree(slot, new / "runs" / run["key"], symlinks=True,
+                            ignore=lambda folder, names, top=slot: _left_out(top, Path(folder), names))
     (new / SOURCE).write_text(json.dumps({"from": str(old), "attempt": attempt, "run": made}, indent=1,
                                          sort_keys=True) + "\n")
     return new
+
+
+def _left_out(slot, folder, names):
+    """The names in `folder` of run slot `slot` that a relabel's copy leaves out (`copy`)."""
+    leave = {slot: CHECKED, slot / runs.UNSETTLED_RUNS / "0": ASIDE}.get(folder)
+    return [leave] if leave in names else []
 
 
 def kit_check(r):

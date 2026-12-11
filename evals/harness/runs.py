@@ -268,6 +268,13 @@ def unsettled(path):
     return min(1, len(_reasons(Path(path) / UNSETTLED)))  # one remake, however many reasons the marker gives
 
 
+def mark_unsettled(path, why):
+    """Mark the slot at `path` owed a remake for its own page (`remakes.remakes_gate`), with `why`. A slot marked
+    already keeps its marker, so its one remake is never asked twice."""
+    if not unsettled(path):
+        _mark(Path(path) / UNSETTLED, [why])
+
+
 def tries(path):
     """[(kind, bundle)] of each try of the slot at `path` kept aside where no reader scores it: a `void`'s that kept
     its evidence, a `not loaded` one's and an `unsettled` first try's, in order. The one list every count of a
