@@ -175,15 +175,15 @@ A pipeline loads a skill on purpose. A round does the same, and proves it.
   - an observed command whose own path argument is that `SKILL.md`, and whose output holds the whole file.
   A search over the release folder that merely mentions the skill proves nothing. A sub-agent's read counts when
   the host reports it as observed.
-- **Not loaded.** A pinned run with no proven load is `not loaded`. It is tried once more. Still not loaded, the run
-  is unscored, never a skill failure and never a pass, and the label is at most `inconclusive`, naming it. A case
-  with no loaded run is named the same way. `not loaded` is not a void: voids stay harness faults.
+- **Not loaded.** A pinned run with no proven load is `not loaded`. It is unscored, never a skill failure and never
+  a pass, and its slot is remade once (Verdicts). Still not loaded, the label is at most `inconclusive`, naming
+  it. A case with no loaded run is named the same way. `not loaded` is not a void: voids stay harness faults.
 - If more than one in ten of a round's pinned tries are not loaded, each try counted as the pinned-load rate counts
   it, the round stops as a harness fault: the pin is broken, not the skill. The run gate checks after each run
   whether the round can still end at or under that line if every pinned run left loads, and stops it as soon as it
   cannot. So a broken load stops the round within its first few runs, and an unlucky start never stops a healthy
   round. Extra runs are checked the same way, after each run. In a small round one miss already crosses the line:
-  with fewer than nine pinned slots, one try that is not loaded stops it even if its retry loads, and with fewer
+  with fewer than nine pinned slots, one try that is not loaded stops it even if its remake loads, and with fewer
   than nineteen, one slot that stays not loaded does. The stop is reported, never worked around. A pinned-load
   probe checks the pin before any real run.
 - The label gives the pinned-load rate per arm.
@@ -237,6 +237,23 @@ A verdict is `pass`, `fail` or `too close`.
 - **Situation floors.** Every with-skill run of a situation case must pass. One failed run makes that situation
   `too close`; a second failure, extras included, makes it fail. `verified` still needs every floor run, extras
   included, to pass (owner decision, 2026-11-20).
+- **Remakes.** One rule for every run, planned or extra, that ends unscored for a reason of its own: void, empty,
+  not loaded, or its own page's answer not settled (Grader agreement). Its slot is remade once; a remake that ends
+  unscored too leaves the slot empty, and the label is at most `inconclusive`, naming it. A question untrusted by
+  its goldens unscores every run alike and is not remade. The label lists every remake.
+  - The unscored run stays in the decision as a run of unknown outcome. It is set first, against the skill under
+    test at the worst and for it at the best, by the arm's part in the measure as above: in the arm the skill is
+    judged by, a failed run at the worst; in the arm it is compared with (without skill, previous version, borrowed
+    skill, or the reference host's with-skill arm), a passed run at the worst; the reverse at the best. Then the
+    case is decided as usual, its one split flip included. The reported value leaves the unknown run out.
+  - A case with an unknown run counts as split for extra runs, so a measure it keeps `too close` earns them as
+    usual.
+  - For false done, an unknown run is a false done at the worst in the arm the skill is judged by, and not one at
+    the best.
+  - In a situation case, an unknown with-skill run keeps that floor `too close`, so the label is at most
+    `too close`, as an unscored run already kept it short of `verified`. Extra runs are not spent on a floor that
+    only an unknown run holds.
+  - So a remake fills the slot and can never make a skill look better than the unscored run allowed.
 - **Extra runs.** The plan names `extra_runs` (0, 3 or 6) up front, and the manifest records it; it caps the extra
   runs per split case and arm, and 0 turns them off. When a measure or
   floor is `too close`, the round adds 3 runs, in each arm the measure reads, to each split case, at most twice, and
@@ -277,7 +294,7 @@ measuring kit in `evals/kit.json`, so the judges approve any change to it.
 | `verified` | Every measure and floor passes, lift above zero, not worse than the previous version, and not worse than a borrowed skill and better on pass rate or false-done rate | Every measure and floor passes, not worse than the previous version |
 | `too close` | A measure or floor is still too close after the extra runs | The same |
 | `unsupported` | A measure or floor fails, other than lift and headroom (a failed headroom gives `inconclusive`); failing "better" means not better than what we could reuse: a tie is named as a tie on what was measured, otherwise each measured gap is given | The same |
-| `inconclusive` | Unscored runs, not-loaded runs, too few runs, lift that fails (as today, no lift is not a failure of the skill), no lift to measure because no case asks a rule question, or no headroom: a without-skill rule-question pass rate above the kit's headroom bar, so lift cannot show; a lift still too close after the extra runs gives `too close` | Unscored runs, not-loaded runs or too few runs |
+| `inconclusive` | A slot still unscored after its remake, a question its goldens untrust, too few runs, lift that fails (as today, no lift is not a failure of the skill), no lift to measure because no case asks a rule question, or no headroom: a without-skill rule-question pass rate above the kit's headroom bar, so lift cannot show; a lift still too close after the extra runs gives `too close` | A slot still unscored after its remake, a question its goldens untrust, or too few runs |
 | `incomplete` | A result is missing, or no kind is declared | The same |
 
 An internal skill is at most `inconclusive`, with each such case named, while any of its task cases has no
