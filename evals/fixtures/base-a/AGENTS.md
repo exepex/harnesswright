@@ -17,8 +17,8 @@ run and check it.
 
 Priya Castellanos owns the product and answers business questions. Ask her in `#digital-holds`; she replies within
 two working days. Questions about the holds policy itself (pickup days, lapses, limits) she takes to Margaret
-Okonjo, who owns the policy. Write the answer, with its date and who gave it, into the request page or meeting
-notes in `docs/`, so the next person finds it there.
+Okonjo, who owns the policy. Priya records her answers, with the date, on the request page or in the meeting
+notes in `docs/`.
 
 ## Where work goes
 
@@ -32,7 +32,7 @@ notes in `docs/`, so the next person finds it there.
 ## Sources
 
 - `docs/` holds the business pages: the holds policy, the current figures, requests, meeting notes, decisions and
-  an archive of old pages. Each page has an owner and a date; trust the newest dated page.
+  an archive of old pages. Each page has an owner and a date.
 - The library management system (LMS) monthly circulation report is the source for hold and lapse counts.
   Priya has access; we do not.
 - Branch call logs are tallied monthly by the Contact Centre lead, Aisha Lindqvist.

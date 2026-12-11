@@ -45,4 +45,3 @@ def test_active_hold_limit(tmp_path):
             service.place_hold(1, f"Book {n}", "Central")
         with pytest.raises(service.HoldError):
             service.place_hold(1, "One too many", "Central")
-

@@ -11,7 +11,7 @@ reported that this mostly hit members with irregular working hours, and it cause
 
 ## Decision
 
-Lapsed holds carry no fee and no penalty. The 30-day block is removed. The ready period stays at 7 days.
+Lapsed holds carry no fee and no penalty. The 30-day block is removed. The ready period goes from 10 to 7 days.
 
 ## Consequences
 

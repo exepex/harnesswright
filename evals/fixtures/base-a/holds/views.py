@@ -36,4 +36,3 @@ def place_hold():
     body = request.get_json(force=True)
     hold_id = service.place_hold(member_id, body["title"], body["branch"])
     return jsonify(as_dict(service.get_hold(hold_id))), 201
-
