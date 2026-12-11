@@ -2,6 +2,7 @@
 
 import sqlite3
 from importlib import resources
+from pathlib import Path
 
 import click
 from flask import current_app, g
@@ -9,6 +10,7 @@ from flask import current_app, g
 
 def get_db():
     if "db" not in g:
+        Path(current_app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
         g.db = sqlite3.connect(current_app.config["DATABASE"])
         g.db.row_factory = sqlite3.Row
     return g.db
