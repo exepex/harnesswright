@@ -179,7 +179,8 @@ def pinned_stop(r, made, left=0):
     """Stop the round as a harness fault once the pinned tries of `made` cannot end under the line (`loadstop`)."""
     pinned = [m for m in made if m.get("pinned")]  # counted by try, as the pinned-load rate counts them
     missed = sum(runs.misses(r.folder / "runs" / m["key"]) for m in pinned)
-    tries = missed + sum(m["status"] in ("kept", "made") for m in pinned)
+    tries = missed + sum(m["status"] in ("kept", "made") for m in pinned) + sum(
+        runs.unsettled(r.folder / "runs" / m["key"]) for m in pinned)  # a first try set aside for its remake loaded
     if loadstop.broken(missed, tries, left):
         raise Stop(f"harness fault: {missed} of {tries} pinned tries are not loaded, so the pin is broken, "
                    "not the skill", made)

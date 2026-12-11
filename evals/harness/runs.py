@@ -27,7 +27,10 @@ missing or voided runs, and a changed input gives a new key, never a changed run
   manifest hashed.
 - A pinned run (`arms.pinned`, doc 12, Proven use) whose evidence proves no load (`evidence.loaded`) is `not
   loaded`, never a void: its bundle is kept under `not-loaded/<n>/` and `not-loaded.json` holds why, with its own
-  try count. It is tried once more at once; not loaded again, the slot stays unscored and is not run again. A pinned
+  try count. It is tried once more at once; not loaded again, the slot stays unscored and is not run again. A slot
+  marked `unsettled.json` (doc 12, Remakes: its own page's answer was not settled) has its first try moved aside to
+  `unsettled/0/` (`_set_aside`) and is run again; that remake and a void's share one count (`TRIES`), so a slot is
+  remade once whichever comes first. `tries` lists every try kept aside, for each count of tries. A pinned
   run's prompt starts with its lead line (`lead`: the adapter's `pin` of the skill at its declared path, through
   `host.lead`), never written in the case; every other run's prompt is the case's own. The grader page keeps the
   case's prompt as its request.
@@ -70,9 +73,11 @@ RUNNER = ("arms.py", "audit.py", "backstop.py", "borrowed.py", "cases.py", "code
           "gate.py", "ghanswers.py", "ghcalls.py", "ghcli.py", "ghstand.py", "host.py", "lint.py", "manifest.py",
           "powers.py", "registry.py", "runs.py", "scrub.py", "skills.py", "textruns.py", "world.py")
 BUNDLE, VOID, VOIDS, SHORT = "bundle", "void.json", "voids", "backstop.json"
+UNSETTLED, UNSETTLED_RUNS = "unsettled.json", "unsettled"  # a slot owed a remake for its own page (doc 12, Remakes)
+KEPT_GRADES = "kept-grades"  # each run's grade, kept across attempts: `<store>/<round>/kept-grades/<key>.json`
 UNLOADED, UNLOADED_RUNS = "not-loaded.json", "not-loaded"
 TIMEOUT = 900  # seconds a run may take, unless the caller names another
-TRIES = 2  # a voided slot gets at most one remake (doc 11, Blocked actions and voids)
+TRIES = 2  # a slot gets at most one remake, for a void or an unsettled page together (doc 12, Remakes)
 LOAD_TRIES = 2  # a pinned run that is not loaded is tried once more (doc 12, Proven use)
 
 
@@ -176,11 +181,12 @@ def run(record, store, case, arm, host_name, number, adapter, drift, version, ti
     line = lead(record, case, arm, adapter)
     run_key = key(record, case.skill, case.id, arm, host_name, number, drift, timeout, lead=line)
     path = folder(record, store, run_key, repo)
+    _set_aside(path)  # a first try owed a remake for its own page goes aside before the slot is read
     found = stored(path)
     if found and found[0] == "kept":
         return {"key": run_key, "status": "kept", "bundle": str(found[1])}
     voids = found[1] if found else []
-    if len(voids) >= TRIES:
+    if len(voids) + unsettled(path) >= TRIES:
         return {"key": run_key, "status": "empty", "reason": "; ".join(voids)}
     unloaded = _reasons(path / UNLOADED)
     if len(unloaded) >= LOAD_TRIES:
@@ -257,6 +263,37 @@ def run(record, store, case, arm, host_name, number, adapter, drift, version, ti
     if missed:  # tried once more; not loaded then too, the slot is `not loaded` and stays so
         return run(record, store, case, arm, host_name, number, adapter, drift, version, timeout, repo, **containment)
     return {"key": run_key, "status": "made", "bundle": str(stored(path)[1])}
+
+
+def unsettled(path):
+    """How many tries of the run slot at `path` were remade because their own page was not settled: 0 or 1."""
+    return len(_reasons(Path(path) / UNSETTLED))
+
+
+def tries(path):
+    """[(kind, bundle)] of each try of the slot at `path` kept aside where no reader scores it: a `void`'s that kept
+    its evidence, a `not loaded` one's and an `unsettled` first try's, in order. The one list every count of a
+    slot's tries reads: cost, code host tries and grader agreement."""
+    path = Path(path)
+    return [(kind, bundle) for kind, kept in (("void", VOIDS), ("not loaded", UNLOADED_RUNS),
+                                               ("unsettled", UNSETTLED_RUNS))
+            for bundle in sorted(path.glob(f"{kept}/*/{BUNDLE}"), key=lambda one: int(one.parent.name))]
+
+
+def _set_aside(path):
+    """Move a slot's first try aside to `unsettled/0/` once the slot is marked unsettled (`UNSETTLED`): its kept
+    grade, its checks and backstop matches, and its bundle last, each by one rename skipped when already done, so a
+    stop between two moves is finished on the next entry. Once the first try's bundle is aside, the slot's bundle is
+    its remake's and is never moved."""
+    aside = Path(path) / UNSETTLED_RUNS / "0"
+    if not unsettled(path) or (aside / BUNDLE).exists():
+        return
+    aside.mkdir(parents=True, exist_ok=True)
+    kept = Path(path).parent.parent / KEPT_GRADES / f"{Path(path).name}.json"
+    for source, target in ((kept, aside / "grade.json"), (Path(path) / "checks.json", aside / "checks.json"),
+                           (Path(path) / SHORT, aside / SHORT), (Path(path) / BUNDLE, aside / BUNDLE)):
+        if source.exists() and not target.exists():
+            os.rename(source, target)
 
 
 def misses(path):
