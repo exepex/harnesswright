@@ -1,0 +1,24 @@
+# .harness/profile.yaml for the Northgate booking app
+toolchain:
+  build: npm run build
+  test: npm test
+  lint: npm run lint
+  format-check: npx prettier --check .
+
+models:
+  deep: "team-deep"
+  standard: "team-standard"
+  fast: "team-fast"
+
+capabilities:
+  code-host: { via: cli, tool: gh }
+  docs: { via: files, folder: ./ }
+  observability: { via: none }
+
+planning:
+  sources:
+    - { what: product pages, capability: docs, place: "docs/" }
+    - { what: clinic handbook, capability: docs, place: "handbook/" }
+
+harnesswright:
+  folder: .agents/harnesswright/
