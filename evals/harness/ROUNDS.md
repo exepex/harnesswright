@@ -38,7 +38,7 @@ never the fault gate's. A round whose skills are all internal names a team skill
 part `evals/own-checks.json` lists harnesswright's own checks (`registry.own_checks`: `own_release_checks` and
 `own_case_files`, `evals/checks/own.py`), and the manifest records the list: an internal skill's label is at most
 `inconclusive` while one of its task cases has no contract expectation that one of them checks, each such case named
-(`verdicts.decide`), and while a run of such a case has that check undecided: a grader's answer never stands in for
+(`decision.decide`), and while a run of such a case has that check undecided: a grader's answer never stands in for
 it (`verdicts.own_doubt`).
 
 The manifest records under `borrowed` the entry of `evals/borrowed.json`, a kit part, for each planned skill it maps
@@ -132,16 +132,16 @@ records included, passes one scrub: the canaries and credentials of every contai
 its home is still there. Every gate, grading too, as goldens calibrate only their own attempt's graders, runs again
 when the round runs again; only runs and their grades are kept.
 
-The label gate (`labels.py`, with `verdicts.py` and `triggers.py`) gives each skill on each host one label of [10 ·
-Skills](../../docs/design/10-skills.md), computed from the store alone: the attempt record, and for each kept or
-made run its bundle, its `checks.json` and its trusted grades. One rule holds: a label rests only on settled
+The label gate (`labels.py`, with `verdicts.py`, `decision.py` and `triggers.py`) gives each skill on each host one
+label of [10 · Skills](../../docs/design/10-skills.md), computed from the store alone: the attempt record, and for each
+kept or made run its bundle, its `checks.json` and its trusted grades. One rule holds: a label rests only on settled
 results. A task run passes when every contract expectation of its case passed, a check deciding first and a trusted
 `yes` deciding what no check did; it fails when one failed, and is not scored when one has no trusted answer. Format
 expectations do not count, as only the skill knows its own format. A trigger run, scored in the with-skill arm only,
 passes when the skill loaded exactly when the case says it should. A load the adapter inferred from a read of the
-skill's `SKILL.md` counts, as the discovery probe counts it, since some hosts (Codex) report no skill load of their
-own. A trigger case passes when the skill loaded in at least half its runs if it should trigger, and in fewer than
-half if it should not.
+skill's `SKILL.md` counts, as the discovery probe counts it, since some hosts (Codex) report no skill load of their own.
+A trigger case passes when the skill loaded in at least half its runs if it should trigger, and in fewer than half if it
+should not.
 
 The trigger cases give the trigger label, a line of its own in each host's entry (`trigger`, `triggers.label`): the
 accuracy of the `test` split against its 90% threshold, how many trigger runs rested on an inferred load only, and

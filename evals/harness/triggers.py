@@ -20,7 +20,7 @@ Standard library only.
 """
 
 import arms
-from verdicts import EPSILON
+from rates import EPSILON
 
 
 def trigger_outcome(case, log):
@@ -60,7 +60,7 @@ def _passes(case, right):
 def label(cases, scored, unsettled, inferred, thresholds):
     """The trigger label of one skill on one host: `cases` its cases by id, `scored` the outcomes of its scored runs by
     (case id, arm), `unsettled` the named trigger runs not scored, `inferred` how many scored ones rest on an inferred
-    load only, and `thresholds` the label's (`verdicts.THRESHOLDS`)."""
+    load only, and `thresholds` the label's (`decision.THRESHOLDS`)."""
     ids, passed = passing(cases, scored)
     runs = {f"{i}, {arms.WITH}": len(scored.get((i, arms.WITH), [])) for i in ids}
     accuracy = round(sum(passed) / len(passed), 4) if passed else None

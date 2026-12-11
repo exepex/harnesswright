@@ -219,7 +219,7 @@ class Reader(TempCase):
         shutil.rmtree(self.tmp / "arms")
         unchecked = (f"{unscored.id}: an internal task case needs a contract expectation that one of harnesswright's "
                      "own checks decides (evals/own-checks.json): with none, the round lists it unchecked and its "
-                     "skill's label stays at most inconclusive (verdicts.decide)")
+                     "skill's label stays at most inconclusive (decision.decide)")
         self.assertEqual(self.lint(unscored)[0], [
             f"{unscored.id}: a task case needs at least one contract or rule expectation: with none, no run of it is "
             "scored (verdicts.task_outcome), and its skill's label stays at most inconclusive", unchecked])

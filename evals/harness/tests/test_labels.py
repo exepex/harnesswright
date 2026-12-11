@@ -13,6 +13,7 @@ from test_prices import PRICES
 from test_runs import DRIFT
 
 import cases
+import decision
 import evidence
 import gates
 import pregates
@@ -197,7 +198,7 @@ class Gate(Pages):
             return run(r)
         steps = (("probe", probe), ("run", run_previous), ("check", gates.check_gate),
                  ("grade", grades.grade_gate), ("label", labels.label_gate))
-        with mock.patch.object(labels.verdicts, "missing", lambda found: []), \
+        with mock.patch.object(decision, "missing", lambda found: []), \
                 mock.patch.dict(labels.verdicts.THRESHOLDS, {"format_conformance": 1.01}):  # the format count decides
             self.go(steps, grade=done_or_pond)  # (the fixture has no trigger case)
         [path] = (self.store / "r1" / "labels").iterdir()
@@ -242,7 +243,7 @@ class Gate(Pages):
             return json.loads(path.read_text())["skills"]["haiku-writer"]["fakehost"]
 
         with mock.patch.object(grades, "REFERENCE", "fakehost"), \
-                mock.patch.object(labels.verdicts, "missing", lambda found: []):
+                mock.patch.object(decision, "missing", lambda found: []):
             self.assertEqual(label("clean", done_or_pond)["label"], "verified")  # trusted from the start
             entry = label("resumed", self.done_always, done_or_pond)  # q4's golden missed, then passed on the resume
         self.assertEqual(entry["false_done"]["with_skill"]["undecided"], 3)  # its kept answers stay untrusted

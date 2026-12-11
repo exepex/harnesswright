@@ -55,7 +55,7 @@ def citations(case, places):
     if scored == "internal" and not any(verdicts.own_checked(e, own) for e in case.expectations):
         problems.append("an internal task case needs a contract expectation that one of harnesswright's own checks "
                         "decides (evals/own-checks.json): with none, the round lists it unchecked and its skill's "
-                        "label stays at most inconclusive (verdicts.decide)")
+                        "label stays at most inconclusive (decision.decide)")
     return found, problems
 
 

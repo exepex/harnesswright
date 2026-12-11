@@ -5,9 +5,9 @@ each kept or made run its bundle, its check verdicts and its trusted grades. A r
 same label. And a label rests only on settled results: every planned run that is not scored, whatever the reason,
 is named, and so is a reference result that is not settled, and either keeps the label at most `inconclusive`.
 This module is the one entry point callers use (`labels`, `label_gate`). It scores each stored run and writes the
-label file; a task run's outcome, the measures and the task label are `verdicts.py`'s, and a trigger run's outcome
-and the trigger label, its own line (`trigger`) that the task label never reads, are `triggers.py`'s. A trigger
-run not scored is named in the trigger label only.
+label file; a task run's outcome and the measures are `verdicts.py`'s, the task label `decision.py`'s, and a trigger
+run's outcome and the trigger label, its own line (`trigger`) that the task label never reads, are `triggers.py`'s.
+A trigger run not scored is named in the trigger label only.
 
 - Each label gives, per arm, `pass_rate_by_source`: the pass rate counting only contract or only rule expectations
   (`verdicts.SOURCES`), of the cases the pass rate pools, beside the total (doc 11). The rule outcomes it gathers
@@ -37,6 +37,7 @@ import json
 
 import agreement
 import arms
+import decision
 import endings
 import evidence
 import grades
@@ -122,7 +123,7 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
                 for slot, per_case in by_case.items()}  # each case and arm's tally, of the cases a plain agent can fail
     false_done = {slot: _tally(per_case, lambda i: True) for slot, per_case in can_fail.items()}  # per arm
     found = {"round": record["round"], "attempt": attempt, "commit": record["commit"],
-             "thresholds": verdicts.THRESHOLDS, "reference": grades.REFERENCE, "prices": price_file["date"],
+             "thresholds": decision.THRESHOLDS, "reference": grades.REFERENCE, "prices": price_file["date"],
              "skills": {},
              "setups": {skill: setups.setup(record, skill, {i: c for (s, i), c in cases.items() if s == skill},
                                             drift) for skill in sorted(record["cases"])}}
@@ -147,7 +148,7 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
         reference, reference_doubt = None, f"the reference host {grades.REFERENCE} was not run"
         if grades.REFERENCE in measured:
             reference_doubt = None
-            if verdicts.missing(measured[grades.REFERENCE]) or verdicts.doubts(
+            if decision.missing(measured[grades.REFERENCE]) or decision.doubts(
                     measured[grades.REFERENCE], doubted[grades.REFERENCE],
                     can_fail.get((grades.REFERENCE, skill), {})):
                 reference_doubt = f"the reference host {grades.REFERENCE}'s result is not settled"
@@ -164,11 +165,11 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
                 entry.update(measured[host], **rest.get((host, skill), {}),
                              trigger=triggers.label(own, scored.get((host, skill), {}),
                                                     unsettled.get((host, skill, "trigger"), []),
-                                                    inferred.get((host, skill), 0), verdicts.THRESHOLDS),
+                                                    inferred.get((host, skill), 0), decision.THRESHOLDS),
                              false_done={arm: measures.share(tally["false_done"], tally["decided"], **tally)
                                          for arm, tally in sorted(false_done.get((host, skill), {}).items())},
                              pass_rate_by_source=_sources(by_source.get((host, skill), {})),
-                             **verdicts.decide({**measured[host], **rest.get((host, skill), {})}, doubted[host],
+                             **decision.decide({**measured[host], **rest.get((host, skill), {})}, doubted[host],
                                                reference if other else None,
                                                reference_doubt if other else None,
                                                false_done=can_fail.get((host, skill), {})))
