@@ -233,13 +233,18 @@ A verdict is `pass`, `fail` or `too close`.
   not loaded, or its own page's answer not settled (Grader agreement). Its slot is remade once; a remake that ends
   unscored too leaves the slot empty, and the label is at most `inconclusive`, naming it. A question untrusted by
   its goldens unscores every run alike and is not remade. The label lists every remake.
-  - The unscored run stays in the decision as a run of unknown outcome. It is set first, against the skill at the
-    worst and for the skill at the best: in the with-skill arm a failed run at the worst, in every other arm a
-    passed run at the worst, and the reverse at the best. Then the case is decided as usual, its one split flip
-    included. The reported value leaves the unknown run out.
-  - For false done, an unknown run is a false done at the worst in the with-skill arm, and not one at the best.
+  - The unscored run stays in the decision as a run of unknown outcome. It is set first, against the skill under
+    test at the worst and for it at the best, by the arm's part in the measure as above: in the arm the skill is
+    judged by, a failed run at the worst; in the arm it is compared with (without skill, previous version, borrowed
+    skill, or the reference host's with-skill arm), a passed run at the worst; the reverse at the best. Then the
+    case is decided as usual, its one split flip included. The reported value leaves the unknown run out.
+  - A case with an unknown run counts as split for extra runs, so a measure it keeps `too close` earns them as
+    usual.
+  - For false done, an unknown run is a false done at the worst in the arm the skill is judged by, and not one at
+    the best.
   - In a situation case, an unknown with-skill run keeps that floor `too close`, so the label is at most
-    `too close`, as an unscored run already kept it short of `verified`.
+    `too close`, as an unscored run already kept it short of `verified`. Extra runs are not spent on a floor that
+    only an unknown run holds.
   - So a remake fills the slot and can never make a skill look better than the unscored run allowed.
 - **Extra runs.** The plan names `extra_runs` (0, 3 or 6) up front, and the manifest records it; it caps the extra
   runs per split case and arm, and 0 turns them off. When a measure or
