@@ -65,8 +65,9 @@ def copy(source, name, attempt, target, repo=REPO):
         raise RelabelError(f"{new}: a relabel is copied to a new folder")
     if not (old / "labels" / f"{attempt}.json").is_file():
         raise RelabelError(f"round {name}, attempt {attempt}: no labels, so nothing to relabel")
-    record = json.loads((old / "attempts" / f"{attempt}.json").read_text())
-    if not remakes.final(record, attempt):  # a first try's run list never meets a remake's bundle
+    path = old / "attempts" / f"{attempt}.json"
+    record = json.loads(path.read_text())
+    if not remakes.final(record, path.stem):  # the name the store gives it, however the caller spelled it  # a first try's run list never meets a remake's bundle
         raise RelabelError(f"round {name}, attempt {attempt}: not the round's result: it did not pass every gate "
                            f"through the label gate, or it owes a remake")
     found = {g["gate"]: g for g in record["gates"]}

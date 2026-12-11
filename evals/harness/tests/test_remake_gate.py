@@ -146,6 +146,15 @@ class Finished(TempCase):
             relabel.copy(self.tmp / "store", "r1", "000001", self.tmp / "copy")
         done = attempt(names)
         done["gates"][names.index("run")]["outcome"] = [made("k1", "kept")]
+        killed = attempt(names[:-1], ended=None)  # killed in its remakes gate: its record never said why
+        (folder / "attempts" / "000002.json").write_text(json.dumps(killed))
+        (folder / "labels" / "000002.json").write_text("{}")
+        with self.assertRaisesRegex(results.ResultsError, "or it owes a remake"):
+            results.finished(folder)
+        for spelled in ("000002", "./000002"):
+            with mock.patch.object(relabel.kit, "store_folder", side_effect=lambda store, repo: store), \
+                    self.assertRaisesRegex(relabel.RelabelError, "or it owes a remake"):
+                relabel.copy(self.tmp / "store", "r1", spelled, self.tmp / "copy")
         (folder / "attempts" / "000002.json").write_text(json.dumps(done))
         self.assertEqual(results.finished(folder)[0].name, "000002.json")
         aside = folder / "runs" / "k1" / runs.UNSETTLED_RUNS / "0"
