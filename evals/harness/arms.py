@@ -12,7 +12,7 @@ load, whether the baseline backstop reads its runs, and how the label compares i
   - `pins`: True when its task runs start with the lead line that pins the skill's load (`pinned`);
   - `backstop`: True when its runs must not hold the skill's own text (`backstop.py`), as for an arm without it;
   - `compare`: how a label reads it: `BASE`, the base of the lift; `TESTED`, the arm under test; or a comparison
-    rule of `RULES`, the one allow list of them (`verdicts._compare`): `NOT_WORSE`, an arm the one under test must be
+    rule of `RULES`, the one allow list of them (`decision._compare`): `NOT_WORSE`, an arm the one under test must be
     at least as good as, and `NOT_WORSE_AND_BETTER`, one it must also beat on pass rate or false-done rate, as a
     borrowed skill we could reuse instead. A row with any other value stops the harness when it loads;
   - `triggers`: True when trigger cases run in it too, not task cases only;
@@ -116,6 +116,6 @@ def ours(arm):
 
 
 def compared(record, skill):
-    """The arms `skill`'s label compares the arm under test with in round `record` (`verdicts.judged`): every arm a
+    """The arms `skill`'s label compares the arm under test with in round `record` (`decision.judged`): every arm a
     task case of it runs in that is neither the base of the lift nor the arm under test."""
     return tuple(name for name in _arms(record, skill, None, True) if BY_NAME[name].compare not in (BASE, TESTED))

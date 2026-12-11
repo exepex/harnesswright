@@ -2,7 +2,7 @@
 rates and counts its label is decided from.
 
 One rule: the measures of a skill are gathered by one function (`summary`) from its scored runs; its label is decided
-from them by `decision.py`, whose names this module gives too, so every reader keeps one import.
+from them by `decision.py`, and every reader reads the label's names from there alone.
 
 - A task run passes when every contract and rule expectation of its case passed, fails when one failed, and is not
   scored when one has no trusted answer and none failed (`task_outcome`). A check's verdict decides first; a grader's
@@ -32,8 +32,6 @@ Standard library only.
 from cases import SKILL_ONLY
 from handoffs import uncovered
 from rates import _round, as_runs, mean
-from decision import (  # noqa: F401  the label's names, so every reader keeps one import
-    COMPARING, THEIRS, THRESHOLDS, UNSCORING, _compare, decide, doubts, floors, judged, missing)
 import arms
 
 

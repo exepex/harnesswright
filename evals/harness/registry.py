@@ -85,7 +85,7 @@ def kinds(path=KIND_FILE):
 def own_checks(path=OWN_CHECK_FILE):
     """The names of the script checks of `evals/checks/` that run harnesswright's own checks, from a kit part: the
     one list of them. An internal skill's task case counts only with a contract expectation one of them checks
-    (`verdicts.decide`). With no file, no check counts."""
+    (`decision.decide`). With no file, no check counts."""
     if not Path(path).exists():
         return []
     try:

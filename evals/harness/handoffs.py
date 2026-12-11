@@ -18,7 +18,7 @@ check that holds it to its contract (`registry.handoffs`). Three rules read them
   its arguments (`unchecked`). The check gate reads the takers from the kit as it is, a relabel's too, and decides
   each pair's check on every task run of the skill (`gates.check_one`); the label reports how many runs each
   accepts (`measures`), outside every decided measure (doc 11, Label), counting only the runs `counted` names.
-- `uncovered`, the coverage rule, which the label reads (`verdicts.missing`): each listed pair has a sound and a
+- `uncovered`, the coverage rule, which the label reads (`decision.missing`): each listed pair has a sound and a
   faulty case in the round, or the label stays `incomplete`, naming the pair.
 
 Standard library only.
@@ -125,7 +125,7 @@ def unchecked(found, library):
 
 def uncovered(recorded):
     """Each listed pair the round has no sound or no faulty case of, as `<from skill> sound` or `<from skill>
-    faulty`. A record with no list leaves nothing here; `verdicts.missing` names the unlisted skill instead."""
+    faulty`. A record with no list leaves nothing here; `decision.missing` names the unlisted skill instead."""
     held = {(c["from"], c["sound"]) for c in (recorded or {}).get("cases", {}).values()}
     return [f"{source} {('faulty', 'sound')[sound]}" for source in (recorded or {}).get("listed") or ()
             for sound in (True, False) if (source, sound) not in held]

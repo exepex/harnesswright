@@ -6,22 +6,22 @@ import unittest
 
 from test_verdicts import case, decided, formatted, measured, summary, with_rule
 
+import decision
 import labels
-import verdicts
 
 
 class Headroom(unittest.TestCase):
     def test_headroom_is_the_without_skill_arm_at_most_70_percent_by_the_one_rule(self):
         def headroom(baseline):
-            return verdicts.judged(measured(baseline=baseline)).get("headroom")
+            return decision.judged(measured(baseline=baseline)).get("headroom")
         self.assertEqual(headroom((0, 0, 0)), {"verdict": "pass", "value": 0.0, "best": 0.0, "worst": 0.0,
                                                "split": {"without_skill": []}})
         self.assertEqual(headroom((1, 1, 0))["verdict"], "too close")  # 67%: 33% at best, 100% at worst
         self.assertEqual(headroom((1, 1, 1, 1, 1, 1, 1, 1, 1, 0))["verdict"], "fail")  # 80% even at best
         self.assertEqual(headroom((1, 1, 1, 1, 1, 1, 0, 0, 0, 0))["verdict"], "pass")  # 70% at worst: the bar holds
         internal = {**summary({"t": case()}, {("t", "with_skill"): [True] * 3}, kind="internal"), **formatted()}
-        self.assertNotIn("headroom", verdicts.judged(internal))  # an internal skill has no without-skill arm
-        self.assertNotIn("headroom", verdicts.judged(measured() | {"kind": None}))  # a team skill's measure only
+        self.assertNotIn("headroom", decision.judged(internal))  # an internal skill has no without-skill arm
+        self.assertNotIn("headroom", decision.judged(measured() | {"kind": None}))  # a team skill's measure only
 
     def test_no_headroom_is_inconclusive_never_unsupported_and_too_close_earns_extra_runs(self):
         lifted = decided(measured(task=(1,) * 10, baseline=(1,) * 9 + (0,)), [])  # 90%: its lift too close is moot
@@ -37,7 +37,7 @@ class Headroom(unittest.TestCase):
             "task pass rate too close: 90% as measured, 80% at worst, 100% at best"])
         failing = decided(measured(task=(1, 0, 0), baseline=(1, 1, 1)), [])  # a failed measure still names its gap
         self.assertEqual(failing, {"label": "unsupported", "gaps": ["task pass rate 33% below 90%"]})
-        close = verdicts.decide(measured(baseline=(1, 1, 0)), [])
+        close = decision.decide(measured(baseline=(1, 1, 0)), [])
         self.assertEqual((close["label"], close["gaps"]), ("too close", [
             "headroom too close: 67% as measured, 100% at worst, 33% at best",
             "lift too close: 33% as measured, 0% at worst, 67% at best"]))
@@ -48,7 +48,7 @@ class Headroom(unittest.TestCase):
         scored = {**{(i, "with_skill"): [True] * 3 for i in four},
                   **{(i, "without_skill"): [i != "t"] * 3 for i in four}}
         found = {**summary(four, scored), **formatted()}
-        self.assertEqual(verdicts.judged(found)["lift"]["verdict"], "pass")  # 25% even at worst
+        self.assertEqual(decision.judged(found)["lift"]["verdict"], "pass")  # 25% even at worst
         no_room = ("no headroom: without the skill 75% of runs passed the rule questions, above the bar of 70%, "
                    "so lift cannot show")
         self.assertEqual(decided(found, []), {"label": "inconclusive", "gaps": [no_room]})
@@ -66,12 +66,12 @@ class Headroom(unittest.TestCase):
         found = {**summary(own, scored, rules=rules), **formatted()}
         self.assertEqual((found["baseline_pass_rate"], found["baseline_rule_pass_rate"]), (0.75, 0.6667))
         self.assertEqual((found["rule_cases"], found["lift"]), (1, 0.3333))  # pooled: 0.25, and f never enters
-        judged = verdicts.judged(found)
+        judged = decision.judged(found)
         self.assertEqual(judged["headroom"]["split"], {"without_skill": ["r"]})  # split on rules, not on scored
         self.assertEqual(judged["lift"]["split"], {"with_skill": [], "without_skill": ["r"]})
         clean = {**rules, ("r", "without_skill"): [False] * 3}
         found = {**summary(own, scored, rules=clean), **formatted()}  # 0% on rules where the pool gives 75%
-        self.assertEqual(verdicts.judged(found)["headroom"]["verdict"], "pass")
+        self.assertEqual(decision.judged(found)["headroom"]["verdict"], "pass")
         self.assertEqual(decided(found, []), {"label": "verified", "gaps": []})
 
     def test_a_scored_run_with_no_settled_rule_outcome_is_a_doubt(self):
@@ -90,7 +90,7 @@ class Headroom(unittest.TestCase):
                   **{(f"f{n}", "without_skill"): [False] * 3 for n in range(3)},
                   ("r", "with_skill"): [False] * 3, ("r", "without_skill"): [False] * 3}
         rules = {("r", "with_skill"): [False] * 3, ("r", "without_skill"): [False] * 3}
-        lift = verdicts.judged({**summary(own, scored, rules=rules), **formatted()})["lift"]
+        lift = decision.judged({**summary(own, scored, rules=rules), **formatted()})["lift"]
         self.assertEqual((lift["verdict"], lift["value"]), ("fail", 0.0))  # pooled: 75% and a pass
 
     def test_a_case_asks_a_rule_question_by_its_expectations_not_by_the_outcomes_that_arrived(self):
@@ -106,8 +106,8 @@ class Headroom(unittest.TestCase):
     def test_a_team_skill_whose_cases_ask_no_rule_question_has_no_lift_to_measure(self):
         found = {**summary({"t": case()}, {("t", "with_skill"): [True] * 3, ("t", "without_skill"): [False] * 3},
                            rules={}), **formatted()}
-        self.assertNotIn("lift", verdicts.judged(found))
-        self.assertNotIn("headroom", verdicts.judged(found))
+        self.assertNotIn("lift", decision.judged(found))
+        self.assertNotIn("headroom", decision.judged(found))
         self.assertEqual(decided(found, []), {"label": "inconclusive", "gaps": [
             "lift: no task case asks a rule question, so there is no lift to measure"]})
 

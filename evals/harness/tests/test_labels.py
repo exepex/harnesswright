@@ -199,7 +199,7 @@ class Gate(Pages):
         steps = (("probe", probe), ("run", run_previous), ("check", gates.check_gate),
                  ("grade", grades.grade_gate), ("label", labels.label_gate))
         with mock.patch.object(decision, "missing", lambda found: []), \
-                mock.patch.dict(labels.verdicts.THRESHOLDS, {"format_conformance": 1.01}):  # the format count decides
+                mock.patch.dict(labels.decision.THRESHOLDS, {"format_conformance": 1.01}):  # the format count decides
             self.go(steps, grade=done_or_pond)  # (the fixture has no trigger case)
         [path] = (self.store / "r1" / "labels").iterdir()
         entry = json.loads(path.read_text())["skills"]["haiku-writer"]["fakehost"]

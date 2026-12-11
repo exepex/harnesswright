@@ -60,7 +60,8 @@ Each file of the harness and what it does. How they fit together is in [README.m
 | `backstop.py` | The baseline backstop: a without-skill run holding a long passage of the skill's own text is void |
 | `labels.py` | The label gate: each skill's label on each host, by the thresholds of 10 · Skills, from what the round stored |
 | `rates.py` | Rates as the mean of per-case rates, split cases, and the one rule that decides every measure `pass`, `fail` or `too close` |
-| `verdicts.py` | The task verdict: a task run's outcome, a skill's measures on one host, and its task label by its kind (`evals/kinds.json`), with each gap and doubt named |
+| `decision.py` | The task label of a skill on one host by its kind (`evals/kinds.json`), from its measures, with each gap and doubt named |
+| `verdicts.py` | The task verdict: a task run's outcome and a skill's measures on one host, which `decision.py` labels |
 | `triggers.py` | The trigger label, a line apart from the task label: whether a trigger run loaded the skill exactly when it should, and the test split's accuracy against its threshold |
 | `measures.py` | The label file's other measures: void rate, pinned-load rate, golden accuracy, faults, inferred evidence, format conformance, and cost per arm |
 | `versions.py` | The verified version a plan is held to: a skill changed since it, with a task case, runs it as `previous`, and a round name sorts after every round its skills recorded |

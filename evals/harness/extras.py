@@ -19,11 +19,11 @@ Standard library only.
 import json
 
 import arms
+import decision
 import grades
 import labels
 import prices
 import runs
-import verdicts
 
 STEP = 3  # the runs one pass adds to a split case in each arm
 BOUND = ("incomplete", "inconclusive")  # labels no extra run can change
@@ -39,7 +39,7 @@ def wanted(found, record, cases):
     slots, skipped = set(), {}
     for skill, hosts in found["skills"].items():
         for host, entry in hosts.items():
-            if entry["label"] in BOUND:  # too close comes after every reason these labels give (`verdicts.decide`)
+            if entry["label"] in BOUND:  # too close comes after every reason these labels give (`decision.decide`)
                 skipped[f"{host}, {skill}"] = f"{entry['label']}: " + "; ".join(entry["gaps"])
                 continue
             for verdict in entry.get("verdicts", {}).values():
@@ -53,9 +53,9 @@ def wanted(found, record, cases):
 
 
 def _owner(key, host, reference):
-    """(host, arm) of a verdict's `split` key: an arm of the host judged, or of the reference host (`verdicts.THEIRS`),
+    """(host, arm) of a verdict's `split` key: an arm of the host judged, or of the reference host (`decision.THEIRS`),
     as the gap to the reference host reads both."""
-    return (reference, key[len(verdicts.THEIRS):]) if key.startswith(verdicts.THEIRS) else (host, key)
+    return (reference, key[len(decision.THEIRS):]) if key.startswith(decision.THEIRS) else (host, key)
 
 
 def extra_gate(r):

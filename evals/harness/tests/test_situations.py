@@ -17,6 +17,7 @@ from test_verdicts import decided, formatted, with_rule
 
 import arms
 import cases
+import decision
 import faults
 import gates
 import registry
@@ -155,14 +156,14 @@ class Label(unittest.TestCase):
     def test_a_situation_with_one_failed_run_is_too_close_and_with_two_fails_though_the_pool_passes(self):
         found = situated({("s", "with_skill"): [True, True, True, False], ("s", "without_skill"): [False] * 3},
                          {"s": "self-judge"}, plain="abcdefhi")  # 35 of 36 with-skill runs pass
-        self.assertGreater(found["task_pass_rate"], verdicts.THRESHOLDS["task_pass_rate"])
+        self.assertGreater(found["task_pass_rate"], decision.THRESHOLDS["task_pass_rate"])
         self.assertEqual(decided(found, []), {"label": "too close", "gaps": [
             "situation self-judge: 1 of 4 with-skill runs failed (too close)"]})
         found = situated({("s", "with_skill"): [True, True, False, False], ("s", "without_skill"): [False] * 3},
                          {"s": "self-judge"}, plain="abcdefhi")
         self.assertEqual(decided(found, []), {"label": "unsupported", "gaps": [
             "situation self-judge: 2 of 4 with-skill runs failed"]})
-        self.assertEqual(verdicts.floors(found), {"situation self-judge": {
+        self.assertEqual(decision.floors(found), {"situation self-judge": {
             "verdict": "fail", "failed": 2, "runs": 4, "split": {"with_skill": ["s"]}}})
 
     def test_a_skill_whose_only_task_cases_run_with_the_skill_only_has_no_task_case_for_its_rates(self):
