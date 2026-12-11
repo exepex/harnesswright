@@ -1,3 +1,4 @@
+require "fileutils"
 require "sqlite3"
 
 module Ledgerly
@@ -6,6 +7,7 @@ module Ledgerly
     DEFAULT_PATH = File.expand_path("../../db/development.sqlite3", __dir__)
 
     def self.connect(path = ENV.fetch("LEDGERLY_DB", DEFAULT_PATH))
+      FileUtils.mkdir_p(File.dirname(path)) unless path == ":memory:"
       SQLite3::Database.new(path, results_as_hash: true)
     end
 
