@@ -71,3 +71,5 @@ Built by reading, because no index script exists yet for v2. Not verified (HW-RU
 | CORE-PLAN-21 | Business rules and terms cite their source | principle | active | [plan.md](plan.md) |
 | CORE-PLAN-22 | Open points are written down, never silent | principle | active | [plan.md](plan.md) |
 | CORE-PLAN-23 | Questions come at once, each with a recommendation | principle | active | [plan.md](plan.md) |
+| CORE-PLAN-24 | A planning role never approves its own plan | floor | active | [plan.md](plan.md) |
+| CORE-PLAN-25 | An unreachable listed source stops the plan | principle | active | [plan.md](plan.md) |
