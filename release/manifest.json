@@ -1,5 +1,5 @@
 {
-  "rulebook-version": "0.11.2",
+  "rulebook-version": "0.12.0",
   "run-time": [
     "manifest.json",
     "roles.md",
@@ -8,8 +8,8 @@
   "run-time-files": {
     "roles.md": "b63865fe1106b87ff6b6984b1b7579858ca1b63328d19bbf65a34b335e41f3e5",
     "rules/core/catalog.md": "74caac0c08b5680eb5df1f74fa4be6da6c0458c4ac39aa807d6780b41fa78e6c",
-    "rules/core/index.md": "57e74aa0ff1a516cec891eda670258f3086c0923cf129b7cbabc177cf3731b02",
-    "rules/core/plan.md": "722ac2b24f199e143dde8d675b4133d10673d913cf6bb8b83e7b41b0f89c8392",
+    "rules/core/index.md": "10fa35f4440237573954da2e86fa9703af9964e4fbc0e0e1bde323584b56c84a",
+    "rules/core/plan.md": "bca381761f1577908490b186be06820f63553c8d9171d860d03f7aa45f9b1218",
     "rules/core/retired.md": "f0ec19573c6466bc0590e6c9b9b919f8cb568fd6ca623394457126ed8a12ace7",
     "rules/core/skill.md": "44663eee210b728d1f04c98264ba161364f33ec0308c8aa4e483b875885c059f",
     "rules/core/template.md": "85ea4e01592ac328a71a898cd92621a523686d20705412095e7fa13e906ae4d9",
@@ -18,7 +18,7 @@
   "skills": {
     "claims-writer": {
       "areas": [],
-      "content-hash": "2a29cd951dfd0bb8541b823aceb8c515956c11b94d29ff47a5415d5c0ac9f66b",
+      "content-hash": "fff8d194110bcaa56ad082b5a13d5dcff298ca5506b8d900b4af1dcf0d1a2da9",
       "copied-ids": [
         "CORE-SKILL-25",
         "CORE-WORK-01",
@@ -33,8 +33,8 @@
       ],
       "files": {
         "LICENSE-MIT.txt": "a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400",
-        "SKILL.md": "4413c8d02531f0a22f8c27f2dbc0d07c7ec3689b3bbdefe883049bfe7bfdaabb",
-        "references/claims-template.md": "7c5492430f2f5e297a7e43abb6d6bf78a5ca9db4c0dd435c0974b284b4d6ac38",
+        "SKILL.md": "2125e9684a419c0b16970f85ca30dd77e62307f700b034c1e55deead8e85ef6d",
+        "references/claims-template.md": "742e174431cc68405c24f5f69a21fc4bd9b52c4cf80e5d84248325bfe8aea7a2",
         "scripts/claims_check.py": "0e355d99e2c70dc6d3768aa758e343716e6d28f8440291f3660d3a6c0ef01e48",
         "scripts/claims_standards.py": "268a55803144c64b000575f89c09c1656618f5ebc3968393bc5f453800cffda9",
         "scripts/copyform.py": "aeca65ef7c22439133675af14cce773db5bc2847084cda19a03bfc7c25d4867a",
@@ -49,7 +49,7 @@
       "roles": [
         "claims writer"
       ],
-      "rulebook-version": "0.11.2",
+      "rulebook-version": "0.12.0",
       "size-floors": 4881,
       "size-rest": 20731
     },
@@ -59,7 +59,7 @@
         "SKILL",
         "TEMPLATE"
       ],
-      "content-hash": "a64516191ba6a6ebc111bc8d06d8806665d22c16dc3dec6b9a96be93ef8639ff",
+      "content-hash": "70ced4092c623d3853fe93df666ddea1d24053ce5b1c390193eaa973243e10bb",
       "copied-ids": [
         "CORE-SKILL-07",
         "CORE-SKILL-18",
@@ -101,9 +101,9 @@
       ],
       "files": {
         "LICENSE.txt": "14099b9c79d031b9d4b32c736a4e20f2b941f52dd79500532d62d26dd716110c",
-        "SKILL.md": "1bdbd15114da8bb4b0ec7997eb6923abd2e1e00adf74cfbaff4f4dd19ea030fd",
-        "references/case-format.md": "1a74dcf40f4e209d5f8cf903d5b50c49305cf05ccfa858238fa07e7e544f34cc",
-        "references/rules-by-reading.md": "da28105dd345a26268ef76aa3a3c1427ea43dd23dccbe715684efe39376c6da5",
+        "SKILL.md": "bd529a68c3b6ec9f00ba7790f9bcff83cf5353fdfdc4d3cf02d410cd5fa9d591",
+        "references/case-format.md": "7d8b6713f48989d471ea969e71b5d230f4567c893405eabf12b3bad8eee6503c",
+        "references/rules-by-reading.md": "16bdf645908e0a87d8117823abaae8357ded518b730c4c73d60132026fec22ea",
         "scripts/copyform.py": "aeca65ef7c22439133675af14cce773db5bc2847084cda19a03bfc7c25d4867a",
         "scripts/reach.py": "099b97cf1f5f29615c01106de703a793fe5026bc09a7ebc182206450291ce27b",
         "scripts/repoprofile.py": "959a71f43e5ea010dc3e45be6d6e6676b81b50368cfb0e199fdb01fc08442308",
@@ -117,7 +117,7 @@
       "roles": [
         "skill designer"
       ],
-      "rulebook-version": "0.11.2",
+      "rulebook-version": "0.12.0",
       "size-floors": 15627,
       "size-rest": 29378
     }

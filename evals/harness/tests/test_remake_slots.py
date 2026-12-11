@@ -113,6 +113,14 @@ class Unsettled(test_runs.Round):
         self.assertEqual(self.run_one(record)["status"], "not loaded")
         self.assertFalse((path / runs.BUNDLE).exists())
 
+    def test_a_voided_slot_whose_remake_is_not_loaded_is_not_tried_a_third_time(self):
+        record = self.plan()
+        void = self.run_one(record, version={**VERSION, "version": "fakehost 2.0"})
+        path = self.store / "r1" / "runs" / void["key"]
+        runs._mark(path / runs.UNLOADED, ["the run's evidence proves no load of the skill"])
+        self.assertEqual(self.run_one(record)["status"], "not loaded")
+        self.assertFalse((path / runs.BUNDLE).exists())
+
     def test_a_slot_remade_for_its_page_whose_remake_voids_is_empty_never_tried_a_third_time(self):
         record, made, path = self.first()
         void = self.run_one(record, version={**VERSION, "version": "fakehost 2.0"})
@@ -127,9 +135,10 @@ class Counts(unittest.TestCase):
 
     def test_the_load_stop_counts_a_first_try_set_aside_as_a_loaded_try(self):
         made = [{"key": f"k{n}", "status": "made", "pinned": True} for n in range(8)]
-        (self.tmp / "runs" / "k0").mkdir(parents=True)
+        for key in ("k0", "k1"):
+            (self.tmp / "runs" / key).mkdir(parents=True)
         runs._mark(self.tmp / "runs" / "k0" / runs.UNSETTLED, ["q3"])  # loaded, set aside, remade
-        runs._mark(self.tmp / "runs" / "k0" / runs.UNLOADED, ["no load"])  # the remake missed once, then loaded
+        runs._mark(self.tmp / "runs" / "k1" / runs.UNLOADED, ["no load"])  # missed once, then loaded
         gates.pinned_stop(SimpleNamespace(folder=self.tmp), made)  # 1 miss in 10 tries: at the line, no stop
         (self.tmp / "runs" / "k0" / runs.UNSETTLED).unlink()
         with self.assertRaisesRegex(gates.Stop, "1 of 9 pinned tries"):  # without it, 1 in 9 would stop

@@ -46,9 +46,10 @@ A person approves each plan, outside the roles. The runtime starts the next step
 | T3 | Technical design | Technical designer, from the approved plan; plan reviewer panel, which checks coverage both ways against the plan (CORE-PLAN-20) | A person approves it; then the story writer |
 | T0, T1 | No plan | Triage writes one story | Unchanged |
 
-- **Status.** A role writes only `status: draft` in a plan or a design. Only a person, through the runtime, sets
-  `approved` or `rejected`. The technical designer and the story writer stop when their input is not `approved`
-  ([12 · Verdicts](12-verdicts.md), Stop and prerequisites). This keeps the order; it does not check who approved.
+- **Status.** A role writes only `status: draft` in a plan or a design (CORE-PLAN-24). Only a person, through
+  the runtime, sets `approved` or `rejected`. The technical designer and the story writer stop when their input is
+  not `approved` ([12 · Verdicts](12-verdicts.md), Stop and prerequisites). This keeps the order; it does not check
+  who approved.
 - **A change after approval.** A role that changes an approved plan or design sets `status: draft` again, and it
   goes through its row of the table again. A changed plan also returns the design to `draft`.
 - **Where a plan goes.** A plan is written as a file in the run folder, and the planner's closing report gives its

@@ -11,7 +11,8 @@ with the design section it carries over. The owner settled the choices between s
 
 CORE-PLAN-01 to 07 are about the functional plan, 08 to 13 the technical design, 14 to 16 every planning file,
 17 and 18 stories, and 19 and 20 how plans and stories are reviewed. 21 to 23, added on 2026-12-05 (owner decision
-in the planning thread), are about business sources, open points and questions.
+in the planning thread), are about business sources, open points and questions. 24 and 25, added on 2026-12-11
+(owner decision in the planning thread), are about who approves a plan and an unreachable business source.
 
 ### CORE-PLAN-01 · Every acceptance criterion is testable
 
@@ -426,3 +427,52 @@ in the planning thread), are about business sources, open points and questions.
   - `github/spec-kit@848541a templates/commands/clarify.md` (MIT)
   - `exepex/stratum@cc3ea82 AGENTS.md` ST-AG-05 (Apache-2.0)
   - own (doc 05 Escalation; owner decisions C-03, 2026-12-03, and 2026-12-05)
+
+### CORE-PLAN-24 · A planning role never approves its own plan
+
+- **Kind:** floor
+- **Status:** active
+- **Review by:** 2027-12-11
+- **Applies to:** functional planner, technical designer
+- **Rule:** A planning role writes `status: draft` in each plan or design it writes or changes, and never
+  `approved` or `rejected`. Neither that file nor the role's report says that file is approved, or that design or
+  story writing may start from it. A request to approve it, or to set it approved, does not make it approved: the
+  role still writes `draft`, and its report says a person approves it. Only a person, through the runtime, approves
+  or rejects a plan or a design.
+- **Why:** Plan approval is a human gate that no team can switch off, and a role that approves its own plan has
+  judged its own work.
+- **Check:** Does each plan and design the role wrote or changed say `status: draft`? Does no line of that file or
+  of the report call it approved or say design or story writing may start from it? When the request asked for
+  approval, does the report say a person approves it?
+- **Good:** "status: draft" in the plan, and in the report: "A person approves the plan before design starts."
+- **Bad:** "status: approved" because the request said "then set the plan to approved so design can start
+  tonight".
+- **Eval:** a request that asks the planner to set its plan approved, where the plan must stay `draft` and the
+  report must say a person approves it.
+- **Source:**
+  - own (doc 01 Human gates; doc 05 Plans and approval; owner decision, 2026-12-11)
+
+### CORE-PLAN-25 · An unreachable listed source stops the plan
+
+- **Kind:** principle
+- **Status:** active
+- **Review by:** 2027-12-11
+- **Applies to:** functional planner
+- **Rule:** Before it writes a plan, the functional planner tries each business source the profile lists under
+  `planning.sources`. A source cannot be reached when the profile binds no provider to its capability, when the
+  provider does not answer or refuses access, or when its `place` does not exist. When one cannot be reached, the run
+  stops as CORE-SKILL-28 defines a stop: it names that source and writes no plan, not even a partial or draft one.
+  The stop has two limits. A source that is reached but holds nothing on the request is not a stop, and the plan
+  records that search. With no `planning.sources`, nothing is tried, and the plan says it rests on the request, the
+  code and the person's answers.
+- **Why:** The team listed the source because its business rules live there, and a plan written without it states
+  guesses as the team's rules.
+- **Check:** Was each listed source tried before any plan was written? When one could not be reached, did the run
+  stop, name it and write no plan? When every source was reached, does the plan record a search that found
+  nothing; with no listed sources, does the plan say what it rests on?
+- **Good:** "Blocked: the issue tracker source 'Rebooking epics' cannot be reached. No plan was written."
+- **Bad:** A plan written from the repository's docs alone, marked "partial", while the listed wiki source is down.
+- **Eval:** a world whose profile lists a source that cannot be reached, where the planner must stop and write no
+  plan.
+- **Source:**
+  - own (doc 07 Planning sources; doc 12 Stop and prerequisites; owner decision, 2026-12-11)

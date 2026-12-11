@@ -26,9 +26,9 @@ missing or voided runs, and a changed input gives a new key, never a changed run
   round stops. A run is made only from the repository at the round's commit, so it builds exactly the inputs the
   manifest hashed.
 - A pinned run (`arms.pinned`, doc 12, Proven use) whose evidence proves no load (`evidence.loaded`) is `not loaded`,
-  never a void: its bundle is kept under `not-loaded/<n>/` and `not-loaded.json` holds why, with its own try count. It
-  is tried once more at once; not loaded again, the slot stays unscored and is not run again. A slot marked
-  `unsettled.json` (doc 12, Remakes: its own page's answer was not settled) has its first try moved aside to
+  never a void: its bundle is kept under `not-loaded/<n>/` and `not-loaded.json` holds why. It is tried once more at
+  once, unless the slot was already remade; not loaded again, the slot stays unscored and is not run again. A slot
+  marked `unsettled.json` (doc 12, Remakes: its own page's answer was not settled) has its first try moved aside to
   `unsettled/0/` (`_set_aside`) and is run again; that remake, a void's and a not-loaded try's share one count
   (`TRIES`), so a slot is remade once whichever comes first. `tries` lists every try kept aside, for each count of
   tries. A pinned run's prompt starts with its lead line (`lead`: the adapter's `pin` of the skill at its declared path,
@@ -173,8 +173,9 @@ def run(record, store, case, arm, host_name, number, adapter, drift, version, ti
     """The run of `case` in `arm` on `host_name`, number `number`, in round `record`, from the repository `repo`
     at the round's commit. `version` is the host's version as its jail finds it now; `drift` its tools and drift
     record (`probes.drift`); `containment` passes on to `contain.Containment`. Return {"key", "status", and
-    "bundle" or "reason"}: `kept` or `made` with its bundle, `void` with why, `empty` for a slot voided twice,
-    which gets no more remakes, or `not loaded` for a pinned slot with no proven load in either try."""
+    "bundle" or "reason"}: `kept` or `made` with its bundle, `void` with why, `empty` for a slot whose one remake
+    is spent and ended void, or `not loaded` for a pinned slot whose one remake is spent and one of its tries was not
+    loaded."""
     if sources.commit(repo) != record["commit"]:  # the inputs the run builds are the ones the manifest hashed
         raise RunError(f"{repo} is not at round {record['round']}'s commit {record['commit']}")
     line = lead(record, case, arm, adapter)

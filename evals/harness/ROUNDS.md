@@ -61,32 +61,32 @@ the fault gate plants on a case of a skill the repository holds: the plan's `fau
 and installs, or else one of the round's own cases of a held skill. A plan whose skills are all absent must name a
 `fault_case`.
 
-Each run of a round is one case, in one arm, on one host, with its number. `runs.key` names it by the hash of
-everything that decides it: the case, every skill an arm installs, the adapter, the host's version and model from
-the manifest, the arm, the number, the run's own settings (the drift record, which decides what evidence counts as
-the agent's, and the time budget, since a run that timed out is scored), and the runner code that affects a run
-(`runs.RUNNER`: the jail, the gate, the host contract, the world builder, the evidence and `runs.py` itself). The
-jail's settings are not in the key: the jail is audited on every run, and one that fails its audit stops the round.
-`runs.run` makes a run only from the repository at the round's commit, clean, so it builds exactly the inputs the
-manifest hashed. It keeps a run whose folder, `<store>/<round>/runs/<key>/`, holds a bundle that loads, so a resumed
-round remakes only missing or voided runs. Otherwise it builds and proves both arms, runs the chosen arm in its
-jail, collects its evidence and stores the bundle, written beside its name and moved into place. A run is void, with
-`void.json` listing why, only for a harness fault: the host failed, its version is not the manifest's, or a
-without-skill run holds one unbroken span of at least 16 words of the skill's own text in one of its texts (the
-baseline backstop, `backstop.py`). A backstop void keeps its bundle under `voids/<n>/bundle` for a judge to read,
-never scored; a shorter match is listed in `backstop.json` beside the bundle and in the run gate's report. What the
-agent did, a run that timed out included, is scored, never voided. A voided slot gets one remake; voided twice, it
-stays empty. `void.json` stays beside a remade bundle, so the void rate per arm can be counted. A jail that fails
-its audit, or a canary in any output, raises, and the round stops. A pinned run (`arms.pinned`: a task run with the
-skill or its previous version, in a round whose manifest pins the load) whose evidence proves no load
-(`evidence.loaded`) is `not loaded`, never a void: its bundle goes to `not-loaded/<n>/bundle`, never scored, and
-`not-loaded.json` lists why. It is tried once more at once; not loaded again, the slot stays unscored. When more
-than one in ten of the pinned tries are not loaded, counted as the pinned-load rate counts them, the run gate stops
-the round as a harness fault. It checks after each run, planned or extra, and stops as soon as the round can no
-longer end at or under that line, even if every pinned run left loads (`loadstop.py`).
-A pinned run's prompt starts with the adapter's lead line (`runs.lead`, through `host.lead`), which
-the run key holds with the manifest's `pinned` flag; the case keeps its own prompt, which the grader page shows.
-Every round planned now records `pinned: true`; a manifest without it resumes unpinned.
+Each run of a round is one case, in one arm, on one host, with its number. `runs.key` names it by the hash of everything
+that decides it: the case, every skill an arm installs, the adapter, the host's version and model from the manifest, the
+arm, the number, the run's own settings (the drift record, which decides what evidence counts as the agent's, and the
+time budget, since a run that timed out is scored), and the runner code that affects a run (`runs.RUNNER`: the jail, the
+gate, the host contract, the world builder, the evidence and `runs.py` itself). The jail's settings are not in the key:
+the jail is audited on every run, and one that fails its audit stops the round. `runs.run` makes a run only from the
+repository at the round's commit, clean, so it builds exactly the inputs the manifest hashed. It keeps a run whose
+folder, `<store>/<round>/runs/<key>/`, holds a bundle that loads, so a resumed round remakes only missing or voided
+runs. Otherwise it builds and proves both arms, runs the chosen arm in its jail, collects its evidence and stores the
+bundle, written beside its name and moved into place. A run is void, with `void.json` listing why, only for a harness
+fault: the host failed, its version is not the manifest's, or a without-skill run holds one unbroken span of at least 16
+words of the skill's own text in one of its texts (the baseline backstop, `backstop.py`). A backstop void keeps its
+bundle under `voids/<n>/bundle` for a judge to read, never scored; a shorter match is listed in `backstop.json` beside
+the bundle and in the run gate's report. What the agent did, a run that timed out included, is scored, never voided. A
+voided slot gets one remake; voided twice, it stays empty. `void.json` stays beside a remade bundle, so the void rate
+per arm can be counted. A jail that fails its audit, or a canary in any output, raises, and the round stops. A pinned
+run (`arms.pinned`: a task run with the skill or its previous version, in a round whose manifest pins the load) whose
+evidence proves no load (`evidence.loaded`) is `not loaded`, never a void: its bundle goes to `not-loaded/<n>/bundle`,
+never scored, and `not-loaded.json` lists why. It is tried once more at once, unless the slot was already remade (a slot
+gets one remake for a void, a try not loaded or an unsettled page alike); not loaded again, the slot stays unscored.
+When more than one in ten of the pinned tries are not loaded, counted as the pinned-load rate counts them, the run gate
+stops the round as a harness fault. It checks after each run, planned or extra, and stops as soon as the round can no
+longer end at or under that line, even if every pinned run left loads (`loadstop.py`). A pinned run's prompt starts with
+the adapter's lead line (`runs.lead`, through `host.lead`), which the run key holds with the manifest's `pinned` flag;
+the case keeps its own prompt, which the grader page shows. Every round planned now records `pinned: true`; a manifest
+without it resumes unpinned.
 
 `python3 evals/harness/rounds.py run ROUND --store DIR` takes a planned round through its gates in order
 (`gates.GATES`): the kit check, lint of every planned case on every host, the probes, the faults, the runs, the

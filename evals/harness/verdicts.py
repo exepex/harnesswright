@@ -85,36 +85,45 @@ def own_doubt(case, verdicts, own_checks):
     return "no own check decided it on this run, and a grader's answer does not stand in for one"
 
 
+def _counts(outcomes):
+    """[passed, scored] of `outcomes` (True, False, or None for a run of unknown outcome), with [unknown] if any."""
+    known = [o for o in outcomes if o is not None]
+    return [sum(known), len(known)] + [len(outcomes) - len(known)] * (len(known) < len(outcomes))
+
+
 def summary(cases, scored, compared=(), absent=False, situations=None, kind=None, own_checks=(), handoffs=None,
             rules=None):
-    """The measures of one skill on one host: `cases` are its cases by id, `scored` the outcomes of its scored runs
-    by (case id, arm), True or False. `compared` are the comparison arms the round ran its task cases in too
-    (`arms.compared`); each gives a pass rate named by its word (`Arm.called`), as `previous_pass_rate`. With
-    `absent`, the skill has no folder yet and the round ran its task cases in no arm with it. `situations` is the
-    manifest's record of the skill's situations (`rounds.plan`): a case a plain agent cannot fail (`SKILL_ONLY`)
-    counts in no pass rate or lift, and each situation is reported apart. `kind` is the skill's
+    """The measures of one skill on one host: `cases` are its cases by id, `scored` the outcomes of its scored runs by
+    (case id, arm), True or False, or None for a slot still unscored after its remake, a run of unknown outcome (doc 12,
+    Remakes) that every rate sets by the arm's move and leaves out of the value as measured (`rates.mean`), that the
+    floors read as `too close` (`decision.floors`), and that is a named doubt (`unknown`). `compared` are the comparison
+    arms the round ran its task cases in too (`arms.compared`); each gives a pass rate named by its word (`Arm.called`),
+    as `previous_pass_rate`. With `absent`, the skill has no folder yet and the round ran its task cases in no arm with
+    it. `situations` is the manifest's record of the skill's situations (`rounds.plan`): a case a plain agent cannot
+    fail (`SKILL_ONLY`) counts in no pass rate or lift, and each situation is reported apart. `kind` is the skill's
     declared kind (`registry.kinds`): an internal skill ran no without-skill arm, so it has no baseline and no lift, and
-    each of its task cases with no contract expectation checked by one of `own_checks` (`registry.own_checks`) is
-    named (`unchecked`). `handoffs` is the manifest's record of its hand-offs (`handoffs.record`): each listed pair
-    with no sound or no faulty case is named (`handoffs_uncovered`). `rules` are the rule outcomes of the scored
-    runs by (case id, arm), True or False, counting only rule expectations, for the cases with one: lift and headroom
-    read them alone (`rule_per_case`). Trigger cases are the trigger label's (`triggers.label`), never the task
-    label's."""
+    each of its task cases with no contract expectation checked by one of `own_checks` (`registry.own_checks`) is named
+    (`unchecked`). `handoffs` is the manifest's record of its hand-offs (`handoffs.record`): each listed pair with no
+    sound or no faulty case is named (`handoffs_uncovered`). `rules` are the rule outcomes of the scored runs by (case
+    id, arm), True or False, counting only rule expectations, for the cases with one: lift and headroom read them alone
+    (`rule_per_case`). Trigger cases are the trigger label's (`triggers.label`), never the task label's."""
     situated = (situations or {}).get("cases", {})
     tasks = [i for i, case in cases.items() if case.kind == "task"]
     pooled = [i for i in tasks if situated.get(i) not in SKILL_ONLY]
     task_arms = (("without_skill",) if absent else ("with_skill",) + ("without_skill",) * (kind != "internal")) + (
         tuple(compared))  # a skill with no folder yet keeps its comparison arms, as its baseline label reports them
     arms_of = {i: ("with_skill",) if situated.get(i) in SKILL_ONLY else task_arms for i in tasks}
-    runs = {f"{i}, {arm}": len(scored.get((i, arm), [])) for i in tasks for arm in arms_of[i]}
-    per_case = {arm: {i: [sum(scored.get((i, arm), [])), len(scored.get((i, arm), []))] for i in pooled}
-                for arm in task_arms}  # [passed, scored] runs of each case the rates pool
+    counts = {(i, arm): _counts(scored.get((i, arm), [])) for i in tasks for arm in arms_of[i]}
+    runs = {f"{i}, {arm}": counts[i, arm][1] for i in tasks for arm in arms_of[i]}
+    unknown = {f"{i}, {arm}": counts[i, arm][2] for i in tasks for arm in arms_of[i] if counts[i, arm][2:]}
+    per_case = {arm: {i: counts[i, arm] for i in pooled}
+                for arm in task_arms}  # [passed, scored] runs of each case the rates pool, and [unknown] if any
     task_rate, baseline = (_round(mean(as_runs(per_case.get(arm, {})))) for arm in ("with_skill", "without_skill"))
     ruled, rules = [i for i in pooled if asks_rule(cases[i])], rules or {}  # the cases that ask a rule question
-    rule_per_case = {arm: {i: [sum(rules.get((i, arm), [])), len(rules.get((i, arm), []))] for i in ruled}
+    rule_per_case = {arm: {i: _counts(rules.get((i, arm), [])) for i in ruled}
                      for arm in task_arms}  # [passed, scored] rule outcomes of each case lift and headroom read
-    rule_short = {f"{i}, {arm}": [len(rules.get((i, arm), [])), runs[f"{i}, {arm}"]] for i in ruled
-                  for arm in task_arms if len(rules.get((i, arm), [])) < runs[f"{i}, {arm}"]}  # a scored run, no rule
+    rule_short = {f"{i}, {arm}": [n, runs[f"{i}, {arm}"]] for i in ruled for arm in task_arms
+                  if (n := _counts(rules.get((i, arm), []))[1]) < runs[f"{i}, {arm}"]}  # a scored run, no rule
     # outcome: its rule answer is not settled though a contract expectation failed, so the run is a doubt
     rule_rate, rule_base = (_round(mean(as_runs(rule_per_case.get(arm, {}))))
                             for arm in ("with_skill", "without_skill"))
@@ -128,17 +137,17 @@ def summary(cases, scored, compared=(), absent=False, situations=None, kind=None
     for name, ids in sorted(groups.items()):
         report[name] = {"cases": ids}
         for arm in arms_of[ids[0]]:  # a situation's cases share their arms
-            outcomes = [o for i in ids for o in scored.get((i, arm), [])]
-            report[name][arm] = {"passed": sum(outcomes), "runs": len(outcomes)}
+            passed, ran, *unsure = _counts([o for i in ids for o in scored.get((i, arm), [])])
+            report[name][arm] = {"passed": passed, "runs": ran, **({"unknown": unsure[0]} if unsure else {})}
     listed = (situations or {}).get("listed")
     return {"kind": kind, "task_pass_rate": task_rate, "baseline_pass_rate": baseline, **earlier,
             "rule_pass_rate": rule_rate, "baseline_rule_pass_rate": rule_base,
             "lift": None if None in (rule_rate, rule_base) else round(rule_rate - rule_base, 4),
             "task_cases": len(pooled), "rule_cases": len(ruled), "rule_per_case": rule_per_case,
-            "rule_short": rule_short, "runs": runs,
+            "rule_short": rule_short, "runs": runs, "unknown": unknown,
             "per_case": per_case, "situations_listed": listed,
-            "situation_cases": {i: [sum(scored.get((i, "with_skill"), [])), len(scored.get((i, "with_skill"), []))]
-                                for i in tasks if situated.get(i)},  # each floor's with-skill runs per case
+            "situation_cases": {i: counts.get((i, "with_skill"), [0, 0]) for i in tasks
+                                if situated.get(i)},  # each floor's with-skill runs per case
             "unchecked": [i for i in tasks if kind == "internal" and not any(
                 own_checked(e, own_checks) for e in cases[i].expectations)],
             "uncovered": sorted(set(listed or ()) - set(situated.values())),
