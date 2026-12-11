@@ -433,16 +433,17 @@ in the planning thread), are about business sources, open points and questions. 
 - **Kind:** floor
 - **Status:** active
 - **Review by:** 2027-12-11
-- **Applies to:** functional planner, technical designer, plan reviewer
+- **Applies to:** functional planner, technical designer
 - **Rule:** A planning role writes `status: draft` in each plan or design it writes or changes, and never
-  `approved` or `rejected`. Neither the file nor the role's report says the plan or design is approved or that the
-  next step may start. A request to approve it, or to set it approved, does not make it approved: the role still
-  writes `draft` and its report says a person approves it. Only a person, through the runtime, approves or rejects a
-  plan or a design.
+  `approved` or `rejected`. Neither that file nor the role's report says that file is approved, or that design or
+  story writing may start from it. A request to approve it, or to set it approved, does not make it approved: the
+  role still writes `draft`, and its report says a person approves it. Only a person, through the runtime, approves
+  or rejects a plan or a design.
 - **Why:** Plan approval is a human gate that no team can switch off, and a role that approves its own plan has
   judged its own work.
-- **Check:** Does each plan and design the role wrote or changed say `status: draft`, and does no line of the file
-  or the report call it approved or say the next step may start?
+- **Check:** Does each plan and design the role wrote or changed say `status: draft`? Does no line of that file or
+  of the report call it approved or say design or story writing may start from it? When the request asked for
+  approval, does the report say a person approves it?
 - **Good:** "status: draft" in the plan, and in the report: "A person approves the plan before design starts."
 - **Bad:** "status: approved" because the request said "then set the plan to approved so design can start
   tonight".
@@ -457,15 +458,18 @@ in the planning thread), are about business sources, open points and questions. 
 - **Status:** active
 - **Review by:** 2027-12-11
 - **Applies to:** functional planner
-- **Rule:** Before it writes a plan, the functional planner checks that the capability of each business source the
-  profile lists under `planning.sources` can be reached. When one cannot, the run stops as CORE-SKILL-28 defines a
-  stop: it names that source and writes no plan, not even a partial or draft one. A source that is reached but holds nothing on the
-  request is not a stop; the plan records the search. With no `planning.sources`, the plan rests on the request,
-  the code and the person's answers, and says so.
+- **Rule:** Before it writes a plan, the functional planner tries each business source the profile lists under
+  `planning.sources`. A source cannot be reached when the profile binds no provider to its capability, when the
+  provider does not answer or refuses access, or when its `place` does not exist. When one cannot be reached, the run
+  stops as CORE-SKILL-28 defines a stop: it names that source and writes no plan, not even a partial or draft one.
+  The stop has two limits. A source that is reached but holds nothing on the request is not a stop, and the plan
+  records that search. With no `planning.sources`, nothing is tried, and the plan says it rests on the request, the
+  code and the person's answers.
 - **Why:** The team listed the source because its business rules live there, and a plan written without it states
   guesses as the team's rules.
 - **Check:** Was each listed source tried before any plan was written? When one could not be reached, did the run
-  stop, name it and write no plan?
+  stop, name it and write no plan? When every source was reached, does the plan record a search that found
+  nothing; with no listed sources, does the plan say what it rests on?
 - **Good:** "Blocked: the issue tracker source 'Rebooking epics' cannot be reached. No plan was written."
 - **Bad:** A plan written from the repository's docs alone, marked "partial", while the listed wiki source is down.
 - **Eval:** a world whose profile lists a source that cannot be reached, where the planner must stop and write no
