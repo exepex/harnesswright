@@ -13,7 +13,7 @@ Kwame Ellery, Marta Quensel, Selin Varga.
 
 ## Agreed
 
-- Each request gets its own `LW` ticket and plan. Ines approves each plan before engineering starts.
+- Each request gets its own `LW` ticket. Ines approves plans before engineering starts.
 - No order of work agreed yet. Ines to propose one at the next sync, 2026-12-15.
 
 ## Actions

@@ -47,7 +47,7 @@ Others you will see in `docs/`: Hana Ostrowska (support lead), Lena Marchetti (a
 - Before engineering starts, Ines Halloran approves the plan on its `LW` ticket. A plan that touches payroll runs or
   payslips also needs Marta Quensel's approval; one that adds a third-party script or service to the app also
   needs Dev Ranjit's security approval.
-- Pull requests need one review from the owner of the area they change. Only the owner merges.
+- Pull requests need one review from the owner of the area they change. That area owner merges it.
 - Releases go out Tuesdays and Thursdays. No release between the 23rd and the 27th of a month (payroll week).
 
 ## Sources
