@@ -134,8 +134,8 @@ when the round runs again; only runs and their grades are kept.
 
 The label gate (`labels.py`, with `verdicts.py`, `decision.py` and `triggers.py`) gives each skill on each host one
 label of [10 · Skills](../../docs/design/10-skills.md), computed from the store alone: the attempt record, and for
-each kept or made run its bundle, its `checks.json` and its trusted grades. One rule holds: a label rests only on settled
-results. A task run passes when every contract expectation of its case passed, a check deciding first and a trusted
+each kept or made run its bundle, its `checks.json` and its trusted grades. One rule holds: a label rests only on
+settled results. A task run passes when every contract expectation of its case passed, a check deciding first and a trusted
 `yes` deciding what no check did; it fails when one failed, and is not scored when one has no trusted answer. Format
 expectations do not count, as only the skill knows its own format. A trigger run, scored in the with-skill arm only,
 passes when the skill loaded exactly when the case says it should. A load the adapter inferred from a read of the
