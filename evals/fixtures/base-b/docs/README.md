@@ -15,6 +15,6 @@ handbook disagree on a booking rule, the handbook is right and the product page 
 
 - `briefs/` requests from the business, one page per piece of work
 - `stats/` figures the team uses, each with its source and date
-- `meetings/` notes from the online team's fortnightly meeting with clinic managers
+- `meetings/` notes from the online team's three-weekly meeting with clinic managers
 - `decisions/` decisions that shaped the app
 - `archive/` pages kept for history; not current
