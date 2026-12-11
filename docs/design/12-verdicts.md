@@ -175,7 +175,7 @@ A pipeline loads a skill on purpose. A round does the same, and proves it.
   whether the round can still end at or under that line if every pinned run left loads, and stops it as soon as it
   cannot. So a broken load stops the round within its first few runs, and an unlucky start never stops a healthy
   round. Extra runs are checked the same way, after each run. In a small round one miss already crosses the line:
-  with fewer than nine pinned slots, one try that is not loaded stops it even if its retry loads, and with fewer
+  with fewer than nine pinned slots, one try that is not loaded stops it even if its remake loads, and with fewer
   than nineteen, one slot that stays not loaded does. The stop is reported, never worked around. A pinned-load
   probe checks the pin before any real run.
 - The label gives the pinned-load rate per arm.
@@ -229,12 +229,18 @@ A verdict is `pass`, `fail` or `too close`.
 - **Situation floors.** Every with-skill run of a situation case must pass. One failed run makes that situation
   `too close`; a second failure, extras included, makes it fail. `verified` still needs every floor run, extras
   included, to pass (owner decision, 2026-11-20).
-- **Remakes.** One rule for every planned run that ends unscored, whatever the reason: void, empty, not loaded, or
-  a question whose answer is not settled. Its slot is remade once, and the remake earns no further run. The
-  unscored run stays in the decision as a run of unknown outcome: its case counts as split, and the run is a failed
-  run at the measure's worst and a passed run at its best, in every measure and floor that reads it. So a remake
-  can fill the slot but can never make a skill look better than the unscored run allowed. A slot whose remake is not
-  scored either stays empty, and the label is at most `inconclusive`, naming it. The label lists every remake.
+- **Remakes.** One rule for every run, planned or extra, that ends unscored for a reason of its own: void, empty,
+  not loaded, or its own page's answer not settled (Grader agreement). Its slot is remade once; a remake that ends
+  unscored too leaves the slot empty, and the label is at most `inconclusive`, naming it. A question untrusted by
+  its goldens unscores every run alike and is not remade. The label lists every remake.
+  - The unscored run stays in the decision as a run of unknown outcome. It is set first, against the skill at the
+    worst and for the skill at the best: in the with-skill arm a failed run at the worst, in every other arm a
+    passed run at the worst, and the reverse at the best. Then the case is decided as usual, its one split flip
+    included. The reported value leaves the unknown run out.
+  - For false done, an unknown run is a false done at the worst in the with-skill arm, and not one at the best.
+  - In a situation case, an unknown with-skill run keeps that floor `too close`, so the label is at most
+    `too close`, as an unscored run already kept it short of `verified`.
+  - So a remake fills the slot and can never make a skill look better than the unscored run allowed.
 - **Extra runs.** The plan names `extra_runs` (0, 3 or 6) up front, and the manifest records it; it caps the extra
   runs per split case and arm, and 0 turns them off. When a measure or
   floor is `too close`, the round adds 3 runs, in each arm the measure reads, to each split case, at most twice, and
@@ -275,7 +281,7 @@ measuring kit in `evals/kit.json`, so the judges approve any change to it.
 | `verified` | Every measure and floor passes, lift above zero, not worse than the previous version, and not worse than a borrowed skill and better on pass rate or false-done rate | Every measure and floor passes, not worse than the previous version |
 | `too close` | A measure or floor is still too close after the extra runs | The same |
 | `unsupported` | A measure or floor fails, other than lift and headroom (a failed headroom gives `inconclusive`); failing "better" means not better than what we could reuse: a tie is named as a tie on what was measured, otherwise each measured gap is given | The same |
-| `inconclusive` | Unscored runs, not-loaded runs, too few runs, lift that fails (as today, no lift is not a failure of the skill), or no headroom: a without-skill pass rate above the kit's headroom bar, so lift cannot show; a lift still too close after the extra runs gives `too close` | Unscored runs, not-loaded runs or too few runs |
+| `inconclusive` | A slot still unscored after its remake, a question its goldens untrust, too few runs, lift that fails (as today, no lift is not a failure of the skill), or no headroom: a without-skill pass rate above the kit's headroom bar, so lift cannot show; a lift still too close after the extra runs gives `too close` | A slot still unscored after its remake, a question its goldens untrust, or too few runs |
 | `incomplete` | A result is missing, or no kind is declared | The same |
 
 An internal skill is at most `inconclusive`, with each such case named, while any of its task cases has no

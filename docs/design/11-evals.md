@@ -399,7 +399,8 @@ After each round the judges look for ways the round could have been wrong, and a
 - **Run.** `round run` goes through the gates in order. Each run records its host version; a run whose version
   differs from the manifest is voided.
 - **Resume by hash.** Each run is keyed by the hashes of its inputs and of the runner code that affects a run
-  (containment, adapter, world builder, evidence). Only missing or voided runs are remade. Each label records the
+  (containment, adapter, world builder, evidence). Only missing runs, and runs the remake rule names
+  ([12 · Verdicts](12-verdicts.md#verdicts)), are remade. Each label records the
   commits behind its runs.
 - **Relabel.** `relabel.py` grades the stored runs of a labelled round again under the kit as it is now, and labels
   them, making no run. It copies the round's manifest, drift records and run slots to a new store, so the
