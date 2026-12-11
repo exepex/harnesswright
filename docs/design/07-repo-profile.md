@@ -152,8 +152,8 @@ Why capabilities instead of naming MCP servers in roles:
 `planning.sources` lists where the team's business knowledge lives: functional docs, a glossary, past decisions.
 Each entry gives `what` (a label), `capability` (one the profile binds, such as `docs` or `issue-tracker`) and
 `place` (what to search there, such as a space, a page or a folder). The functional planner checks at its start
-that each listed capability is reachable, and stops naming the one that is not
-([12 · Verdicts](12-verdicts.md), Stop and prerequisites). It searches each source and records its searches in the
+that each listed capability is reachable, and stops naming the one that is not (CORE-PLAN-25;
+[12 · Verdicts](12-verdicts.md), Stop and prerequisites). It searches each source and records its searches in the
 plan. With no `planning` section, plans rest on the request, the code and the person's answers, and say so.
 
 Who approves a plan is not in the profile. A person approves it outside the roles, and the runtime starts the next
