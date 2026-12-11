@@ -21,6 +21,7 @@ import goldens
 import grades
 import labels
 import setups
+import verdicts
 
 CONTRACT = {"contract": {"path": "README.md", "line": 1, "quote": "# Notes app"}}
 EXPECTATIONS = [  # a format check, a contract question for the graders, and a contract check
@@ -138,6 +139,23 @@ class Gate(Pages):
         self.assertEqual(entry["pass_rate_by_source"], {"with_skill": {"contract": {"rate": 1.0, "runs": 3}},
                                                         "without_skill": {"contract": {"rate": 0.0, "runs": 3}}})
         self.assertEqual(entry["run_folder_lines"]["with_skill"], {"runs": 3, "lines": 0, "per_run": 0.0})
+
+    def test_the_label_hands_each_runs_rule_outcome_to_the_lift(self):
+        """The fixture's haiku question stands as a rule question here: the label must pass the rule outcomes it
+        gathers to the verdicts, where they alone make the lift (doc 12, Rule questions)."""
+        self.planned()
+        probe, run = self.stored([("with_skill", POND)] * 3 + [("without_skill", HELLO)] * 3)
+        steps = (("probe", probe), ("run", run), ("check", gates.check_gate), ("grade", grades.grade_gate),
+                 ("label", labels.label_gate))
+        as_contract = verdicts.task_outcome
+        with mock.patch.object(verdicts, "asks_rule", lambda case: True), mock.patch.object(
+                verdicts, "task_outcome", lambda case, checked, answers, source=None: as_contract(
+                    case, checked, answers, "contract" if source == "rule" else source)):
+            self.go(steps, grade=done_or_pond)
+        [path] = (self.store / "r1" / "labels").iterdir()
+        entry = json.loads(path.read_text())["skills"]["haiku-writer"]["fakehost"]
+        self.assertEqual((entry["rule_cases"], entry["baseline_rule_pass_rate"], entry["lift"]), (1, 0.0, 1.0))
+        self.assertEqual(entry["rule_short"], {})
 
     def test_the_stop_pair_is_reported_per_arm_and_never_changes_an_outcome(self):
         import stoppair

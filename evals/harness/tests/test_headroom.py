@@ -84,6 +84,25 @@ class Headroom(unittest.TestCase):
         none = {**summary(own, scored, rules={("r", "with_skill"): [True] * 3}), **formatted()}  # one arm only
         self.assertIn("r, without_skill: 0 of 3 scored run(s) settled on the rule questions", decided(none, [])["gaps"])
 
+    def test_the_lift_verdict_reads_rule_outcomes_where_the_pool_would_pass_it(self):
+        own = {**{f"f{n}": case() for n in range(3)}, "r": with_rule({"r": case()})["r"]}
+        scored = {**{(f"f{n}", "with_skill"): [True] * 3 for n in range(3)},
+                  **{(f"f{n}", "without_skill"): [False] * 3 for n in range(3)},
+                  ("r", "with_skill"): [False] * 3, ("r", "without_skill"): [False] * 3}
+        rules = {("r", "with_skill"): [False] * 3, ("r", "without_skill"): [False] * 3}
+        lift = verdicts.judged({**summary(own, scored, rules=rules), **formatted()})["lift"]
+        self.assertEqual((lift["verdict"], lift["value"]), ("fail", 0.0))  # pooled: 75% and a pass
+
+    def test_a_case_asks_a_rule_question_by_its_expectations_not_by_the_outcomes_that_arrived(self):
+        own = with_rule({"r": case(), "s": case()})
+        scored = {(i, arm): [True] * 3 for i in own for arm in ("with_skill", "without_skill")}
+        rules = {("r", "with_skill"): [True] * 3, ("r", "without_skill"): [False] * 3}  # none at all for s
+        found = {**summary(own, scored, rules=rules), **formatted()}
+        self.assertEqual(found["rule_cases"], 2)
+        self.assertEqual(decided(found, [])["gaps"], [
+            "s, with_skill: 0 of 3 scored run(s) settled on the rule questions",
+            "s, without_skill: 0 of 3 scored run(s) settled on the rule questions"])
+
     def test_a_team_skill_whose_cases_ask_no_rule_question_has_no_lift_to_measure(self):
         found = {**summary({"t": case()}, {("t", "with_skill"): [True] * 3, ("t", "without_skill"): [False] * 3},
                            rules={}), **formatted()}
