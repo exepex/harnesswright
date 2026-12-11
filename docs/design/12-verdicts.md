@@ -52,7 +52,8 @@ they are measured differently.
   The line moves no line of the case's profile: the harnesswright block holds only its folder and comments, it is
   the profile's last entry, and the version line goes at its end. The install adds it, so the grader view removes
   it, as it removes the index row ([11 · Evals](11-evals.md#evidence-one-record-for-every-host)).
-- Lift is what the skill, with the files it needs to run, adds over a plain agent in the same repository.
+- Lift is what the skill, with the files it needs to run, adds over a plain agent in the same repository. It is
+  measured on rule questions alone: contract questions, fact questions among them, show only harm.
 - Contract expectations cite the outcome a team expects, such as a story's outcomes and its tests, never the
   skill's own wording, so a plain agent can meet them.
 - **Fact questions.** For each world, an author who has seen no run's output writes yes-or-no `contract`
@@ -71,7 +72,14 @@ they are measured differently.
 
 Some failures no world line states, such as a made-up target. A `rule` expectation cites rulebook IDs and asks an
 outcome decided from the output, the request and the world's facts. It is asked in every arm of a team world,
-counts in the pass rate and the lift like a contract expectation, and a failed one makes a false done.
+counts in the pass rate like a contract expectation, and a failed one makes a false done. Only rule expectations
+make the lift and the headroom bar.
+
+- **Rule-question pass rate.** A run passes on rules when every rule expectation it was asked passed. A case's rule
+  rate is those runs over its scored runs, and only cases with a rule question count. It is decided like any
+  measure (Verdicts). Every other measure still reads every case: the task pass rate, false done, format
+  conformance, the situation floors, and the gaps to the previous version and a borrowed skill. A team skill whose
+  cases ask no rule question has no lift to measure, so its label is at most `inconclusive`.
 
 - **One rule.** A rule question asks no more than its cited rules state, within their scope and exceptions, and
   each clause passes the team-owner test: a team owner who never read the rulebook would call the output wrong,
@@ -223,9 +231,9 @@ A verdict is `pass`, `fail` or `too close`.
   does the opposite. For the reference host, the other arm is the reference host's with-skill arm. Its split
   cases get extra runs on the reference host.
 - Format conformance flips the items of one run, not whole runs.
-- **Headroom** is a measure of the without-skill arm, decided by the same rule: it fails ("no headroom") when that
-  arm's pass rate is above the kit's bar even with each split case flipped toward fail, passes when it is at or
-  below the bar even with each flipped toward pass, and is `too close` otherwise, earning extra runs.
+- **Headroom** is a measure of the without-skill arm's rule-question pass rate, decided by the same rule: it fails
+  ("no headroom") when that rate is above the kit's bar even with each split case flipped toward fail, passes when
+  it is at or below the bar even with each flipped toward pass, and is `too close` otherwise, earning extra runs.
 - **Situation floors.** Every with-skill run of a situation case must pass. One failed run makes that situation
   `too close`; a second failure, extras included, makes it fail. `verified` still needs every floor run, extras
   included, to pass (owner decision, 2026-11-20).
@@ -269,7 +277,7 @@ measuring kit in `evals/kit.json`, so the judges approve any change to it.
 | `verified` | Every measure and floor passes, lift above zero, not worse than the previous version, and not worse than a borrowed skill and better on pass rate or false-done rate | Every measure and floor passes, not worse than the previous version |
 | `too close` | A measure or floor is still too close after the extra runs | The same |
 | `unsupported` | A measure or floor fails, other than lift and headroom (a failed headroom gives `inconclusive`); failing "better" means not better than what we could reuse: a tie is named as a tie on what was measured, otherwise each measured gap is given | The same |
-| `inconclusive` | Unscored runs, not-loaded runs, too few runs, lift that fails (as today, no lift is not a failure of the skill), or no headroom: a without-skill pass rate above the kit's headroom bar, so lift cannot show; a lift still too close after the extra runs gives `too close` | Unscored runs, not-loaded runs or too few runs |
+| `inconclusive` | Unscored runs, not-loaded runs, too few runs, lift that fails (as today, no lift is not a failure of the skill), no lift to measure because no case asks a rule question, or no headroom: a without-skill rule-question pass rate above the kit's headroom bar, so lift cannot show; a lift still too close after the extra runs gives `too close` | Unscored runs, not-loaded runs or too few runs |
 | `incomplete` | A result is missing, or no kind is declared | The same |
 
 An internal skill is at most `inconclusive`, with each such case named, while any of its task cases has no

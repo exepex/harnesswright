@@ -417,7 +417,9 @@ After each round the judges look for ways the round could have been wrong, and a
   and rule expectation passed; format expectations are reported as format conformance, never in the pass rate.
   The label gives each arm's pass rate by source (contract, rule) beside the total, the lines its runs wrote in the
   run folder and its cost per run, and, where `evals/handoffs.json` lists a pair taking the skill's output, how many
-  runs that pair's check accepts; these lie outside the pass rate, the lift and the headroom bar. The
+  runs that pair's check accepts, counting only the runs `handoffs.counted` names. The lift and the headroom bar
+  read the rule-question pass rate ([12 · Verdicts](12-verdicts.md#rule-questions)); the lines, the cost and the
+  hand-off count lie outside every measure. The
   with-skill arm's format conformance must meet its floor in [10 · Skills](10-skills.md), on top of the lift for a
   team skill: a
   format expectation no check or trusted answer decided counts as failed, and a round that asked none is
