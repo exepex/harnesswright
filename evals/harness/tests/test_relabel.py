@@ -15,6 +15,7 @@ from test_runs import DRIFT, VERSION
 from test_grades import HELLO, POND, wrote
 
 import cases
+import endings
 import evidence
 import gates
 import goldens
@@ -26,6 +27,8 @@ import runs
 import setups
 import sources
 from cases import REPO
+
+LABELLED = {"gate": "label", "passed": True, "outcome": {}}  # a finished attempt's label gate (`remakes.final`)
 
 
 class Copied(Gated):
@@ -48,7 +51,8 @@ class Copied(Gated):
                                                           "arm": "without_skill", "number": 1, "host": "fakehost",
                                                           "status": "void"}]
         (old / "runs" / "k1" / "checks.json").write_text("{}")
-        for path, data in {"attempts/a.json": {"gates": [{"gate": "run", "passed": True, "outcome": made}]},
+        for path, data in {"attempts/a.json": {"gates": [{"gate": "run", "passed": True, "outcome": made}, LABELLED],
+                                              "ended": {"reason": endings.PASSED}},
                            "labels/a.json": {}, "drift/fakehost.json": DRIFT, "kept-grades/k1.json": {},
                            "grades/a/runs/k1.json": {}, "runs/k2/void.json": {"reasons": ["refused"]},
                            "runs/k1/backstop.json": {"short": []},

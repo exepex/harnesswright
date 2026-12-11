@@ -37,6 +37,7 @@ import tarfile
 from pathlib import Path
 
 import endings
+import remakes
 import setups
 
 
@@ -63,14 +64,14 @@ def _sha256(path):
 
 
 def finished(folder):
-    """The paths of the round's last attempt record and its label file. That attempt must have passed every gate."""
+    """The paths of the round's last attempt record and its label file. That attempt must be the round's result
+    (`remakes.final`): it passed every gate, the label gate among them, and owes no remake."""
     attempts = endings.attempts(Path(folder, "attempts"))  # in the order they started
     if not attempts:
         raise ResultsError(f"{folder}: the round has no attempt")
-    attempt = _read(attempts[-1])
-    gates = attempt.get("gates") or []
-    if not gates or gates[-1].get("gate") != "label" or not all(g.get("passed") for g in gates):
-        raise ResultsError(f"{attempts[-1]}: the last attempt did not pass every gate through the label gate")
+    if not remakes.final(_read(attempts[-1])):
+        raise ResultsError(f"{attempts[-1]}: the last attempt did not pass every gate through the label gate, or it "
+                           f"owes a remake")
     return attempts[-1], Path(folder, "labels", attempts[-1].name)
 
 

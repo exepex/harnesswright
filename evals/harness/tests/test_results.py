@@ -11,6 +11,7 @@ from pathlib import Path
 from helpers import TempCase
 
 import labels
+from endings import PASSED
 import results
 from cases import REPO
 
@@ -28,7 +29,7 @@ class Results(TempCase):
         (folder / "manifest.json").write_text(json.dumps({"round": name, "kit": KIT, **(manifest or {})}))
         outcomes = {"kit check": {"approved": approved}, "probe": {"passed": ran or ["fakehost"], "not run": {}}}
         gates = [{"gate": g, "passed": passed or g != "label", "outcome": outcomes.get(g, {})} for g in GATES]
-        (folder / "attempts" / "t1.json").write_text(json.dumps({"gates": gates}))
+        (folder / "attempts" / "t1.json").write_text(json.dumps({"gates": gates, "ended": {"reason": PASSED}}))
         (folder / "labels" / "t1.json").write_text(json.dumps({
             "attempt": "t1", "commit": "c" * 40, "round": name, "reference": "fakehost", "prices": "2026-11-14",
             "thresholds": {"min_runs": 3}, "skills": skills or {"haiku-writer": {"fakehost": HOST}},

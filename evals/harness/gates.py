@@ -36,6 +36,9 @@ canaries and credentials of every containment its gates made, taken while its ho
   (`extras.extra_gate`). The fault gate's planted runs are never extended.
 - `label`: the labels of 10 · Skills for each skill on each host, computed from the store alone and written to
   `labels/<attempt>.json` (`labels.label_gate`).
+- `remakes`: the slots the attempt owes a remake (`remakes.owed`): a first void, or a run whose own page is not
+  settled, which it marks. When it returns any, the round starts its next attempt by itself, with the same seed, and
+  that attempt remakes each one; `run` returns the last attempt's record (doc 12, Remakes).
 
 A trial (`trial.py`) goes through `TRIAL_GATES`: the kit check, lint, probe, run, check and grade gates above, then
 `trial`, the graders' agreement per question (`trial_gate`). `run` picks them by the manifest's `trial` flag.
@@ -70,6 +73,7 @@ import kit
 import labels
 import loadstop
 import registry
+import remakes
 from pregates import Stop, faults_gate, kit_check, lint_gate, probe_gate
 import rounds
 import runs
@@ -229,7 +233,7 @@ def trial_gate(r):
 
 GATES = (("kit check", kit_check), ("lint", lint_gate), ("probe", probe_gate), ("faults", faults_gate),
          ("run", run_gate), ("check", check_gate), ("grade", grades.grade_gate), ("extra runs", extras.extra_gate),
-         ("label", labels.label_gate))
+         ("label", labels.label_gate), (remakes.GATE, remakes.remakes_gate))
 TRIAL_GATES = (("kit check", kit_check), ("lint", lint_gate), ("probe", probe_gate), ("run", run_gate),
                ("check", check_gate), ("grade", grades.grade_gate), ("trial", trial_gate))
 
@@ -250,7 +254,8 @@ def read(store, name, repo=REPO):
 def run(store, name, repo=REPO, adapters=rounds.ADAPTERS, gates=None, at=None, **options):
     """Take round `name` of `store` through `gates` in order (by default `GATES`, or `TRIAL_GATES` for a trial),
     from the repository `repo` at the round's commit, or at `at`, a relabel's (`relabel.py`). Return the attempt
-    record; raise RoundError, naming the gate, at the first gate that fails."""
+    record, that of the next attempt when this one owes remakes (`remakes.owing`); raise RoundError, naming the
+    gate, at the first gate that fails."""
     record = read(store, name, repo)
     gates = gates or (TRIAL_GATES if record.get("trial") is True else GATES)
     if sources.commit(repo) != (at or record["commit"]):
@@ -283,6 +288,8 @@ def run(store, name, repo=REPO, adapters=rounds.ADAPTERS, gates=None, at=None, *
             if isinstance(error, endings.Ended):
                 raise rounds.RoundError(f"round {name} {error}") from None
             raise
+    if remakes.owing(attempt):  # the round goes on: its next attempt remakes each owed slot (`remakes`)
+        return run(store, name, repo, adapters, gates, at, **{**options, "seed": r.seed})
     return json.loads(r.quiet(json.dumps(attempt)))
 
 
