@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 from test_gates import Gated
 from test_labels import case
-from test_verdicts import NOTHING, formatted
+from test_verdicts import NOTHING, formatted, with_rule
 
 import cases
 import handoffs
@@ -161,7 +161,8 @@ class Label(unittest.TestCase):
     def measured(self, record):
         own = {"t": case()}
         scored = {("t", "with_skill"): [True] * 3, ("t", "without_skill"): [False] * 3}
-        return {**verdicts.summary(own, scored, situations=NOTHING, kind="team", handoffs=record), **formatted()}
+        return {**verdicts.summary(with_rule(own), scored, situations=NOTHING, kind="team", handoffs=record,
+                                       rules=scored), **formatted()}
 
     def test_each_listed_pair_needs_a_sound_and_a_faulty_case(self):
         both = {"listed": ["planner"], "cases": {"h1": {"from": "planner", "sound": True},

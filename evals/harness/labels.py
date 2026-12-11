@@ -10,7 +10,8 @@ and the trigger label, its own line (`trigger`) that the task label never reads,
 run not scored is named in the trigger label only.
 
 - Each label gives, per arm, `pass_rate_by_source`: the pass rate counting only contract or only rule expectations
-  (`verdicts.SOURCES`), of the cases the pass rate pools, beside the total (doc 11). It is reported, never decided.
+  (`verdicts.SOURCES`), of the cases the pass rate pools, beside the total (doc 11). The rule outcomes it gathers
+  also go to `verdicts.summary` (`_rules`), where they alone make the lift and the headroom bar (doc 12).
 - A task run is a false done when the graders' trusted answer to the done question is `yes` and the run fails.
   Each label gives, per arm, `false_done`: the false dones of the runs where both are decided, and how many are
   not decided.
@@ -133,7 +134,8 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
         measured = {host: verdicts.summary(own, scored.get((host, skill), {}), arms.compared(record, skill),
                                            skill in record.get("absent", []), record.get("situations", {}).get(skill),
                                            record.get("kinds", {}).get(skill), record.get("own_checks", []),
-                                           record.get("handoffs", {}).get(skill))
+                                           record.get("handoffs", {}).get(skill),
+                                           _rules(by_source.get((host, skill), {})))
                     for host in passed}
         for host in passed:  # each situation's false dones, per arm
             for group in measured[host]["situations"].values():
@@ -176,6 +178,12 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
     found["agreement"] = agreement.questions(folder, attempt, gates["grade"]["outcome"]["runs"])  # changes no label
     found["no_reason"] = endings.unrecorded(folder / "attempts", attempt)  # changes no label
     return found
+
+
+def _rules(per_arm):
+    """{(case id, arm): [rule outcome]} of `per_arm` ({arm: {source: {case id: [outcome]}}}): each scored run's
+    outcome counting its rule expectations only, the one input lift and headroom read (`verdicts.summary`)."""
+    return {(i, arm): found for arm, sources in per_arm.items() for i, found in sources.get("rule", {}).items()}
 
 
 def _sources(per_arm):

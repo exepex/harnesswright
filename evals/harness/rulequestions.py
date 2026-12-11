@@ -8,8 +8,9 @@ cites a question by its ID, `{"rule": "S-1"}`, never restating it. The case read
 The file holds `{"version": N, "questions": {ID: {"rules": [rule IDs], "text", "judged"}}}`: `judged` of the shape
 of every expectation's (`cases.EXPECTATION`). Each rule ID is an active rule of the core rulebook (`v2/rules/core`),
 read by the rulebook reader. An expanded question is an expectation with the source `{"rule": {"question", "rules",
-"version"}}`, a dict like a contract's, so it counts in the pass rate, the lift and false done as a contract
-expectation does (`verdicts.task_outcome`); the grader never sees the source (`grading.UNSHOWN`).
+"version"}}`, a dict like a contract's, so it counts in the pass rate and false done as a contract expectation does
+(`verdicts.task_outcome`), and alone it makes the lift and the headroom bar (doc 12); the grader never sees the source
+(`grading.UNSHOWN`).
 
 Only a team skill's task cases ask one, by one allow rule (`expand`): an internal world may state harnesswright's
 rules itself, a trigger case is not graded, and a skill with no kind gets no label. Standard library only.

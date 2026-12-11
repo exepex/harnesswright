@@ -12,6 +12,7 @@ from helpers import TempCase
 from test_gates import Gated
 from test_runs import COPIED, DRIFT, FAKE, JAIL, LOAD, POEM, SKILL_TEXT, VERSION, Round, Upstream
 from test_world import AGENTS, INDEX, Adapter
+from test_verdicts import with_rule
 
 import arms
 import backstop
@@ -128,8 +129,8 @@ def against(task, before, mapped, absent=False):
     compared = (arms.BORROWED,) if absent else (arms.PREVIOUS, arms.BORROWED)
     tally = {("t", arm): {"false_done": 0, "decided": 3, "undecided": 0}
              for arm in ("with_skill", arms.PREVIOUS, arms.BORROWED)}
-    return verdicts.summary(cases, scored, compared, absent, {"listed": [], "cases": {}}, "team",
-                            handoffs={"listed": [], "cases": {}}), tally
+    return verdicts.summary(with_rule(cases), scored, compared, absent, {"listed": [], "cases": {}}, "team",
+                            handoffs={"listed": [], "cases": {}}, rules=scored), tally
 
 
 class Verdicts(unittest.TestCase):

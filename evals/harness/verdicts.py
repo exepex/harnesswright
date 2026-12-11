@@ -26,7 +26,10 @@ its result is in doubt, by the thresholds of 10 · Skills (`THRESHOLDS`).
 - The task label never reads a trigger case: trigger accuracy is the trigger label's (`triggers.label`), a line of
   its own (doc 12, Proven use).
 - The label reads the skill's kind (doc 12, Labels by kind). A team skill is scored by its lift over a plain agent
-  on top of the floors; an internal skill ran no without-skill arm, so it has no lift and is scored by the floors.
+  on top of the floors. Lift and headroom read the rule-question pass rate alone (doc 12, Rule questions): a run's
+  rule outcome counts only its rule expectations, and only cases with one count (`rules` of `summary`); every other
+  measure reads every case. A team skill whose cases ask no rule question has no lift to measure (`doubts`); an
+  internal skill ran no without-skill arm, so it has no lift and is scored by the floors.
   An internal skill's task case counts only with a contract expectation that one of harnesswright's own checks
   decides (`registry.own_checks`, doc 12, Worlds by kind); until each has one, the label is at most `inconclusive`.
   On each run, every one of those checks must decide, pass or fail; a run where one did not is a named doubt
@@ -38,7 +41,8 @@ its result is in doubt, by the thresholds of 10 · Skills (`THRESHOLDS`).
   - `inconclusive` when a case has fewer scored runs than `min_runs` in an arm it is scored in, a planned run is not
     scored, an expectation's goldens were missed (each named), the reference host's result is not settled (it was
     not run, or it is itself in doubt) (`doubts`), an internal skill's task case runs none of harnesswright's own
-    checks, or a team skill shows no lift over the baseline; or no headroom, its without-skill pass rate above the
+    checks, a team skill's cases ask no rule question, or a team skill shows no lift over the baseline; or no
+    headroom, its without-skill rule-question pass rate above the
     `headroom` bar even with each split case flipped toward fail (doc 10), so lift cannot show: checked after the
     failed measures and before `too close`, as no extra run can make a label whose lift cannot show `verified`;
     its reason is named beside every other reason for `incomplete` or `inconclusive`;
@@ -91,6 +95,11 @@ def task_outcome(case, verdicts, answers, source=None):
     return (None, f"expectation {open_[0]} has no trusted answer") if open_ else (True, "")
 
 
+def asks_rule(case):
+    """Whether `case` asks a rule question: one of its expectations has a `rule` source (`rulequestions.expand`)."""
+    return any(isinstance(e["source"], dict) and "rule" in e["source"] for e in case.expectations)
+
+
 def own_checked(expectation, own_checks):
     """Whether `expectation` is a contract expectation that one of harnesswright's own checks decides
     (`registry.own_checks`): the one test both an internal case's configuration and each of its runs are held to."""
@@ -107,7 +116,8 @@ def own_doubt(case, verdicts, own_checks):
     return "no own check decided it on this run, and a grader's answer does not stand in for one"
 
 
-def summary(cases, scored, compared=(), absent=False, situations=None, kind=None, own_checks=(), handoffs=None):
+def summary(cases, scored, compared=(), absent=False, situations=None, kind=None, own_checks=(), handoffs=None,
+            rules=None):
     """The measures of one skill on one host: `cases` are its cases by id, `scored` the outcomes of its scored runs
     by (case id, arm), True or False. `compared` are the comparison arms the round ran its task cases in too
     (`arms.compared`); each gives a pass rate named by its word (`Arm.called`), as `previous_pass_rate`. With
@@ -117,8 +127,10 @@ def summary(cases, scored, compared=(), absent=False, situations=None, kind=None
     declared kind (`registry.kinds`): an internal skill ran no without-skill arm, so it has no baseline and no lift, and
     each of its task cases with no contract expectation checked by one of `own_checks` (`registry.own_checks`) is
     named (`unchecked`). `handoffs` is the manifest's record of its hand-offs (`handoffs.record`): each listed pair
-    with no sound or no faulty case is named (`handoffs_uncovered`). Trigger cases are the trigger label's
-    (`triggers.label`), never the task label's."""
+    with no sound or no faulty case is named (`handoffs_uncovered`). `rules` are the rule outcomes of the scored
+    runs by (case id, arm), True or False, counting only rule expectations, for the cases with one: lift and headroom
+    read them alone (`rule_per_case`). Trigger cases are the trigger label's (`triggers.label`), never the task
+    label's."""
     situated = (situations or {}).get("cases", {})
     tasks = [i for i, case in cases.items() if case.kind == "task"]
     pooled = [i for i in tasks if situated.get(i) not in SKILL_ONLY]
@@ -129,6 +141,14 @@ def summary(cases, scored, compared=(), absent=False, situations=None, kind=None
     per_case = {arm: {i: [sum(scored.get((i, arm), [])), len(scored.get((i, arm), []))] for i in pooled}
                 for arm in task_arms}  # [passed, scored] runs of each case the rates pool
     task_rate, baseline = (_round(mean(as_runs(per_case.get(arm, {})))) for arm in ("with_skill", "without_skill"))
+    ruled, rules = [i for i in pooled if asks_rule(cases[i])], rules or {}  # the cases that ask a rule question
+    rule_per_case = {arm: {i: [sum(rules.get((i, arm), [])), len(rules.get((i, arm), []))] for i in ruled}
+                     for arm in task_arms}  # [passed, scored] rule outcomes of each case lift and headroom read
+    rule_short = {f"{i}, {arm}": [len(rules.get((i, arm), [])), runs[f"{i}, {arm}"]] for i in ruled
+                  for arm in task_arms if len(rules.get((i, arm), [])) < runs[f"{i}, {arm}"]}  # a scored run, no rule
+    # outcome: its rule answer is not settled though a contract expectation failed, so the run is a doubt
+    rule_rate, rule_base = (_round(mean(as_runs(rule_per_case.get(arm, {}))))
+                            for arm in ("with_skill", "without_skill"))
     earlier = {f"{arms.BY_NAME[arm].called}_pass_rate": _round(mean(as_runs(per_case[arm])))
                for arm in compared if arm in per_case}
     earlier.update({"absent": True} if absent else {})
@@ -143,8 +163,11 @@ def summary(cases, scored, compared=(), absent=False, situations=None, kind=None
             report[name][arm] = {"passed": sum(outcomes), "runs": len(outcomes)}
     listed = (situations or {}).get("listed")
     return {"kind": kind, "task_pass_rate": task_rate, "baseline_pass_rate": baseline, **earlier,
-            "lift": None if None in (task_rate, baseline) else round(task_rate - baseline, 4),
-            "task_cases": len(pooled), "runs": runs, "per_case": per_case, "situations_listed": listed,
+            "rule_pass_rate": rule_rate, "baseline_rule_pass_rate": rule_base,
+            "lift": None if None in (rule_rate, rule_base) else round(rule_rate - rule_base, 4),
+            "task_cases": len(pooled), "rule_cases": len(ruled), "rule_per_case": rule_per_case,
+            "rule_short": rule_short, "runs": runs,
+            "per_case": per_case, "situations_listed": listed,
             "situation_cases": {i: [sum(scored.get((i, "with_skill"), [])), len(scored.get((i, "with_skill"), []))]
                                 for i in tasks if situated.get(i)},  # each floor's with-skill runs per case
             "unchecked": [i for i in tasks if kind == "internal" and not any(
@@ -173,14 +196,19 @@ def doubts(measures, unsettled, false_done, thresholds=THRESHOLDS):
     """Why a result is not settled, the one list both a label and the reference host's settlement rest on: each
     case and arm with too few scored runs, each `unsettled` reason, and, for each comparison arm the round ran, a
     pair of arms with no decided false-done answer (`false_done`, each case and arm's tally of the cases a plain
-    agent can fail)."""
+    agent can fail), each case and arm whose scored runs are not all settled on its rule questions (`rule_short`), and
+    a team skill whose task cases ask no rule question, which has no lift to measure."""
     least, pooled = thresholds["min_runs"], _pooled(false_done)
     undecided = [arm for arm in COMPARING if f"{arms.BY_NAME[arm].called}_pass_rate" in measures
                  and not measures.get("absent")  # no with-skill arm to compare: no comparison doubt
                  and any(not pooled[one]["decided"] for one in ("with_skill", arm))]
     return [f"{slot}: {count} scored run(s), {least} needed" for slot, count in sorted(measures["runs"].items())
             if count < least] + list(unsettled) + [
-        f"false-done rate: no decided run in the with-skill or {_words(arm)}'s arm" for arm in undecided]
+        f"false-done rate: no decided run in the with-skill or {_words(arm)}'s arm" for arm in undecided] + [
+        f"{slot}: {n} of {m} scored run(s) settled on the rule questions" for slot, (n, m) in sorted(
+            measures.get("rule_short", {}).items())] + [
+        "lift: no task case asks a rule question, so there is no lift to measure"] * (
+            measures.get("kind") == "team" and measures.get("task_cases", 0) > 0 and not measures.get("rule_cases"))
 
 
 def _pooled(false_done):
@@ -252,13 +280,15 @@ def judged(measures, reference=None, false_done=None, thresholds=THRESHOLDS):
     if formats:
         found["format conformance"] = judge(lambda m: mean(formats, m, by_items=True),
                                             at_least(thresholds["format_conformance"]), {"with_skill": formats})
-    if measures.get("kind") == "team":  # the without-skill arm alone: its best for the skill flips toward fail
-        found["headroom"] = judge(lambda m: mean(base, -m), lambda value: value <= thresholds["headroom"] + EPSILON,
-                                  {"without_skill": base})
-    if measures.get("kind") != "internal":
-        found["lift"] = judge(lambda m: _less(mean(ran, m), mean(base, -m)),
+    ruled = measures.get("rule_per_case", {})  # lift and headroom read the rule outcomes alone (doc 12)
+    rule_ran, rule_base = (as_runs(ruled.get(arm, {})) for arm in ("with_skill", "without_skill"))
+    if measures.get("kind") == "team" and rule_base:  # the without-skill arm alone: its best flips toward fail
+        found["headroom"] = judge(lambda m: mean(rule_base, -m),
+                                  lambda value: value <= thresholds["headroom"] + EPSILON, {"without_skill": rule_base})
+    if measures.get("kind") != "internal" and rule_base:
+        found["lift"] = judge(lambda m: _less(mean(rule_ran, m), mean(rule_base, -m)),
                               lambda value: value > thresholds["min_lift"] + EPSILON,
-                              {"with_skill": ran, "without_skill": base})
+                              {"with_skill": rule_ran, "without_skill": rule_base})
     for arm in COMPARING:
         if arm in per_case:
             found.update(_compare(arm, ran, as_runs(per_case[arm]), false_done))
@@ -296,11 +326,11 @@ def _gap(name, verdict, measures, false_done, thresholds):
         return (f"format conformance {value:.0%} below {thresholds['format_conformance']:.0%} ({tally['passed']} of "
                 f"{tally['decided'] + tally['undecided']}, {tally['undecided']} undecided)")
     if name == "headroom":
-        return (f"no headroom: without the skill {measures['baseline_pass_rate']:.0%} of runs passed, above the bar "
-                f"of {thresholds['headroom']:.0%}, so lift cannot show")
+        return (f"no headroom: without the skill {measures['baseline_rule_pass_rate']:.0%} of runs passed the rule "
+                f"questions, above the bar of {thresholds['headroom']:.0%}, so lift cannot show")
     if name == "lift":
-        return (f"no lift over the baseline ({measures['task_pass_rate']:.0%} with the skill, "
-                f"{measures['baseline_pass_rate']:.0%} without)")
+        return (f"no lift over the baseline on the rule questions ({measures['rule_pass_rate']:.0%} with the skill, "
+                f"{measures['baseline_rule_pass_rate']:.0%} without)")
     measured = {f"{arms.BY_NAME[arm].called} {what}": arm for arm in COMPARING
                 for what in ("pass rate", "false-done rate", "better")}  # each comparison arm's measures, by name
     arm = measured[name]
