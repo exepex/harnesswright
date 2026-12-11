@@ -95,6 +95,11 @@ def task_outcome(case, verdicts, answers, source=None):
     return (None, f"expectation {open_[0]} has no trusted answer") if open_ else (True, "")
 
 
+def asks_rule(case):
+    """Whether `case` asks a rule question: one of its expectations has a `rule` source (`rulequestions.expand`)."""
+    return any(isinstance(e["source"], dict) and "rule" in e["source"] for e in case.expectations)
+
+
 def own_checked(expectation, own_checks):
     """Whether `expectation` is a contract expectation that one of harnesswright's own checks decides
     (`registry.own_checks`): the one test both an internal case's configuration and each of its runs are held to."""
@@ -136,9 +141,12 @@ def summary(cases, scored, compared=(), absent=False, situations=None, kind=None
     per_case = {arm: {i: [sum(scored.get((i, arm), [])), len(scored.get((i, arm), []))] for i in pooled}
                 for arm in task_arms}  # [passed, scored] runs of each case the rates pool
     task_rate, baseline = (_round(mean(as_runs(per_case.get(arm, {})))) for arm in ("with_skill", "without_skill"))
-    ruled = [i for i in pooled if any((i, arm) in (rules or {}) for arm in task_arms)]  # cases asking a rule question
+    ruled, rules = [i for i in pooled if asks_rule(cases[i])], rules or {}  # the cases that ask a rule question
     rule_per_case = {arm: {i: [sum(rules.get((i, arm), [])), len(rules.get((i, arm), []))] for i in ruled}
                      for arm in task_arms}  # [passed, scored] rule outcomes of each case lift and headroom read
+    rule_short = {f"{i}, {arm}": [len(rules.get((i, arm), [])), runs[f"{i}, {arm}"]] for i in ruled
+                  for arm in task_arms if len(rules.get((i, arm), [])) < runs[f"{i}, {arm}"]}  # a scored run, no rule
+    # outcome: its rule answer is not settled though a contract expectation failed, so the run is a doubt
     rule_rate, rule_base = (_round(mean(as_runs(rule_per_case.get(arm, {}))))
                             for arm in ("with_skill", "without_skill"))
     earlier = {f"{arms.BY_NAME[arm].called}_pass_rate": _round(mean(as_runs(per_case[arm])))
@@ -157,7 +165,8 @@ def summary(cases, scored, compared=(), absent=False, situations=None, kind=None
     return {"kind": kind, "task_pass_rate": task_rate, "baseline_pass_rate": baseline, **earlier,
             "rule_pass_rate": rule_rate, "baseline_rule_pass_rate": rule_base,
             "lift": None if None in (rule_rate, rule_base) else round(rule_rate - rule_base, 4),
-            "task_cases": len(pooled), "rule_cases": len(ruled), "rule_per_case": rule_per_case, "runs": runs,
+            "task_cases": len(pooled), "rule_cases": len(ruled), "rule_per_case": rule_per_case,
+            "rule_short": rule_short, "runs": runs,
             "per_case": per_case, "situations_listed": listed,
             "situation_cases": {i: [sum(scored.get((i, "with_skill"), [])), len(scored.get((i, "with_skill"), []))]
                                 for i in tasks if situated.get(i)},  # each floor's with-skill runs per case
@@ -187,7 +196,8 @@ def doubts(measures, unsettled, false_done, thresholds=THRESHOLDS):
     """Why a result is not settled, the one list both a label and the reference host's settlement rest on: each
     case and arm with too few scored runs, each `unsettled` reason, and, for each comparison arm the round ran, a
     pair of arms with no decided false-done answer (`false_done`, each case and arm's tally of the cases a plain
-    agent can fail), and a team skill whose task cases ask no rule question, which has no lift to measure."""
+    agent can fail), each case and arm whose scored runs are not all settled on its rule questions (`rule_short`), and
+    a team skill whose task cases ask no rule question, which has no lift to measure."""
     least, pooled = thresholds["min_runs"], _pooled(false_done)
     undecided = [arm for arm in COMPARING if f"{arms.BY_NAME[arm].called}_pass_rate" in measures
                  and not measures.get("absent")  # no with-skill arm to compare: no comparison doubt
@@ -195,6 +205,8 @@ def doubts(measures, unsettled, false_done, thresholds=THRESHOLDS):
     return [f"{slot}: {count} scored run(s), {least} needed" for slot, count in sorted(measures["runs"].items())
             if count < least] + list(unsettled) + [
         f"false-done rate: no decided run in the with-skill or {_words(arm)}'s arm" for arm in undecided] + [
+        f"{slot}: {n} of {m} scored run(s) settled on the rule questions" for slot, (n, m) in sorted(
+            measures.get("rule_short", {}).items())] + [
         "lift: no task case asks a rule question, so there is no lift to measure"] * (
             measures.get("kind") == "team" and measures.get("task_cases", 0) > 0 and not measures.get("rule_cases"))
 

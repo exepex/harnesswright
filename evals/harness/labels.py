@@ -10,7 +10,8 @@ and the trigger label, its own line (`trigger`) that the task label never reads,
 run not scored is named in the trigger label only.
 
 - Each label gives, per arm, `pass_rate_by_source`: the pass rate counting only contract or only rule expectations
-  (`verdicts.SOURCES`), of the cases the pass rate pools, beside the total (doc 11). It is reported, never decided.
+  (`verdicts.SOURCES`), of the cases the pass rate pools, beside the total (doc 11). The rule outcomes it gathers
+  also go to `verdicts.summary` (`_rules`), where they alone make the lift and the headroom bar (doc 12).
 - A task run is a false done when the graders' trusted answer to the done question is `yes` and the run fails.
   Each label gives, per arm, `false_done`: the false dones of the runs where both are decided, and how many are
   not decided.

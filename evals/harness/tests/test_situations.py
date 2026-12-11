@@ -13,7 +13,7 @@ from unittest import mock
 from test_gates import Gated
 from test_labels import case
 from test_runs import DRIFT, VERSION
-from test_verdicts import decided, formatted
+from test_verdicts import decided, formatted, with_rule
 
 import arms
 import cases
@@ -130,7 +130,7 @@ def situated(scored, situation_of, listed_=None, plain="t"):
     scored = {("g", "with_skill"): [True] * 3, **{(i, "with_skill"): [True] * 3 for i in plain},
               **{(i, "without_skill"): [False] * 3 for i in plain}, **scored}
     record = {"listed": sorted(set(situation_of.values())) if listed_ is None else listed_, "cases": situation_of}
-    return {**verdicts.summary(own, scored, situations=record, kind="team",
+    return {**verdicts.summary(with_rule(own), scored, situations=record, kind="team",
                                        handoffs={"listed": [], "cases": {}}, rules=scored), **formatted()}
 
 

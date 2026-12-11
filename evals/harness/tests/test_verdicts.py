@@ -2,6 +2,7 @@
 10 · Skills, each gap and doubt named."""
 
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 from test_labels import EXPECTATIONS, case, verdict
@@ -44,10 +45,23 @@ OWN = ["file_state"]  # the check the contract expectation of EXPECTATIONS runs,
 NOTHING = {"listed": [], "cases": {}}  # a skill whose situation list leaves every situation out
 
 
+RULE = {"text": "No target is made up", "source": {"rule": {"question": "Is every target given?",
+                                                                "rules": ["CORE-PLAN-03"], "version": 1}},
+        "judged": {"question": "Is every target given?", "pass": "Yes when each is.", "fail": "No otherwise.",
+                   "examples": {"pass": ["Given."], "fail": ["Made up."]}}}
+
+
+def with_rule(cases):
+    """`cases` with a rule question added to each task case (doc 12, Rule questions), so lift and headroom read it."""
+    return {i: SimpleNamespace(**{**vars(c), "expectations": [*c.expectations, RULE]}) if c.kind == "task" else c
+            for i, c in cases.items()}
+
+
 def summary(cases, scored, situations=NOTHING, kind="team", handoffs=NOTHING, **flags):
-    """The measures, every scored outcome standing as a rule outcome too unless `rules` is given: these cases ask
-    rule questions, so lift and headroom read them (doc 12, Rule questions)."""
-    flags.setdefault("rules", scored)
+    """The measures. Unless `rules` is given, each task case asks a rule question and each scored outcome stands as
+    its rule outcome too, so lift and headroom read them (doc 12, Rule questions)."""
+    if "rules" not in flags:
+        cases, flags["rules"] = with_rule(cases), scored
     return verdicts.summary(cases, scored, situations=situations, kind=kind, handoffs=handoffs, **flags)
 
 
