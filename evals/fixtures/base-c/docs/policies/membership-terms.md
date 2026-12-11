@@ -12,7 +12,7 @@ code and this page disagree, this page wins and the app team fixes the code.
 | Plan | Price | Term | Billed |
 |---|---|---|---|
 | Annual | EUR 96.00 | 12 months from the start of the term | in full at the start of each term |
-| Monthly | EUR 10.00 | one calendar month | at the start of each month |
+| Monthly | EUR 10.00 | one calendar month | on the billing day each month |
 
 Both plans include unlimited rides of up to 45 minutes. Longer rides cost EUR 1.00 per extra 15 minutes, billed
 by the ride service, not by membership.

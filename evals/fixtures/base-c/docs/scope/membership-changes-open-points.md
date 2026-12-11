@@ -4,8 +4,7 @@ Owner: Tobias Lindqvist (Membership Operations lead)
 Last updated: 2026-12-04.
 
 Open questions about changes to how memberships work, each with the person who decides it. A point moves to
-"Decided" only when that person has written their decision here, with the date. Until then it stays open; the
-app team does not pick an answer for them.
+"Decided" only when that person has written their decision here, with the date. Until then it stays open.
 
 ## Open
 

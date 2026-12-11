@@ -14,7 +14,7 @@ replica; worked in the shared sheet "Membership figures 2026" (Data folder).
 | Annual members who cancelled in winter (Dec to Feb) | 1,860 | winter 2025-26 |
 | Share of all annual cancellations of the year that fell in winter | 41% | 2025-11 to 2026-10 |
 | Winter cancellers who joined again by 31 May | 58% (1,079 of 1,860) | joined again 2026-03-01 to 2026-05-31 |
-| Support contacts tagged "cancel and rejoin" | 690 | 2026-03 to 2026-05 |
+| Support contacts tagged "cancel and rejoin" (helpdesk tag report) | 690 | 2026-03 to 2026-05 |
 
 ## Open
 
