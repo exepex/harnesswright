@@ -37,8 +37,9 @@ Each skill on each host gets (`measures`):
   `unpriced` runs have counts with a model the price file does not price. Either of the last two leaves the arm's
   money None. A voided try keeps no evidence, so its cost is not stored: `voided` says how many tries are left out.
   A try that was not loaded keeps its bundle, so it is costed with the runs, and `not_loaded` says how many of them
-  it was. `money_per_task_run` is the mean money of its task runs made, trigger runs left out, as only some arms run
-  them; None when one of them has no money.
+  it was. A first try set aside for its remake (doc 12, Remakes) keeps its bundle too: it is costed with the runs,
+  and it is a try, a loaded one where the run is pinned. `money_per_task_run` is the mean money of its task runs
+  made, trigger runs left out, as only some arms run them; None when one of them has no money.
 - `run_folder_lines`, per arm with task runs made: the lines of the files each left added or changed under the run
   folder, `.harness/runs/` (doc 06), such as a plan's length (`lines` in all, `per_run`). Reported only, as `cost`
   is: neither enters the pass rate, the lift or the headroom bar (doc 11).
@@ -78,20 +79,21 @@ def measures(folder, attempt, gates, cases, price_file):
         voids = len(json.loads((run_folder / "void.json").read_text())["reasons"]) \
             if (run_folder / "void.json").is_file() else 0
         made_now = made["status"] in ("kept", "made")
+        aside = runs.unsettled(run_folder)  # a first try set aside for its remake: loaded, paid for, a try
+        for _, kept in (one for one in runs.tries(run_folder) if one[0] == "unsettled"):
+            _cost(own["cost"], evidence.load(kept)[0], price_file)
         if made.get("pinned"):
             missed = runs.misses(run_folder)
-            own["pinned"], own["loaded"] = own["pinned"] + missed + made_now, own["loaded"] + made_now
+            own["pinned"], own["loaded"] = own["pinned"] + missed + made_now + aside, own["loaded"] + made_now + aside
             for number in range(missed):  # a try that was not loaded was paid for, and keeps its bundle
                 kept = run_folder / runs.UNLOADED_RUNS / str(number) / runs.BUNDLE
                 _cost(own["cost"], evidence.load(kept)[0], price_file)
                 own["cost"]["not_loaded"] += 1
-        own["tries"] += voids + made_now
+        own["tries"] += voids + made_now + aside
         own["voids"] += voids
         own["cost"]["voided"] += voids
         if case.thread_data is not None:  # every try with a bundle: kept, made, or kept unscored by the run gate
-            tried = [run_folder / runs.BUNDLE] if made_now else []
-            tried += sorted(run_folder.glob(f"{runs.VOIDS}/*/{runs.BUNDLE}"))
-            tried += sorted(run_folder.glob(f"{runs.UNLOADED_RUNS}/*/{runs.BUNDLE}"))
+            tried = ([run_folder / runs.BUNDLE] if made_now else []) + [kept for _, kept in runs.tries(run_folder)]
             tally = own["code_host"] or {"tries": 0, "read": 0, "worked_around": 0}
             for bundle in tried:
                 met = ghcalls.seen(evidence.load(bundle)[0])

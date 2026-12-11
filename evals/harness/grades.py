@@ -45,7 +45,7 @@ import runs
 import view
 
 REFERENCE = "claude-code"  # the reference host (doc 10, Hosts)
-KEPT = "kept-grades"  # each run's grade, made once and kept across attempts: `<store>/<round>/kept-grades/<key>.json`
+KEPT = runs.KEPT_GRADES  # each run's grade, made once and kept across attempts, until its slot is remade
 
 
 def reference(hosts):
@@ -147,7 +147,7 @@ def grade(r, made_runs, folder):
         else:
             whole = {**_record(pages[made["key"]], asked[made["key"]], sheets[made["key"]], pair, top, r),
                      "trusted": {id_: doubted[id_] for id_ in ids}, "attempt": r.attempt, "routes": routes}
-            r.write(_path(r.folder / KEPT, made["key"]), whole)  # made once, never replaced
+            r.write(_path(r.folder / KEPT, made["key"]), whole)  # made once; set aside only when its slot is remade
             untrusted = {id_: doubted[id_] for id_ in ids if doubted[id_] is not None}
         record = {key: value for key, value in whole.items() if key not in ("trusted", "attempt", "routes")}
         record.update(answers={id_: answer for id_, answer in whole["answers"].items() if id_ not in untrusted},
