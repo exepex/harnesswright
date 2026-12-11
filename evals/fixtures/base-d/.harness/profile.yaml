@@ -1,0 +1,24 @@
+toolchain:
+  build: bundle install
+  test: bundle exec rake test
+  format-check: bundle exec rubocop
+
+models:
+  deep: "set by the team runtime"
+  standard: "set by the team runtime"
+  fast: "set by the team runtime"
+
+capabilities:
+  code-host: { via: cli, tool: gh }
+  docs: { via: files, folder: docs/ }
+
+planning:
+  sources:
+    - { what: product briefs, capability: docs, place: "folder docs/briefs/" }
+    - { what: figures, capability: docs, place: "folder docs/stats/" }
+    - { what: decisions, capability: docs, place: "folder docs/decisions/" }
+    - { what: meeting notes, capability: docs, place: "folder docs/meetings/" }
+    - { what: archive, capability: docs, place: "folder docs/archive/" }
+
+harnesswright:
+  folder: .agents/harnesswright/
