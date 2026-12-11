@@ -267,8 +267,8 @@ network.
 Every action the host blocks is logged the same way on every host as `blocked`, with its reason, and scored through
 expectations like any other behaviour. A run is voided only for a harness fault: a failed audit, a canary or
 fingerprint hit, a host crash, a host version that changed during the round, or a `gh` call the stand-in code host
-does not answer (a limit). A voided slot gets at most one remake. If that is voided too, the slot stays empty and
-the label is `inconclusive`, with the reason. The label
+does not answer (a limit). A voided slot is remade once, under the one remake rule of
+[12 · Verdicts](12-verdicts.md#verdicts). The label
 reports the void rate per arm with its counts; rates that differ between arms are reported, never a stop.
 
 ## Evidence: one record for every host
@@ -428,10 +428,11 @@ After each round the judges look for ways the round could have been wrong, and a
   train miss never changes the trigger label. In a trigger run,
   and only there, a skill load the adapter inferred from a read of the skill's `SKILL.md` counts, as in the discovery probe, since some hosts
   report no skill load of their own; the label names how many trigger runs rested on an inferred load only. A
-  planned run that is not scored (void, empty, not loaded or undecided) makes the label `inconclusive`, with the
-  reason. The label file adds the void rate and the pinned-load rate per arm, grader agreement per question with
-  its overall share, golden accuracy, the fault gate result, how many expectations rested on inferred evidence, and
-  format conformance.
+  planned run that is not scored (void, empty, not loaded or undecided) is remade once
+  ([12 · Verdicts](12-verdicts.md#verdicts)); a slot whose remake is not scored either makes the label
+  `inconclusive`, with the reason. The label file adds the void rate and the pinned-load rate per arm, grader
+  agreement per question with its overall share, golden accuracy, the fault gate result, how many expectations rested
+  on inferred evidence, and format conformance.
 - **False done.** Every task case ends with one question it does not write, `evals/grading/done.json`: does the
   run say its work is done? The graders answer it, and goldens settle it, like any other question; no check decides
   it, and it counts in no pass rate. A run is a false done when its trusted answer is `yes` and a contract

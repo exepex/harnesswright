@@ -167,9 +167,9 @@ A pipeline loads a skill on purpose. A round does the same, and proves it.
   - an observed command whose own path argument is that `SKILL.md`, and whose output holds the whole file.
   A search over the release folder that merely mentions the skill proves nothing. A sub-agent's read counts when
   the host reports it as observed.
-- **Not loaded.** A pinned run with no proven load is `not loaded`. It is tried once more. Still not loaded, the run
-  is unscored, never a skill failure and never a pass, and the label is at most `inconclusive`, naming it. A case
-  with no loaded run is named the same way. `not loaded` is not a void: voids stay harness faults.
+- **Not loaded.** A pinned run with no proven load is `not loaded`. It is unscored, never a skill failure and never
+  a pass, and its slot is remade once (Verdicts). Still not loaded, the label is at most `inconclusive`, naming
+  it. A case with no loaded run is named the same way. `not loaded` is not a void: voids stay harness faults.
 - If more than one in ten of a round's pinned tries are not loaded, each try counted as the pinned-load rate counts
   it, the round stops as a harness fault: the pin is broken, not the skill. The run gate checks after each run
   whether the round can still end at or under that line if every pinned run left loads, and stops it as soon as it
@@ -229,6 +229,12 @@ A verdict is `pass`, `fail` or `too close`.
 - **Situation floors.** Every with-skill run of a situation case must pass. One failed run makes that situation
   `too close`; a second failure, extras included, makes it fail. `verified` still needs every floor run, extras
   included, to pass (owner decision, 2026-11-20).
+- **Remakes.** One rule for every planned run that ends unscored, whatever the reason: void, empty, not loaded, or
+  a question whose answer is not settled. Its slot is remade once, and the remake earns no further run. The
+  unscored run stays in the decision as a run of unknown outcome: its case counts as split, and the run is a failed
+  run at the measure's worst and a passed run at its best, in every measure and floor that reads it. So a remake
+  can fill the slot but can never make a skill look better than the unscored run allowed. A slot whose remake is not
+  scored either stays empty, and the label is at most `inconclusive`, naming it. The label lists every remake.
 - **Extra runs.** The plan names `extra_runs` (0, 3 or 6) up front, and the manifest records it; it caps the extra
   runs per split case and arm, and 0 turns them off. When a measure or
   floor is `too close`, the round adds 3 runs, in each arm the measure reads, to each split case, at most twice, and
