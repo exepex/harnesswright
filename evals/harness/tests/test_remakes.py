@@ -76,7 +76,8 @@ class Floors(unittest.TestCase):
         self.assertEqual((only["verdict"], only["unknown"], only["split"]), ("too close", 1, {"with_skill": []}))
         self.assertEqual(decision._gap("situation self-judge", only, {}, None, decision.THRESHOLDS),
                          "situation self-judge: 0 of 2 with-skill runs failed, 1 unscored after the remake (too close)")
-        self.assertEqual(self.floor(1, 2, 1)["split"], {"with_skill": ["s"]})  # a failed run: extra runs as usual
+        one_failed = self.floor(1, 2, 1)  # a failed run: still too close, and extra runs as usual
+        self.assertEqual((one_failed["verdict"], one_failed["split"]), ("too close", {"with_skill": ["s"]}))
         self.assertEqual(self.floor(1, 3, 1)["verdict"], "fail")  # two failed runs fail whatever the unknown
         self.assertEqual(self.floor(3, 3, 0)["verdict"], "pass")
 
