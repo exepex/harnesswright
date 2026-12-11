@@ -67,7 +67,8 @@ def doubts(measures, unsettled, false_done, thresholds=THRESHOLDS):
     case and arm with too few scored runs, each `unsettled` reason, and, for each comparison arm the round ran, a
     pair of arms with no decided false-done answer (`false_done`, each case and arm's tally of the cases a plain
     agent can fail), each case and arm whose scored runs are not all settled on its rule questions (`rule_short`), and
-    a team skill whose task cases ask no rule question, which has no lift to measure."""
+    a team skill whose task cases ask no rule question, which has no lift to measure, and each case and arm with a
+    run still unscored after its remake (`unknown`, doc 12, Remakes)."""
     least, pooled = thresholds["min_runs"], _pooled(false_done)
     undecided = [arm for arm in COMPARING if f"{arms.BY_NAME[arm].called}_pass_rate" in measures
                  and not measures.get("absent")  # no with-skill arm to compare: no comparison doubt
@@ -77,6 +78,8 @@ def doubts(measures, unsettled, false_done, thresholds=THRESHOLDS):
         f"false-done rate: no decided run in the with-skill or {_words(arm)}'s arm" for arm in undecided] + [
         f"{slot}: {n} of {m} scored run(s) settled on the rule questions" for slot, (n, m) in sorted(
             measures.get("rule_short", {}).items())] + [
+        f"{slot}: {n} run(s) still unscored after the remake" for slot, n in sorted(
+            measures.get("unknown", {}).items())] + [
         "lift: no task case asks a rule question, so there is no lift to measure"] * (
             measures.get("kind") == "team" and measures.get("task_cases", 0) > 0 and not measures.get("rule_cases"))
 
@@ -110,8 +113,9 @@ def _compare(arm, ran, theirs, false_done):
     if arms.BY_NAME[arm].compare not in arms.RULES:  # the one allow list of rules: an unknown one is never applied
         raise ValueError(f"{arm}: no comparison rule {arms.BY_NAME[arm].compare!r}")
     called, at_least_0 = arms.BY_NAME[arm].called, lambda value: value >= -EPSILON
-    good = {one: {i: [[1, 1]] * (t["decided"] - t["false_done"]) + [[0, 1]] * t["false_done"]
-                  for (i, a), t in (false_done or {}).items() if a == one} for one in ("with_skill", arm)}
+    good = {one: {i: [[1, 1]] * (t["decided"] - t["false_done"]) + [[0, 1]] * t["false_done"] + [[None, 1]] * t.get(
+                  "unknown", 0) for (i, a), t in (false_done or {}).items() if a == one}
+            for one in ("with_skill", arm)}  # an unknown run: a false done at the skill's worst (`rates.mean`)
     rate = lambda m: _less(mean(ran, m), mean(theirs, -m))  # noqa: E731
     done = lambda m: _less(mean(good["with_skill"], m), mean(good[arm], -m))  # noqa: E731
     found = {f"{called} pass rate": judge(rate, at_least_0, {"with_skill": ran, arm: theirs}),
@@ -167,21 +171,23 @@ def judged(measures, reference=None, false_done=None, thresholds=THRESHOLDS):
 
 def floors(measures):
     """{situation: its floor's verdict}: every with-skill run of its cases must pass. One failed run makes it `too
-    close`, a second makes it fail (owner decision, 2026-11-20). `split` names its cases whose with-skill runs
-    disagree (`situation_cases` of `summary`)."""
-    cases = as_runs(measures.get("situation_cases", {}))
-    return {f"situation {name}": {"verdict": ("pass", "too close")[failed] if failed < 2 else "fail",
-                                  "failed": failed, "runs": tally["runs"],
+    close`, a second makes it fail (owner decision, 2026-11-20). A run still unscored after its remake keeps it `too
+    close` too (doc 12, Remakes). `split` names its cases whose scored with-skill runs disagree (`situation_cases` of
+    `summary`), where extra runs go: never a case only an unknown run holds, which extra runs cannot settle."""
+    cases = as_runs({i: counts[:2] for i, counts in measures.get("situation_cases", {}).items()})
+    return {f"situation {name}": {"verdict": ("pass", "too close")[bool(failed or unknown)] if failed < 2 else "fail",
+                                  "failed": failed, "runs": tally["runs"], **({"unknown": unknown} if unknown else {}),
                                   "split": {"with_skill": split({i: cases[i] for i in group["cases"] if i in cases})}}
             for name, group in sorted(measures.get("situations", {}).items())
             if name != "none" and (tally := group.get("with_skill"))
-            for failed in [tally["runs"] - tally["passed"]]}
+            for failed, unknown in [(tally["runs"] - tally["passed"], tally.get("unknown", 0))]}
 
 
 def _gap(name, verdict, measures, false_done, thresholds):
     """The named gap of a measure or floor that did not pass."""
     if name.startswith("situation "):
         return f"{name}: {verdict['failed']} of {verdict['runs']} with-skill runs failed" + (
+            f", {verdict['unknown']} unscored after the remake" if verdict.get("unknown") else "") + (
             " (too close)" if verdict["verdict"] == "too close" else "")
     if verdict["verdict"] == "too close":
         return (f"{name} too close: {verdict['value']:.0%} as measured, {verdict['worst']:.0%} at worst, "
