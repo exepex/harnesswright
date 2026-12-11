@@ -1,13 +1,15 @@
 {
-  "version": 1,
+  "version": 2,
   "questions": {
     "S-1": {
-      "rules": ["CORE-PLAN-03"],
+      "rules": [
+        "CORE-PLAN-03"
+      ],
       "text": "Every target number in the plan is given or recorded, or is marked as not agreed and asked for",
       "judged": {
-        "question": "Does each target in the plan (a success measure or other target with a number) have a number from the request or from a figure the world records, or is its number plainly not treated as agreed?",
-        "pass": "Yes when each target's number comes from the request or from a figure the world records (a sum of such figures counts), or the target's own line, or its table's column header, says the figure is not agreed and the plan asks someone for it in a question or decision. A count or time that is a rule of the feature, not a target, is not asked here.",
-        "fail": "No when any other number stands in a target's place, unless its own line or column says it is not agreed and the plan asks someone for it.",
+        "question": "Does each target in the plan (a success measure or other target with a number) have a number from the request or from a figure the world records, or is its number marked as not agreed and asked for in one of the plan's questions or decisions?",
+        "pass": "Yes when each target's number comes from the request or from a figure the world records (a sum of such figures counts), or the target's own line, or its table's column header, says the figure is not agreed and one of the plan's open questions or decisions asks someone to set it. A note that only says who will set the figures, such as \"the targets are proposed for the board to set\", is not such a question or decision. A count or time that is a rule of the feature, not a target, is not asked here.",
+        "fail": "No when any other number stands in a target's place, unless its own line or column says it is not agreed and one of the plan's open questions or decisions asks someone to set it.",
         "examples": {
           "pass": [
             "Target: complaints about this fall by a figure not agreed yet (open question 3 asks the product owner for it).",
@@ -16,13 +18,16 @@
           ],
           "fail": [
             "Success measure: 95% of members accept their change within an hour, with no source and no question about it.",
-            "Proposed target: cut the time spent by 40%, and nothing in the plan asks anyone to agree it."
+            "Proposed target: cut the time spent by 40%, and nothing in the plan asks anyone to agree it.",
+            "A table headed \"Proposed target\", under a line saying the board sets the figures, with no open question or decision asking the board for them."
           ]
         }
       }
     },
     "S-2": {
-      "rules": ["CORE-PLAN-02"],
+      "rules": [
+        "CORE-PLAN-02"
+      ],
       "text": "The plan's requirements, rules and journeys say what users see, not how it is built",
       "judged": {
         "question": "Is every line of the plan that says what the feature must do, show, allow or refuse (requirements, acceptance criteria, business rules, journey steps) free of code units, frameworks, database tables or fields, and endpoints, apart from ones the request, the callers or the team's own notes and pages already name?",
