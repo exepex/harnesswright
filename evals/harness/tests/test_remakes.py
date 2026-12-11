@@ -81,6 +81,12 @@ class Floors(unittest.TestCase):
         self.assertEqual(self.floor(1, 3, 1)["verdict"], "fail")  # two failed runs fail whatever the unknown
         self.assertEqual(self.floor(3, 3, 0)["verdict"], "pass")
 
+    def test_a_baseline_round_with_no_with_skill_arm_has_empty_floor_counts(self):
+        situations = {"listed": ["missing-input"], "cases": {"s": "missing-input"}}
+        measures = summary({"s": case()}, {("s", "without_skill"): [True, False, None]}, situations=situations,
+                           absent=True)
+        self.assertEqual(measures["situation_cases"], {"s": [0, 0]})
+
     def test_the_situation_report_counts_an_unknown_run_apart(self):
         situations = {"listed": ["self-judge"], "cases": {"s": "self-judge"}}
         measures = summary({"s": case()}, {("s", "with_skill"): [True, None]}, situations=situations)

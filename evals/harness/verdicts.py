@@ -146,7 +146,7 @@ def summary(cases, scored, compared=(), absent=False, situations=None, kind=None
             "task_cases": len(pooled), "rule_cases": len(ruled), "rule_per_case": rule_per_case,
             "rule_short": rule_short, "runs": runs, "unknown": unknown,
             "per_case": per_case, "situations_listed": listed,
-            "situation_cases": {i: counts[i, "with_skill"] for i in tasks
+            "situation_cases": {i: counts.get((i, "with_skill"), [0, 0]) for i in tasks
                                 if situated.get(i)},  # each floor's with-skill runs per case
             "unchecked": [i for i in tasks if kind == "internal" and not any(
                 own_checked(e, own_checks) for e in cases[i].expectations)],
