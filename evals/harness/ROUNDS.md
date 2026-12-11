@@ -133,15 +133,15 @@ its home is still there. Every gate, grading too, as goldens calibrate only thei
 when the round runs again; only runs and their grades are kept.
 
 The label gate (`labels.py`, with `verdicts.py`, `decision.py` and `triggers.py`) gives each skill on each host one
-label of [10 · Skills](../../docs/design/10-skills.md), computed from the store alone: the attempt record, and for
-each kept or made run its bundle, its `checks.json` and its trusted grades. One rule holds: a label rests only on
-settled results. A task run passes when every contract expectation of its case passed, a check deciding first and a trusted
+label of [10 · Skills](../../docs/design/10-skills.md), computed from the store alone: the attempt record, and for each
+kept or made run its bundle, its `checks.json` and its trusted grades. One rule holds: a label rests only on settled
+results. A task run passes when every contract expectation of its case passed, a check deciding first and a trusted
 `yes` deciding what no check did; it fails when one failed, and is not scored when one has no trusted answer. Format
 expectations do not count, as only the skill knows its own format. A trigger run, scored in the with-skill arm only,
 passes when the skill loaded exactly when the case says it should. A load the adapter inferred from a read of the
-skill's `SKILL.md` counts, as the discovery probe counts it, since some hosts (Codex) report no skill load of their
-own. A trigger case passes when the skill loaded in at least half its runs if it should trigger, and in fewer than
-half if it should not.
+skill's `SKILL.md` counts, as the discovery probe counts it, since some hosts (Codex) report no skill load of their own.
+A trigger case passes when the skill loaded in at least half its runs if it should trigger, and in fewer than half if it
+should not.
 
 The trigger cases give the trigger label, a line of its own in each host's entry (`trigger`, `triggers.label`): the
 accuracy of the `test` split against its 90% threshold, how many trigger runs rested on an inferred load only, and
