@@ -18,6 +18,10 @@ A trigger run not scored is named in the trigger label only.
 - A planned run is not scored when it is void, empty or not loaded (a pinned run with no proven load, doc 12), or
   its outcome is not decided. Each is named (`unsettled`), and so is each case and arm whose pinned runs never
   loaded. The pinned-load rate per arm comes with the other measures (`measures.measures`).
+- Each label lists every remade slot with why its earlier tries were not scored (`remakes`, `remakes.remade`). A task
+  run still unscored after its remake is a run of unknown outcome (doc 12, Remakes): None in the scored outcomes and
+  the rule outcomes, which the rates set by the arm's move, and `unknown` in its false-done tally (`_unknown`). It is
+  named there, not as a run not scored. A trigger run is never one.
 - A label's doubts name every trust failure the round's grades carry (`grades.untrusted`): a question whose
   goldens are missed now, and one a kept grade was untrusted under when it was made, so goldens that pass on a
   resume never make a label trust answers that stay untrusted. Any such doubt keeps the label at most
@@ -44,6 +48,7 @@ import grades
 import measures
 import prices
 import rates
+import remakes
 import setups
 import triggers
 import verdicts
@@ -68,20 +73,28 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
             drift[host] = json.loads((folder / "drift" / f"{host}.json").read_text())
         except (OSError, ValueError) as error:
             raise LabelError(f"{host}: the store holds no tools and drift record: {error}") from None
-    scored, unsettled, inferred, by_case, pins, by_source = {}, {}, {}, {}, {}, {}
+    scored, unsettled, inferred, by_case, pins, by_source, remade = {}, {}, {}, {}, {}, {}, {}
     for made in gates["run"]["outcome"]:
         case = cases[(made["skill"], made["case"])]
+        name = f"{made['case']}, {made['arm']}, run {made['number']}"
+        run_folder = folder / "runs" / made["key"]
+        spent = remakes.remade(run_folder)  # the slot's one remake is spent (doc 12, Remakes): listed, whatever arm
+        if spent:
+            remade.setdefault((made["host"], made["skill"]), []).append(
+                f"{name}: remade after " + "; ".join(f"{kind} ({why})" for kind, why in spent))
         if case.kind == "trigger" and arms.BY_NAME[made["arm"]].compare != arms.TESTED:
             continue
-        name = f"{made['case']}, {made['arm']}, run {made['number']}"
         if made.get("pinned"):  # the statuses of each case and arm's pinned runs
             pins.setdefault((made["host"], made["skill"]), {}).setdefault(f"{made['case']}, {made['arm']}",
                                                                          set()).add(made["status"])
+        unknown = bool(spent) and case.kind == "task"  # unscored after its remake: a run of unknown outcome
+        if made["status"] not in ("kept", "made") and unknown:
+            _unknown(scored, by_case, by_source, made, record, case)
+            continue
         if made["status"] not in ("kept", "made"):  # a trigger run's goes to the trigger label only
             unsettled.setdefault((made["host"], made["skill"]) + ("trigger",) * (case.kind == "trigger"), []).append(
                 f"{name}: not scored ({made['status']})")
             continue
-        run_folder = folder / "runs" / made["key"]
         if case.kind == "trigger":
             record_, _ = evidence.load(run_folder / "bundle")
             passed_, only_inferred = triggers.trigger_outcome(case, record_["log"])
@@ -102,6 +115,9 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
                 case, checked, record.get("own_checks", []))
             if doubt:  # an internal run its own check did not decide is in doubt, whatever the graders said
                 unsettled.setdefault((made["host"], made["skill"]), []).append(f"{name}: {doubt}")
+            if passed_ is None and unknown:
+                _unknown(scored, by_case, by_source, made, record, case)
+                continue
             said = [answers.get(f"q{n}") for n, e in enumerate(case.expectations, start=1) if e["source"] == "done"]
             tally = by_case.setdefault((made["host"], made["skill"]), {}).setdefault(
                 (made["case"], made["arm"]), {"false_done": 0, "decided": 0, "undecided": 0})
@@ -173,6 +189,7 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
                                                reference if other else None,
                                                reference_doubt if other else None,
                                                false_done=can_fail.get((host, skill), {})))
+            entry["remakes"] = remade.get((host, skill), [])
             entry["extra_runs"] = {f"{made['case']}, {made['arm']}": n for made, n in _added(gates, host, skill)}
             found["skills"][skill][host] = entry
     found["shipped"] = {skill: shipped(hosts, grades.REFERENCE) for skill, hosts in found["skills"].items()}
@@ -180,6 +197,21 @@ def labels(folder, attempt, record, cases, price_file, gates=None):
                                              gates["run"]["outcome"])  # changes no label
     found["no_reason"] = endings.unrecorded(folder / "attempts", attempt)  # changes no label
     return found
+
+
+def _unknown(scored, by_case, by_source, made, record, case):
+    """Count the task run `made` of `case`, still unscored after its remake, as a run of unknown outcome (doc 12,
+    Remakes): None in `scored` and, where the case asks a rule question, in its rule outcomes, which the rates, lift
+    and headroom set by the arm's move and the doubts name (`verdicts.summary`); and `unknown` in its case and arm's
+    false-done tally, a false done at the skill's worst (`decision`)."""
+    slot = (made["host"], made["skill"])
+    scored.setdefault(slot, {}).setdefault((made["case"], made["arm"]), []).append(None)
+    if verdicts.asks_rule(case) and not arms.skill_only(record, made["skill"], made["case"]):
+        by_source.setdefault(slot, {}).setdefault(made["arm"], {}).setdefault("rule", {}).setdefault(
+            made["case"], []).append(None)
+    tally = by_case.setdefault(slot, {}).setdefault((made["case"], made["arm"]),
+                                                    {"false_done": 0, "decided": 0, "undecided": 0})
+    tally["unknown"] = tally.get("unknown", 0) + 1
 
 
 def _rules(per_arm):
@@ -191,11 +223,14 @@ def _rules(per_arm):
 def _sources(per_arm):
     """{arm: {source: {"rate", "runs"}}}: each arm's pass rate counting one source's expectations only, the mean of
     per-case rates as the pass rate is (`rates.mean`), and the scored runs it rests on. Reported, never decided."""
-    return {arm: {source: {"rate": round(rates.mean({i: [[int(o), 1] for o in found] for i, found in cases.items()}),
-                                         4),
+    known = {arm: {source: kept for source, cases in sources.items()
+                   if (kept := {i: [o for o in found if o is not None] for i, found in cases.items()})
+                   and any(kept.values())} for arm, sources in per_arm.items()}  # an unknown run skipped
+    return {arm: {source: {"rate": rates._round(rates.mean({i: [[int(o), 1] for o in found]
+                                                               for i, found in cases.items() if found})),
                            "runs": sum(map(len, cases.values()))}
                   for source, cases in sorted(sources.items())}
-            for arm, sources in sorted(per_arm.items())}
+            for arm, sources in sorted(known.items()) if sources}
 
 
 def shipped(hosts, reference):
@@ -240,8 +275,8 @@ def _tally(per_case, keep):
     for (case_id, arm), tally in sorted(per_case.items()):
         if keep(case_id):
             total = found.setdefault(arm, {"false_done": 0, "decided": 0, "undecided": 0})
-            for key in total:
-                total[key] += tally[key]
+            for key, count in tally.items():
+                total[key] = total.get(key, 0) + count
     return found
 
 

@@ -58,7 +58,7 @@ Each file of the harness and what it does. How they fit together is in [README.m
 | `arms.py` | The arm table: what each arm of a round installs, whether its task runs pin a load, whether the backstop reads it, and how a label compares it; every reader takes arms from it |
 | `runs.py` | One run of a round, named by the hash of its inputs, stored once, kept on resume, and void only for a harness fault |
 | `backstop.py` | The baseline backstop: a without-skill run holding a long passage of the skill's own text is void |
-| `remakes.py` | The remakes gate: the slots an attempt owes a remake (a first void, a run whose own page is not settled), the marker it writes, and which attempt is the round's result |
+| `remakes.py` | The remakes gate: the slots an attempt owes a remake (a first void, a run whose own page is not settled), the marker it writes, which attempt is the round's result, and which slots were remade (`remade`, the label's list) |
 | `labels.py` | The label gate: each skill's label on each host, by the thresholds of 10 · Skills, from what the round stored |
 | `rates.py` | Rates as the mean of per-case rates, split cases, and the one rule that decides every measure `pass`, `fail` or `too close` |
 | `decision.py` | The task label of a skill on one host by its kind (`evals/kinds.json`), from its measures, with each gap and doubt named |

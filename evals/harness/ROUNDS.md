@@ -90,9 +90,9 @@ without it resumes unpinned.
 
 `python3 evals/harness/rounds.py run ROUND --store DIR` takes a planned round through its gates in order
 (`gates.GATES`): the kit check, lint of every planned case on every host, the probes, the faults, the runs, the
-checks and the grades. Each gate reads only the manifest and what the gates before it found, and the first that
-fails stops the round with its reason. A host that fails a probe is `not run` for the round; the round stops only
-when no host passed. The drift record of the first attempt a host passed is kept as the round's
+checks, the grades, the label and the remakes. Each gate reads only the manifest and what the gates before it found,
+and the first that fails stops the round with its reason. A host that fails a probe is `not run` for the round; the
+round stops only when no host passed. The drift record of the first attempt a host passed is kept as the round's
 (`<store>/<round>/drift/<host>.json`) and used by every later attempt, so run keys stay the same from one attempt to
 the next. Tools that are not the round's stop the round. Every fault of the catalogue is planted on each host that
 passed, at a place the round's seed chooses, and every one must be caught. The runs follow `gates.order`: for each
@@ -132,6 +132,15 @@ records included, passes one scrub: the canaries and credentials of every contai
 its home is still there. Every gate, grading too, as goldens calibrate only their own attempt's graders, runs again
 when the round runs again; only runs and their grades are kept.
 
+The remakes gate, last, applies doc 12's one remake rule (`remakes.py`). It lists each slot the attempt owes a
+remake: a run void for the first time, or a kept or made task run whose own page is not settled (its outcome is not
+decided, and each counted expectation left open has no answer on its page and is not untrusted). It marks the second
+kind `unsettled.json` and changes no run. When it lists any slot, the round starts its next attempt by itself, with
+the same seed, and every gate runs again; `runs.run` sets an unsettled slot's first try aside under `unsettled/0/`
+and makes its remake. A slot is remade once, whatever unscored its first try (`runs.TRIES`). An attempt is the
+round's result only when it ran every gate, its label gate passed and its remakes gate listed no slot
+(`remakes.final`); `results.py` and `relabel.py` read nothing else.
+
 The label gate (`labels.py`, with `verdicts.py`, `decision.py` and `triggers.py`) gives each skill on each host one
 label of [10 · Skills](../../docs/design/10-skills.md), computed from the store alone: the attempt record, and for each
 kept or made run its bundle, its `checks.json` and its trusted grades. One rule holds: a label rests only on settled
@@ -151,16 +160,22 @@ below its threshold). The task label never reads it, and a trigger run not score
 The task label reads the skill's kind (doc 12, Labels by kind). A host that was not run, a skill with no kind
 declared, an absent skill (its label file still gives the baseline pass rate and the scored runs per case), or a
 skill with no task case is `incomplete`. Every planned run that is not scored (void, empty, not loaded or
-undecided), a case and arm whose pinned runs never loaded, too few scored runs, missed goldens, a reference host
-whose result is not settled, or, for a team skill only, no lift make it `inconclusive`, each named. An internal skill
-has no without-skill arm, so no lift: it is scored by its floors. A skill whose round ran its previous version must
-be at least as good as it on the same task cases, in pass rate and false-done rate; too few scored runs in that
-arm, or no decided false-done answer in either arm, keep it `inconclusive`. Beside the score, never in it, each
-arm gives its pass rate by source (`pass_rate_by_source`: contract, rule), the lines its runs left in the run
-folder `.harness/runs/` (`run_folder_lines`) and the mean money of its task runs (`cost`, `money_per_task_run`),
-and, for each skill `evals/handoffs.json` lists as taking the skill's output, how many of its task runs that pair's
-check accepts, of the cases whose right outcome is such an output (`handoff_accepted`, `handoffs.counted`: no
-situation and no faulty hand-off; the check gate decides it, `taken` in `checks.json`).
+undecided), a task run still unscored after its remake, a case and arm whose pinned runs never loaded, too few
+scored runs, missed goldens, a reference host whose result is not settled, or, for a team skill only, no lift make it
+`inconclusive`, each named. An internal skill has no without-skill arm, so no lift: it is scored by its floors. A skill
+whose round ran its previous version must be at least as good as it on the same task cases, in pass rate and false-done
+rate; too few scored runs in that arm, or no decided false-done answer in either arm, keep it `inconclusive`. Beside
+the score, never in it, each arm gives its pass rate by source (`pass_rate_by_source`: contract, rule), the lines its
+runs left in the run folder `.harness/runs/` (`run_folder_lines`) and the mean money of its task runs (`cost`,
+`money_per_task_run`), and, for each skill `evals/handoffs.json` lists as taking the skill's output, how many of its
+task runs that pair's check accepts, of the cases whose right outcome is such an output (`handoff_accepted`,
+`handoffs.counted`: no situation and no faulty hand-off; the check gate decides it, `taken` in `checks.json`).
+The label file lists every remade slot with why each try before its remake was not scored (`remakes`,
+`remakes.remade`, read from the slot's own records: its `void.json` and `not-loaded.json`, and a first try set aside
+under `unsettled/0/`). A task run still unscored after its remake is a run of unknown outcome (doc 12, Remakes): it
+stays in `per_case` as a third count, `[passed, scored, unknown]`, and in the rule outcomes the lift reads, is set
+against the skill at the worst and for it at the best, is named per case and arm (`unknown`), and counts `unknown` in
+its false-done tally. A trigger run is never one; a slot voided once, not yet remade, is named as not scored.
 The label file goes to `<store>/<round>/labels/<attempt>.json`.
 
 Each measure is decided `pass`, `fail` or `too close` by one rule (`rates.judge`, doc 12, Verdicts), and the

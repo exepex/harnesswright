@@ -11,6 +11,9 @@ A slot gets at most one remake, whatever unscored its first try (`runs.TRIES`):
   its goldens untrust unscores every run alike and never makes a slot owed. The gate marks such a slot
   (`runs.UNSETTLED`), and `runs.run` sets its first try aside before it makes the remake.
 
+`remade` says, from a slot's own records, whether its one remake is spent and why; the label lists those slots and
+counts a task slot still unscored after its remake as a run of unknown outcome (`labels._unknown`).
+
 Standard library only.
 """
 
@@ -43,6 +46,19 @@ def owed(folder, attempt, cases, gates):
             if why:
                 found.append((made, why))
     return found
+
+
+def remade(path):
+    """[(kind, why)] of each try of the slot at `path` that no reader scores, when the slot was remade: it holds such
+    a try and one more try besides. [] for a slot never remade. Read from the slot's records alone: each void's and
+    each try not loaded's reason, and a first try set aside for its own page once its bundle is aside
+    (`unsettled/0/`), never from the marker alone. The label lists these (doc 12, Remakes)."""
+    path = Path(path)
+    unscored = [("void", why) for why in runs._reasons(path / runs.VOID)] + [
+        ("not loaded", why) for why in runs._reasons(path / runs.UNLOADED)] + [
+        ("unsettled", why) for why in runs._reasons(path / runs.UNSETTLED)[:1]
+        if (path / runs.UNSETTLED_RUNS / "0" / runs.BUNDLE).is_dir()]
+    return unscored if len(unscored) + (path / runs.BUNDLE).is_dir() >= runs.TRIES else []
 
 
 def _tries(path):
