@@ -118,15 +118,17 @@ class Final(unittest.TestCase):
     def test_only_a_whole_attempt_that_owes_nothing_is_the_rounds_result(self):
         old = [name for name in self.NAMES if name != remakes.GATE]  # labelled before remakes, or a relabel
         trial = [name for name, _ in gates.TRIAL_GATES]
-        self.assertTrue(remakes.final(attempt(self.NAMES)))
-        self.assertTrue(remakes.final(attempt(old)))
-        self.assertFalse(remakes.final(attempt(self.NAMES, owing=[{"key": "k"}])))
-        self.assertFalse(remakes.final(attempt(trial)))
-        self.assertFalse(remakes.final(attempt(self.NAMES, passed=False)))
-        self.assertFalse(remakes.final(attempt(self.NAMES[:-1], ended="stopped at the remakes gate: x")))
-        self.assertFalse(remakes.final(attempt(self.NAMES, ended=None)))  # cut short: no reason written
-        self.assertTrue(remakes.final(attempt(old, ended=None)))  # a record from before attempts wrote why
-        self.assertFalse(remakes.final(attempt(old[:-1], ended=None)))  # one cut before its label gate
+        now, before = "000002", "20261118T120000"  # a numbered attempt, and one from before attempts wrote why
+        self.assertTrue(remakes.final(attempt(self.NAMES), now))
+        self.assertTrue(remakes.final(attempt(old), now))
+        self.assertFalse(remakes.final(attempt(self.NAMES, owing=[{"key": "k"}]), now))
+        self.assertFalse(remakes.final(attempt(trial), now))
+        self.assertFalse(remakes.final(attempt(self.NAMES, passed=False), now))
+        self.assertFalse(remakes.final(attempt(self.NAMES[:-1], ended="stopped at the remakes gate: x"), now))
+        self.assertFalse(remakes.final(attempt(self.NAMES, ended=None), now))  # cut short: no reason written
+        self.assertFalse(remakes.final(attempt(self.NAMES[:-1], ended=None), now))  # killed in its remakes gate
+        self.assertTrue(remakes.final(attempt(old, ended=None), before))  # its record never said why
+        self.assertFalse(remakes.final(attempt(old[:-1], ended=None), before))  # one cut before its label gate
 
 
 class Finished(TempCase):

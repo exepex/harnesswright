@@ -69,7 +69,7 @@ def finished(folder):
     attempts = endings.attempts(Path(folder, "attempts"))  # in the order they started
     if not attempts:
         raise ResultsError(f"{folder}: the round has no attempt")
-    if not remakes.final(_read(attempts[-1])):
+    if not remakes.final(_read(attempts[-1]), attempts[-1].stem):
         raise ResultsError(f"{attempts[-1]}: the last attempt did not pass every gate through the label gate, or it "
                            f"owes a remake")
     return attempts[-1], Path(folder, "labels", attempts[-1].name)

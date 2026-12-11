@@ -94,16 +94,20 @@ def reason(path):
         record = json.loads(path.read_text())
     except (OSError, ValueError):
         return None
-    return ended(record)
+    return ended(record, path.stem)
 
 
-def ended(record):
-    """Why the attempt `record` ended, or None when it does not say. A record from before attempts wrote why (no
-    `ended`) passed every gate when its last gate is a passed label gate."""
+def ended(record, name):
+    """Why the attempt `record`, named `name`, ended, or None when it does not say. One rule: why is what the record
+    says (`end`). Only a record from before attempts wrote why, whose name is not a number (`claim` numbers every
+    attempt that writes why), is read from its gates: stopped at a failed gate, or passed when its last gate is a
+    passed label gate. A numbered record that says nothing was cut short, whatever gates it lists."""
     if not isinstance(record, dict):
         return None
     if isinstance(record.get("ended"), dict):
         return record["ended"].get("reason")
+    if NUMBERED.fullmatch(name):
+        return None
     last = (record.get("gates") or [{}])[-1]
     if last.get("passed") is False:
         return f"stopped at the {last.get('gate')} gate: {last.get('reason')}"
