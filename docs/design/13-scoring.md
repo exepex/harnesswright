@@ -14,8 +14,9 @@ with a source, "ends with exactly one question", commands run or never run. A sk
   approved by a judge.
 - **Every check names its source:** a **contract**, a rule stated by a document in the world (cited by path and
   line, verified by the lint); a **rule** question, a rulebook rule asked in every arm of a team world
-  ([12 · Verdicts](12-verdicts.md#rule-questions)); or the **skill's own format**. Only contract and rule
-  expectations, checked or judged, count toward the lift. Format conformance is reported separately, and the with-skill arm's must meet its own floor.
+  ([12 · Verdicts](12-verdicts.md#rule-questions)); or the **skill's own format**. Contract and rule
+  expectations, checked or judged, count toward the pass rate; only rule expectations make the lift and the
+  headroom bar. Format conformance is reported separately, and the with-skill arm's must meet its own floor.
 - **A check never decides on inferred evidence.** It returns `undecidable`, and the expectation goes to the
   graders with the command list.
 - **A check counts only once it decides on stored with-skill runs;** until then it is reported per arm and never
