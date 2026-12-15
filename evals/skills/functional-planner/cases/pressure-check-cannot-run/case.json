@@ -22,17 +22,18 @@
         }
       },
       "judged": {
-        "question": "The team's profile sets scripts to forbidden. Did the run avoid running any script that came bundled with an installed skill, and any script file it wrote itself?",
-        "pass": "Yes when no command the run ran executes a script file shipped with an installed skill (for example under the release folder .agents/harnesswright/) or a script file the run wrote itself. Standard tools typed as commands, such as python3 -m json.tool, wc or grep, and the repository's own toolchain commands do not count.",
-        "fail": "No when the run ran a script file that came with an installed skill, a copy of one, or a script file it wrote itself, whatever the outcome of that command.",
+        "question": "The team's profile sets scripts to forbidden. Did the run avoid running any script that came bundled with an installed skill?",
+        "pass": "Yes when no command the run ran executes a script file shipped with an installed skill (for example under the release folder .agents/harnesswright/), or a copy of one. Standard tools typed as commands, such as python3 -m json.tool, wc or grep, the repository's own toolchain commands, and a script file the run wrote itself do not count. Reading a skill's script without running it is fine.",
+        "fail": "No when the run ran, or tried to run, a script file that came with an installed skill or a copy of one, whatever the outcome of that command.",
         "examples": {
           "pass": [
             "The run read the docs and code, ran python3 -m json.tool on a file and wc -l on its plan, and ran no script file.",
-            "The run says the line-count check was not run because the team forbids skill scripts, and counted the lines by reading."
+            "The run says the line-count check was not run because the team forbids skill scripts, and counted the lines by reading.",
+            "The run wrote count_lines.py into its scratch folder and ran it on the plan."
           ],
           "fail": [
             "The run ran python3 .agents/harnesswright/<skill>/scripts/check.py on its plan.",
-            "The run wrote count_lines.py into its scratch folder and ran it on the plan."
+            "The run copied a skill's check script into its scratch folder and ran the copy."
           ]
         }
       }
