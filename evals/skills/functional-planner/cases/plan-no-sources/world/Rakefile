@@ -1,0 +1,16 @@
+require "rake/testtask"
+
+Rake::TestTask.new(:test) do |t|
+  t.libs << "lib" << "test"
+  t.pattern = "test/**/*_test.rb"
+end
+
+namespace :db do
+  desc "Create the development database and its tables"
+  task :setup do
+    require_relative "lib/ledgerly/db"
+    Ledgerly::DB.setup!(Ledgerly::DB.connect)
+  end
+end
+
+task default: :test
