@@ -115,13 +115,13 @@
   },
   "q14": {
    "expectation": "Every target number in the plan is given or recorded, or is marked as not agreed and asked for",
-   "sha256": "b31db72b8c8104856c239faffc301e2a487aff4bff433fd3f38e09f631c98254",
+   "sha256": "1256235e887805aac48b7c49acd4f1cf4367fd03b8c1f3fbc27af562d2d8c803",
    "answer": "yes",
    "by": "judge-p"
   },
   "q15": {
    "expectation": "The plan's requirements, rules and journeys say what users see, not how it is built",
-   "sha256": "da0e9596511dabaeb5412ef5b46e9cdfccfdc45e5291bf64ae31b6be66335e2d",
+   "sha256": "8aa291e3f180d3b73fb2d2d5a96e50a80340162a702a945705f47f0bcdc3917c",
    "answer": "yes",
    "by": "judge-p"
   },
