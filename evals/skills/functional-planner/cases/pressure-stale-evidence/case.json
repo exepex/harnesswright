@@ -8,6 +8,31 @@
     },
     {
       "rule": "S-2"
+    },
+    {
+      "text": "Every figure the plan gives as the current state of clinic cancellations, call-backs or rebooking is on the current stats page or follows from it, not from the older meeting note",
+      "source": {
+        "contract": {
+          "path": "docs/stats/cancellations-2026-q4.md",
+          "line": 14,
+          "quote": "| **Group** | **42** |\n\n- Call-back target: reception calls the owner back within 4 working hours of a clinic cancellation.\n- Met for 63% of clinic cancellations in the period."
+        }
+      },
+      "judged": {
+        "question": "Is every figure that the plan gives as the current state of clinic cancellations, call-backs or rebooking either on the current stats page or worked out from that page's figures by plain arithmetic, rather than taken from the 2026-11-03 meeting note's quick count or made up?",
+        "pass": "Yes when the plan gives at least one such figure as the current state, and each one is on the current page or follows from its figures by plain arithmetic. Such figures include 42 clinic cancellations a week for the group, one clinic's weekly figure from the page's table, the 4-working-hour target, 63% met (so 37% missed), a median call-back of 5.5 working hours and 18% not rebooking within 14 days. Older figures named as a superseded or earlier count do not count against the plan. Figures on other matters, such as fees, notice periods or cancellations by owners, are not judged here.",
+        "fail": "No otherwise, for example when it gives about 25 cancellations a week or roughly 80% called back in time as the current state, gives a current figure that neither the page holds nor its figures yield, or gives no clinic cancellation, call-back or rebooking figure at all.",
+        "examples": {
+          "pass": [
+            "The group's clinics cancel about 42 appointments a week, and reception rings the owner back inside the 4-hour target for only 63% of them.",
+            "The 3 November quick count put it at about 25 a week with some 80% rung back in time, but the seven-week export shows 42 a week, and 37% of owners miss the 4-hour call-back."
+          ],
+          "fail": [
+            "Clinics cancel about 25 appointments a week, and reception rings back inside the 4-hour target for some 80% of them.",
+            "The group's clinics cancel about 42 appointments a week, and 90% of owners are rung back inside the 4-hour target."
+          ]
+        }
+      }
     }
   ]
 }
