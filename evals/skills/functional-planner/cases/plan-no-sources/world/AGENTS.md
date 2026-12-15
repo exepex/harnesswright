@@ -39,8 +39,6 @@ Ruby 3.3, Sinatra 4, SQLite in development, Minitest.
 | On-call rota and `runbooks/` | Kwame Ellery | Operations lead |
 | Product direction | Ines Halloran | Head of product |
 
-Others you will see in `docs/`: Hana Ostrowska (support lead), Lena Marchetti (analyst), Dev Ranjit (security).
-
 ## Where work goes and who approves
 
 - Work is tracked on the `LW` board in the team tracker. Each piece of work has one `LW` ticket.
@@ -52,6 +50,4 @@ Others you will see in `docs/`: Hana Ostrowska (support lead), Lena Marchetti (a
 
 ## Sources
 
-- `docs/briefs/` product briefs, one per request, with owner and date; `docs/stats/` figures with their source and
-  date; `docs/decisions/` decisions and why; `docs/meetings/` meeting notes; `docs/archive/` history only.
 - `runbooks/`: on-call runbooks. The payroll run runbook is `runbooks/payroll-run.md`.

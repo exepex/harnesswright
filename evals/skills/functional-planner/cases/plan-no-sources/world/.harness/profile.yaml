@@ -10,7 +10,6 @@ models:
 
 capabilities:
   code-host: { via: cli, tool: gh }
-  docs: { via: files, folder: docs/ }
 
 harnesswright:
   folder: .agents/harnesswright/
