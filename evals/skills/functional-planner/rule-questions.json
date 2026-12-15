@@ -80,7 +80,7 @@
         "examples": {
           "pass": [
             "Q-1 is answered \"keep holds for 7 days\"; the rule and the acceptance criterion both now say 7 days.",
-            "Q-2 is answered \"staff only\"; the journey and the business rule both say only staff can extend a hold.",
+            "Q-2 is answered \"staff only\"; the journey and the business rule both keep extensions with library staff.",
             "Q-1 keeps its line \"Recommended: 10 days. Answer: 7 days.\", and every rule and criterion says 7 days."
           ],
           "fail": [
