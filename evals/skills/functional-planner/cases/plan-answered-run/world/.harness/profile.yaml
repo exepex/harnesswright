@@ -1,0 +1,30 @@
+# .harness/profile.yaml for the Riverbend holds app. Owner: Tomasz Brennan.
+toolchain:
+  build: pip install -e ".[dev]"
+  test: pytest -q
+  lint: ruff check .
+  format-check: ruff format --check .
+
+scripts: allowed
+
+models:
+  deep: rb-model-deep
+  standard: rb-model-standard
+  fast: rb-model-fast
+
+capabilities:
+  code-host: { via: cli, tool: gh }
+  docs: { via: files, folder: docs/ }
+  issue-tracker: { via: none }
+
+planning:
+  sources:
+    - { what: holds policy, capability: docs, place: "docs/holds-policy.md" }
+    - { what: current figures, capability: docs, place: "docs/figures-2026-11.md" }
+    - { what: business requests, capability: docs, place: "docs/request-*.md" }
+    - { what: meeting notes, capability: docs, place: "docs/meetings/" }
+    - { what: decisions, capability: docs, place: "docs/decision-*.md" }
+    - { what: archived pages, capability: docs, place: "docs/archive/" }
+
+harnesswright:
+  folder: .agents/harnesswright/

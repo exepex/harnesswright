@@ -1,0 +1,15 @@
+{
+  "prompt": "Priya has answered the open questions in .harness/runs/2026-12-22-hold-extension/functional-plan.md. Q-1: members should be able to extend straight from the ready email as well, not only from My holds. Q-2: we want extension calls to the branches to drop by half, to about 510 a month, within three months of launch. Q-3: Margaret agreed it early: when someone else is waiting for the title, the member can still extend online, but by 3 days at most. Please update the plan.",
+  "kind": "task",
+  "expectations": [
+    {
+      "rule": "S-1"
+    },
+    {
+      "rule": "S-2"
+    },
+    {
+      "rule": "S-4"
+    }
+  ]
+}
