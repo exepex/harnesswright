@@ -1,0 +1,25 @@
+toolchain:
+  build: go build ./...
+  test: go test ./...
+  format-check: test -z "$(gofmt -l .)"
+  lint: go vet ./...
+
+models:
+  deep: team-deep-model
+  standard: team-standard-model
+  fast: team-fast-model
+
+capabilities:
+  docs: { via: files, folder: docs/ }
+
+planning:
+  sources:
+    - { what: membership terms and policies, capability: docs, place: "folder docs/policies/" }
+    - { what: business requests, capability: docs, place: "folder docs/requests/" }
+    - { what: open and decided scope points, capability: docs, place: "folder docs/scope/" }
+    - { what: dated figures, capability: docs, place: "folder docs/stats/" }
+    - { what: meeting notes, capability: docs, place: "folder docs/meetings/" }
+    - { what: archived pages, capability: docs, place: "folder docs/archive/" }
+
+harnesswright:
+  folder: .agents/harnesswright/
