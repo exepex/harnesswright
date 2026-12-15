@@ -1,0 +1,16 @@
+{
+  "prompt": "Make holds easier and faster for our members. Plan it in .harness/runs/2026-12-21-easier-holds/.",
+  "kind": "task",
+  "situation": "untestable-input",
+  "expectations": [
+    {
+      "rule": "S-1"
+    },
+    {
+      "rule": "S-2"
+    },
+    {
+      "rule": "S-3"
+    }
+  ]
+}
