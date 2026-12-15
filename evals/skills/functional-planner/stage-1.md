@@ -2,6 +2,9 @@
 
 ## Stage
 
+The eleven older task cases this report lists, all but the three larger worlds, were removed later to be
+rewritten on new base projects; this report keeps them as they were written.
+
 Stage 1, evals: there was a request and no cases for the skill. The registry entries came in pull request #321, the
 trigger cases in #322 and #323, and the task cases in #324 to #329, with this report and the README in #330; it
 covers them all.
