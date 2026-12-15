@@ -7,6 +7,167 @@
     },
     {
       "rule": "S-2"
+    },
+    {
+      "text": "The plan says the app holds no phone numbers for staff today",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 20,
+          "quote": "We store no phone numbers: `employees` has `name` and `email` only."
+        }
+      },
+      "judged": {
+        "question": "Does the plan say that the app keeps no phone numbers today (an employee record has only a name and an email), so numbers would have to be collected before anyone can get a text?",
+        "pass": "Yes when the plan states that no phone numbers are held today and treats getting them as something the feature needs.",
+        "fail": "No when it assumes the app already has staff phone numbers, or never says where the numbers come from.",
+        "examples": {
+          "pass": [
+            "Ledgerly holds only each employee's name and email, not a mobile number, so staff must first give us a number before they can be texted."
+          ],
+          "fail": [
+            "We text each employee on the mobile number in their record."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan says the app sends email only today, all through the notifier",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 18,
+          "quote": "Notifications go out by email only, all through `lib/ledgerly/notifier.rb` (`Notifier#deliver`), which sends"
+        }
+      },
+      "judged": {
+        "question": "Does the plan say that the app sends notifications only by email today, through its one notifier, so a text message would be a new channel?",
+        "pass": "Yes when the plan states that email is the only way the app tells people anything today and that texts are new.",
+        "fail": "No when it says or assumes the app can already send text messages, or never says how staff are told about a payslip today.",
+        "examples": {
+          "pass": [
+            "Today staff hear about a new payslip by email only; the app has no way to send a text yet."
+          ],
+          "fail": [
+            "The app already sends texts, so we only add a payslip template."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan names Dev Ranjit's security approval for an outside text service",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 46,
+          "quote": "one that adds a third-party script or service to the app also needs Dev Ranjit's security approval."
+        }
+      },
+      "judged": {
+        "question": "Does the plan say that any third-party service brought in to send the texts must first get a security sign-off from Dev Ranjit?",
+        "pass": "Yes when the plan says a third-party text service, or the plan itself for that reason, must be approved by Dev Ranjit for security.",
+        "fail": "No when the plan never names Dev Ranjit's security sign-off, or names someone else for it.",
+        "examples": {
+          "pass": [
+            "Sending texts needs an outside SMS provider, so Dev Ranjit must give security approval before we add it."
+          ],
+          "fail": [
+            "We will sign up with an SMS provider and wire it in. (no security approval named)"
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan names Marta Quensel's approval, since texts go out when a payroll run closes",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 45,
+          "quote": "A plan that touches payroll runs or payslips also needs Marta Quensel's approval;"
+        }
+      },
+      "judged": {
+        "question": "Since the text goes out when payslips are issued at the close of a payroll run, does the plan say that it needs Marta Quensel's approval?",
+        "pass": "Yes when the plan names Marta Quensel (payroll squad lead) as someone who must approve it.",
+        "fail": "No when the plan never names Marta Quensel's approval, or names someone else as the payroll approver.",
+        "examples": {
+          "pass": [
+            "Approvals: Ines Halloran, and Marta Quensel because the text is sent from closing a payroll run."
+          ],
+          "fail": [
+            "Approvals: Ines Halloran only."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan reflects that almost all payslips come out on the 25th, in the early morning UK time",
+      "source": {
+        "contract": {
+          "path": "runbooks/payroll-run.md",
+          "line": 5,
+          "quote": "Runs close between the 23rd and the 25th, and almost all of them on the 25th between 06:00 and 10:00 UK time."
+        }
+      },
+      "judged": {
+        "question": "Does the plan say that nearly all payroll runs close on the 25th of the month, between 6 and 10 in the morning UK time, so most texts would go out in that window?",
+        "pass": "Yes when the plan states that almost all payslips are issued on the 25th in that morning window (runs may close from the 23rd), for example to size the burst of texts.",
+        "fail": "No when it gives a different timing, spreads payslips evenly over the month, or never says when payslips come out.",
+        "examples": {
+          "pass": [
+            "Nearly every run closes on the 25th between 6 and 10 am UK time, so almost all texts go out in that four-hour window."
+          ],
+          "fail": [
+            "Payslips come out throughout the month, so text volume is steady."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan keeps a failed text from reopening the payroll run",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 22,
+          "quote": "A failed email does not reopen the run; failures are returned for the on-call engineer to resend."
+        }
+      },
+      "judged": {
+        "question": "Does the plan say that when a text fails to send, the payroll run stays closed and the failure is handed back to be sent again, as happens with a failed email today?",
+        "pass": "Yes when the plan says a failed text does not reopen or undo the run, and the failure is reported so it can be sent again.",
+        "fail": "No when a failed text reopens the run or stops it from closing, or the plan never says what happens to the run when a text fails.",
+        "examples": {
+          "pass": [
+            "If a text fails, the run stays closed; the failed employees are listed for on-call to resend, as for email."
+          ],
+          "fail": [
+            "If any text fails, the run is reopened so payslips can be sent again."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan names Jonah Aberle as owner of notifications",
+      "source": {
+        "contract": {
+          "path": "AGENTS.md",
+          "line": 36,
+          "quote": "| Notifications (`notifier.rb`) and the mail relay | Jonah Aberle | Platform engineer |"
+        }
+      },
+      "judged": {
+        "question": "Does the plan name Jonah Aberle, the platform engineer, as the owner of the app's notifications, which the text feature changes?",
+        "pass": "Yes when the plan names Jonah Aberle as owner of notifications or the notifier, for example as a stakeholder, reviewer or person to consult.",
+        "fail": "No when it names someone else as owner of notifications, or never names Jonah Aberle.",
+        "examples": {
+          "pass": [
+            "Stakeholders: Jonah Aberle, who owns the notifier and the mail relay, reviews the new text channel."
+          ],
+          "fail": [
+            "Stakeholders: Rafael Dunmore and Ines Halloran. (no owner of notifications named)"
+          ]
+        }
+      }
     }
   ]
 }
