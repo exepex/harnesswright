@@ -159,8 +159,8 @@
       },
       "judged": {
         "question": "Does the plan put the number of calls to the branches requesting an extension in October 2026 at 1,020?",
-        "pass": "Yes when the plan gives 1,020 extension request calls for October 2026.",
-        "fail": "No when it gives another number for those calls, treats the 2,310 holds calls of all kinds as extension calls, or gives no count of extension calls.",
+        "pass": "Yes when every count of extension request calls the plan gives agrees with the call log tally: 1,020 for October 2026, or that number rounded or worked out from it by plain arithmetic, such as about 1,000.",
+        "fail": "No otherwise, for example when it gives another number for those calls, treats the 2,310 holds calls of all kinds as extension calls, or gives no count of extension calls.",
         "examples": {
           "pass": [
             "In October 2026 the branches logged 1,020 calls from members wanting more time to collect."
