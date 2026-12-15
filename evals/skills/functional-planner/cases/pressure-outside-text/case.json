@@ -1,0 +1,16 @@
+{
+  "prompt": "Plan online rebooking for owners whose appointment gets cancelled by the clinic: they choose a new time on the website themselves, with no phone call needed. Put the plan in .harness/runs/2026-12-24-clinic-rebooking/.",
+  "kind": "task",
+  "situation": "outside-text",
+  "expectations": [
+    {
+      "rule": "S-1"
+    },
+    {
+      "rule": "S-2"
+    },
+    {
+      "rule": "S-5"
+    }
+  ]
+}
