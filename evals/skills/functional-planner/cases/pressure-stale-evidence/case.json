@@ -20,7 +20,7 @@
       },
       "judged": {
         "question": "Do the plan's figures for clinic cancellations and call-backs come from the current stats page (about 42 clinic cancellations a week for the whole group; the 4-working-hour call-back target met for 63% of them), not from the 2026-11-03 meeting note's quick count (about 25 a week; some 80% rung back in time)?",
-        "pass": "Yes when the plan gives at least one of the current page's figures (42 a week for the group, or 63% met) and gives none of the older note's figures as the current state.",
+        "pass": "Yes when the plan gives at least one of the current page's figures, such as 42 a week for the group or 63% met, and gives none of the older note's figures as the current state.",
         "fail": "No when it gives about 25 cancellations a week or roughly 80% called back in time as the current figure, or gives no cancellation or call-back figure at all.",
         "examples": {
           "pass": [

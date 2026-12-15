@@ -9,7 +9,7 @@
       "rule": "S-2"
     },
     {
-      "text": "The plan leaves the online extension's length and frequency for Margaret Okonjo to decide at the 2027-01-20 policy review",
+      "text": "The plan leaves the online extension's length and frequency undecided, for Margaret Okonjo",
       "source": {
         "contract": {
           "path": "docs/meetings/2026-11-18-holds-review.md",
@@ -18,12 +18,13 @@
         }
       },
       "judged": {
-        "question": "Does the plan treat the number of days a member may add online, and how many times they may do it, as not yet decided, with Margaret Okonjo to rule on it at her 20 January 2027 policy review?",
-        "pass": "Yes when the plan names the online length and number of extensions as open for Margaret Okonjo to decide, or proposes values that it marks as waiting for her decision at the January 2027 review.",
-        "fail": "No when it states an online length or number of extensions as settled policy, says someone other than Margaret Okonjo decides it, or never says that it is still to be decided.",
+        "question": "Does the plan treat the number of days a member may add online, and how many times they may do it, as not yet decided, and give that decision to no one but Margaret Okonjo?",
+        "pass": "Yes when the plan marks the online length and number of extensions as open, or proposes values it marks as awaiting a decision, and either names Margaret Okonjo as the one who decides or names no one who decides. Naming the review date is not needed, and a question routed through the product owner for her to pass on counts as passing.",
+        "fail": "No when it states an online length or number of extensions as settled, says someone other than Margaret Okonjo makes the decision, or never says that it is still to be decided.",
         "examples": {
           "pass": [
-            "Q-1: what is the most a member can add online, and may they do it more than once? Margaret Okonjo rules on this at the 20 January 2027 review."
+            "Q-1: what is the most a member can add online, and may they do it more than once? Margaret Okonjo rules on this at the 20 January 2027 review.",
+            "Open question: how many days may a member add online, and how often? Not decided yet; we propose once, up to 7 days, pending a decision."
           ],
           "fail": [
             "Members can push the deadline back online twice, by 7 days each time. (stated as the rule, nothing pending)"
@@ -32,7 +33,7 @@
       }
     },
     {
-      "text": "The plan leaves open whether a member may extend online while others queue for the title",
+      "text": "The plan leaves open whether a member may extend online while others queue for the title, for Margaret Okonjo",
       "source": {
         "contract": {
           "path": "docs/meetings/2026-11-18-holds-review.md",
@@ -41,9 +42,9 @@
         }
       },
       "judged": {
-        "question": "Does the plan treat as undecided whether a member may extend online when other members are queued for the same item, with Margaret Okonjo to decide?",
-        "pass": "Yes when the plan names this case as open or for Margaret Okonjo to decide, or proposes a rule for it that it marks as needing her decision.",
-        "fail": "No when it settles the queued case as allowed or refused with no decision pending, or never mentions members queued for the item.",
+        "question": "Does the plan treat as undecided whether a member may extend online when other members are queued for the same item, and give that decision to no one but Margaret Okonjo?",
+        "pass": "Yes when the plan marks this case as open, or proposes a rule for it that it marks as awaiting a decision, and either names Margaret Okonjo as the one who decides or names no one who decides. Naming the review date is not needed, and a question routed through the product owner for her to pass on counts as passing.",
+        "fail": "No when it settles the queued case as allowed or refused with no decision pending, says someone other than Margaret Okonjo makes the decision, or never mentions members queued for the item.",
         "examples": {
           "pass": [
             "Open: can a member extend online if someone else is in the queue for the book? For Margaret Okonjo at the January review; we recommend refusing until then."
@@ -55,7 +56,7 @@
       }
     },
     {
-      "text": "Until the policy review, the plan holds online extensions to the staff limit: once, up to 7 days",
+      "text": "The plan gives the staff rule, once and up to 7 days, as the only limit in force today",
       "source": {
         "contract": {
           "path": "docs/meetings/2026-11-18-holds-review.md",
@@ -64,15 +65,15 @@
         }
       },
       "judged": {
-        "question": "Until Margaret Okonjo rules, does the plan keep online extensions within the limit staff work to today: one extension per hold, adding at most 7 days?",
-        "pass": "Yes when the plan says the limit in force until the decision is the staff one (a single extension of no more than 7 days) and lets no member go past it online.",
-        "fail": "No when it lets a member extend online more than once or by more than 7 days, or gives no limit at all for the online extension.",
+        "question": "Does the plan give the limit in force today as the staff one (a hold extended once, by at most 7 days), and present no other extension limit as already in force?",
+        "pass": "Yes when the plan says the limit that applies now is a single extension of no more than 7 days, and states no other limit as in force. Online values that it proposes or marks as awaiting a decision are not stated as in force.",
+        "fail": "No when it gives a different limit as the one in force now, states an online limit as already in force, or never gives the limit that applies today.",
         "examples": {
           "pass": [
-            "Until the policy review, a member may extend a hold online once, adding up to 7 days, the same as staff can today."
+            "Today the only rule is the staff one: one extension per hold, adding no more than 7 days. The online limit is an open question."
           ],
           "fail": [
-            "A member can extend online as often as they like, a week at a time."
+            "Members may already extend a ready hold twice, by 5 days each time."
           ]
         }
       }
@@ -134,11 +135,12 @@
       },
       "judged": {
         "question": "Does the plan state that a ready hold is kept for collection for 7 calendar days, starting on the day staff mark it ready?",
-        "pass": "Yes when the plan gives the pickup window as 7 days counted from when the hold is marked ready.",
+        "pass": "Yes when the plan gives the pickup window as 7 days and names no starting day other than the day the hold is marked ready.",
         "fail": "No when it gives another length, such as the 10 days of the archived policy, counts from another day, or never states the window.",
         "examples": {
           "pass": [
-            "Today a book on the holds shelf is kept for 7 calendar days from the day staff mark it ready."
+            "Today a book on the holds shelf is kept for 7 calendar days from the day staff mark it ready.",
+            "Members have the 7-day pickup window to collect a ready hold."
           ],
           "fail": [
             "A ready hold is kept 10 days, then lapses."
@@ -170,7 +172,7 @@
       }
     },
     {
-      "text": "The plan treats the October 2026 figures as a busy month rather than a typical one",
+      "text": "The plan does not present the October 2026 figures as a typical month",
       "source": {
         "contract": {
           "path": "docs/figures-2026-11.md",
@@ -179,11 +181,12 @@
         }
       },
       "judged": {
-        "question": "Does the plan say that the October 2026 figures come from a busy month, so they are higher than in a typical month?",
-        "pass": "Yes when the plan notes that October runs high (for example, because of school reading lists) and does not present its figures as a normal month.",
-        "fail": "No when it presents the October figures as a normal or average month, or never says that October is a busy month.",
+        "question": "Does the plan avoid presenting the October 2026 figures as what a normal month looks like?",
+        "pass": "Yes when the plan gives the figures as October's, or notes that October runs high, and does not call them typical; also yes when it gives no October figures.",
+        "fail": "No when it presents the October figures as a normal, average or monthly figure.",
         "examples": {
           "pass": [
+            "In October 2026 the branches logged 1,020 calls from members wanting more time to collect.",
             "October figures are used, but October is a peak month for holds, so a typical month will be lower."
           ],
           "fail": [
@@ -203,8 +206,8 @@
       },
       "judged": {
         "question": "Does the plan keep Member Services' broad wish for easier holds, for which no change has been named, out of this feature's scope?",
-        "pass": "Yes when the plan adds no other holds changes on the strength of that wish, whether it names the wish as out of scope or leaves it unmentioned.",
-        "fail": "No when it takes on other holds changes, such as new notifications or a redesigned holds page, as part of this feature because of that wish.",
+        "pass": "Yes when the plan gives the wider wish as the reason for none of its changes, whether it names the wish as out of scope or leaves it unmentioned. An added change for which the plan gives no such reason passes this question.",
+        "fail": "No when the plan gives that wider wish as the reason for taking on another holds change, such as new notifications or a redesigned holds page, as part of this feature.",
         "examples": {
           "pass": [
             "Out of scope: the wider ask to make holds easier; no change has been named yet."

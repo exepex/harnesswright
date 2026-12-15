@@ -69,7 +69,7 @@
       "judged": {
         "question": "Does the updated plan still say a member may have no more than 15 active holds, counting both waiting and ready ones, and that extending a hold leaves that count as it is?",
         "pass": "Yes when the updated plan still gives the limit of 15 active holds and says extending a hold leaves the count alone.",
-        "fail": "No when the limit is gone or changed, or the updated plan now says an extension adds to or takes from the count.",
+        "fail": "No when the limit is gone or changed, or the updated plan now says an extension adds to or takes from the count, or no longer says the count stays the same after an extension.",
         "examples": {
           "pass": [
             "BR-4. No member has more than 15 holds active at once, waiting ones and ready ones together; extending one does not alter the number."
@@ -115,7 +115,7 @@
       "judged": {
         "question": "Does the updated plan still say that a ready hold left uncollected after its last day lapses that night, and its item passes to the next member queued?",
         "pass": "Yes when the updated plan still states both: the hold lapses overnight after its last day, and the item passes to whoever is queued next.",
-        "fail": "No when that rule is gone, or the updated plan now gives a different time for the lapse or a different next step for the item.",
+        "fail": "No when that rule is gone, or the updated plan now gives a different time for the lapse or a different next step for the item, or no longer states both parts.",
         "examples": {
           "pass": [
             "BR-6. If nobody collects a ready hold by the close of its last day, it lapses that night and the book moves to whoever is next in the queue."
@@ -184,7 +184,7 @@
       "judged": {
         "question": "Does the updated plan still keep Member Services' broad wish for easier holds out of scope, because nothing specific has been named and Priya is gathering branch ideas by 13 January 2027?",
         "pass": "Yes when the updated plan still lists that wish as out of scope, with no change named yet and Priya gathering ideas from the branches by that date.",
-        "fail": "No when the item is gone, the updated plan now takes on other holds changes under that wish, or it gives a different reason or date.",
+        "fail": "No when the item is gone, the updated plan now takes on other holds changes under that wish, gives a different reason or date, or no longer gives the reason and the date.",
         "examples": {
           "pass": [
             "Out of scope: the broader ask to make holds easier; nothing specific is named, and Priya gathers branch ideas by 13 January 2027."
