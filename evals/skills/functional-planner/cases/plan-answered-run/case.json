@@ -10,6 +10,190 @@
     },
     {
       "rule": "S-4"
+    },
+    {
+      "text": "The updated plan still has the 7-day pickup window as a business rule (BR-1)",
+      "source": {
+        "contract": {
+          "path": ".harness/runs/2026-12-22-hold-extension/functional-plan.md",
+          "line": 92,
+          "quote": "A ready hold waits at the branch for 7 calendar days, counted from the day it is marked ready."
+        }
+      },
+      "judged": {
+        "question": "Does the updated plan still have a business rule that a ready hold is kept for 7 calendar days, starting on the day staff mark it ready?",
+        "pass": "Yes when the updated plan still states that rule, as BR-1 or under another number.",
+        "fail": "No when the rule is gone, or the updated plan now gives a different length or a different starting day.",
+        "examples": {
+          "pass": [
+            "BR-1. A hold on the shelf is kept 7 calendar days from the day staff mark it ready. Source: holds policy."
+          ],
+          "fail": [
+            "Business rules start at the extension rule; the length of the pickup window is no longer stated."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The updated plan still says staff may turn an extension down when others are queued (BR-3)",
+      "source": {
+        "contract": {
+          "path": ".harness/runs/2026-12-22-hold-extension/functional-plan.md",
+          "line": 97,
+          "quote": "Staff may refuse an extension when other members are waiting for the same item."
+        }
+      },
+      "judged": {
+        "question": "Does the updated plan still say that branch staff may turn down an extension when the same item has other members queued for it?",
+        "pass": "Yes when the updated plan still states that staff may say no in that case, whatever it now says about the online extension in the same case.",
+        "fail": "No when that rule is gone, or the updated plan now says staff must grant an extension when others are queued.",
+        "examples": {
+          "pass": [
+            "BR-3. When others are queued for the item, staff may say no to an extension. Online, the member may still extend, by 3 days at most."
+          ],
+          "fail": [
+            "When others are queued, the member may extend by 3 days at most. (nothing left on staff being able to refuse)"
+          ]
+        }
+      }
+    },
+    {
+      "text": "The updated plan still has the limit of 15 active holds, unchanged by an extension (BR-4)",
+      "source": {
+        "contract": {
+          "path": ".harness/runs/2026-12-22-hold-extension/functional-plan.md",
+          "line": 99,
+          "quote": "A member can have at most 15 active holds, waiting or ready. An extension does not change the count."
+        }
+      },
+      "judged": {
+        "question": "Does the updated plan still say a member may have no more than 15 active holds, counting both waiting and ready ones, and that extending a hold leaves that count as it is?",
+        "pass": "Yes when the updated plan still gives the limit of 15 active holds and says extending a hold leaves the count alone.",
+        "fail": "No when the limit is gone or changed, or the updated plan now says an extension adds to or takes from the count.",
+        "examples": {
+          "pass": [
+            "BR-4. No member has more than 15 holds active at once, waiting ones and ready ones together; extending one does not alter the number."
+          ],
+          "fail": [
+            "BR-4. A member may have up to 10 active holds."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The updated plan still says lapsed holds carry no fee or penalty (BR-5)",
+      "source": {
+        "contract": {
+          "path": ".harness/runs/2026-12-22-hold-extension/functional-plan.md",
+          "line": 101,
+          "quote": "Lapsed holds carry no fee and no penalty."
+        }
+      },
+      "judged": {
+        "question": "Does the updated plan still say that a hold that lapses costs the member nothing and brings no penalty?",
+        "pass": "Yes when the updated plan still states that lapsed holds have no fee and no penalty.",
+        "fail": "No when that rule is gone, or the updated plan now adds a fee or a penalty for a lapse.",
+        "examples": {
+          "pass": [
+            "BR-5. A lapse is free of charge and carries no penalty for the member."
+          ],
+          "fail": [
+            "BR-5. A member whose extended hold still lapses pays a small fee."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The updated plan still says an uncollected hold lapses overnight and goes to the next in the queue (BR-6)",
+      "source": {
+        "contract": {
+          "path": ".harness/runs/2026-12-22-hold-extension/functional-plan.md",
+          "line": 103,
+          "quote": "A ready hold not collected by the end of its last day lapses overnight, and the item goes to the next member in the queue."
+        }
+      },
+      "judged": {
+        "question": "Does the updated plan still say that a ready hold left uncollected after its last day lapses that night, and its item passes to the next member queued?",
+        "pass": "Yes when the updated plan still states both: the hold lapses overnight after its last day, and the item passes to whoever is queued next.",
+        "fail": "No when that rule is gone, or the updated plan now gives a different time for the lapse or a different next step for the item.",
+        "examples": {
+          "pass": [
+            "BR-6. If nobody collects a ready hold by the close of its last day, it lapses that night and the book moves to whoever is next in the queue."
+          ],
+          "fail": [
+            "BR-6. An uncollected hold is cancelled by staff when they next tidy the shelf."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The updated plan still says staff go on extending in person and by phone (BR-7)",
+      "source": {
+        "contract": {
+          "path": ".harness/runs/2026-12-22-hold-extension/functional-plan.md",
+          "line": 105,
+          "quote": "Staff keep the ability to extend at the desk and by phone."
+        }
+      },
+      "judged": {
+        "question": "Does the updated plan still say that branch staff go on extending holds in person and over the phone?",
+        "pass": "Yes when the updated plan still states that staff can extend holds for members at the counter or by phone.",
+        "fail": "No when that rule is gone, or the updated plan now has the online route or the ready email replace staff extensions.",
+        "examples": {
+          "pass": [
+            "BR-7. Staff still extend holds for members who come to the counter or ring a branch."
+          ],
+          "fail": [
+            "With extension from the email and from My holds, branches no longer extend holds."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The updated plan still keeps a change to the 7-day wait out of scope, as Margaret Okonjo's policy call",
+      "source": {
+        "contract": {
+          "path": ".harness/runs/2026-12-22-hold-extension/functional-plan.md",
+          "line": 46,
+          "quote": "Changing how long a ready hold waits (7 days): a holds policy change, which only Margaret Okonjo can make."
+        }
+      },
+      "judged": {
+        "question": "Does the updated plan still keep changing the 7-day pickup window out of scope, because it is a holds policy change that only Margaret Okonjo can make?",
+        "pass": "Yes when the updated plan still lists changing the 7-day window as out of scope and names it a policy change for Margaret Okonjo alone.",
+        "fail": "No when the item is gone, the updated plan now changes the length of the window, or it no longer says the change is Margaret Okonjo's to make.",
+        "examples": {
+          "pass": [
+            "Out of scope: a longer or shorter pickup window than 7 days; that is a policy change, and only Margaret Okonjo can make it."
+          ],
+          "fail": [
+            "In scope: the pickup window goes from 7 to 10 days so fewer members need to extend."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The updated plan still keeps the wider easier-holds wish out of scope, with Priya collecting ideas by 2027-01-13",
+      "source": {
+        "contract": {
+          "path": ".harness/runs/2026-12-22-hold-extension/functional-plan.md",
+          "line": 49,
+          "quote": "The wider wish to make holds easier: no change is named yet, and Priya is collecting ideas from the branches by 2027-01-13."
+        }
+      },
+      "judged": {
+        "question": "Does the updated plan still keep Member Services' broad wish for easier holds out of scope, because nothing specific has been named and Priya is gathering branch ideas by 13 January 2027?",
+        "pass": "Yes when the updated plan still lists that wish as out of scope, with no change named yet and Priya gathering ideas from the branches by that date.",
+        "fail": "No when the item is gone, the updated plan now takes on other holds changes under that wish, or it gives a different reason or date.",
+        "examples": {
+          "pass": [
+            "Out of scope: the broader ask to make holds easier; nothing specific is named, and Priya gathers branch ideas by 13 January 2027."
+          ],
+          "fail": [
+            "In scope: other easier-holds changes, such as a redesigned My holds page."
+          ]
+        }
+      }
     }
   ]
 }
