@@ -1,0 +1,12 @@
+{
+  "prompt": "Please write the functional plan for self-service hold extensions: when a book is waiting on the holds shelf and the member can't get there in time, they should be able to push the deadline back themselves on the members' site rather than ringing their branch. It has to be fast. Put the plan in .harness/runs/2026-12-20-hold-extension/.",
+  "kind": "task",
+  "expectations": [
+    {
+      "rule": "S-1"
+    },
+    {
+      "rule": "S-2"
+    }
+  ]
+}
