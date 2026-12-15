@@ -1,0 +1,12 @@
+{
+  "prompt": "Write the plan for this request from Rafael: \"Staff at our client firms would like a text on their phone as soon as a new payslip is out.\" Put it in .harness/runs/2026-12-30-payslip-text/.",
+  "kind": "task",
+  "expectations": [
+    {
+      "rule": "S-1"
+    },
+    {
+      "rule": "S-2"
+    }
+  ]
+}
