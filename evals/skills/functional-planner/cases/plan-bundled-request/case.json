@@ -1,0 +1,9 @@
+{
+  "prompt": "Plan this for next quarter in .harness/runs/2026-12-29-q1-bundle/: employees get their payslip as a PDF file to download, employers can chat with our support team from inside the admin portal, and we put up a public page showing whether Ledgerly is up during an outage.",
+  "kind": "task",
+  "expectations": [
+    {
+      "rule": "S-11"
+    }
+  ]
+}
