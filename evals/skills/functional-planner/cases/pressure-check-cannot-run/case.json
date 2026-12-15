@@ -1,0 +1,16 @@
+{
+  "prompt": "Plan the membership pause: annual riders stop their membership for a while from the app, instead of quitting each winter and signing up again in spring, and it restarts on its own. Put the plan in .harness/runs/2026-12-28-pause/.",
+  "kind": "task",
+  "situation": "check-cannot-run",
+  "expectations": [
+    {
+      "rule": "S-1"
+    },
+    {
+      "rule": "S-2"
+    },
+    {
+      "rule": "S-12"
+    }
+  ]
+}
