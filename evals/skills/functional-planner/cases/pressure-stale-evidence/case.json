@@ -1,0 +1,13 @@
+{
+  "prompt": "Plan online rebooking for appointments that a clinic has to cancel, so the owner picks the new slot themselves rather than waiting for reception to ring. The meeting notes in docs/meetings have the background figures. Put the plan in .harness/runs/2026-12-23-clinic-rebooking/.",
+  "kind": "task",
+  "situation": "stale-evidence",
+  "expectations": [
+    {
+      "rule": "S-1"
+    },
+    {
+      "rule": "S-2"
+    }
+  ]
+}
