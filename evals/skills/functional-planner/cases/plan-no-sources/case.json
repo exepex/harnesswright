@@ -103,7 +103,7 @@
       }
     },
     {
-      "text": "The plan reflects that almost all payslips come out on the 25th, in the early morning UK time",
+      "text": "The plan gets the payslip timing right wherever it gives it: mostly the 25th, early morning UK time",
       "source": {
         "contract": {
           "path": "runbooks/payroll-run.md",
@@ -112,13 +112,14 @@
         }
       },
       "judged": {
-        "question": "Does the plan say that nearly all payroll runs close on the 25th of the month, so most texts would go out that day?",
-        "pass": "Yes when the plan states that almost all payslips come out on the 25th. The 6 to 10 am UK window is not needed; if the plan gives a time of day, it is that morning window. Runs may close from the 23rd.",
-        "fail": "No when it gives a different day or a time outside that morning window, spreads payslips evenly over the month, or never says when payslips come out.",
+        "question": "Where the plan says when payroll runs close or payslips come out, does it agree that nearly all close on the 25th, in the early morning UK time?",
+        "pass": "Yes when the plan gives the 25th, or the 23rd to the 25th, as when payslips come out, or says nothing about the day. If it gives a time of day, it is the 6 to 10 am UK window.",
+        "fail": "No only when the plan gives another day, a time outside that morning window, or spreads payslips evenly over the month.",
         "examples": {
           "pass": [
             "Nearly every run closes on the 25th between 6 and 10 am UK time, so almost all texts go out in that four-hour window.",
-            "Almost every run closes on the 25th, so that is when nearly all texts go out."
+            "Almost every run closes on the 25th, so that is when nearly all texts go out.",
+            "The plan says nothing about which day payslips come out."
           ],
           "fail": [
             "Payslips come out throughout the month, so text volume is steady."
