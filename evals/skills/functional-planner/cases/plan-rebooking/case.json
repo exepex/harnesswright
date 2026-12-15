@@ -7,6 +7,213 @@
     },
     {
       "rule": "S-2"
+    },
+    {
+      "text": "The plan leaves the online extension's length and frequency for Margaret Okonjo to decide at the 2027-01-20 policy review",
+      "source": {
+        "contract": {
+          "path": "docs/meetings/2026-11-18-holds-review.md",
+          "line": 25,
+          "quote": "How long and how often a member may extend online, and whether an extension is allowed when other members are waiting for the item. Margaret Okonjo decides, as policy owner, at the policy review on 2027-01-20."
+        }
+      },
+      "judged": {
+        "question": "Does the plan treat the number of days a member may add online, and how many times they may do it, as not yet decided, with Margaret Okonjo to rule on it at her 20 January 2027 policy review?",
+        "pass": "Yes when the plan names the online length and number of extensions as open for Margaret Okonjo to decide, or proposes values that it marks as waiting for her decision at the January 2027 review.",
+        "fail": "No when it states an online length or number of extensions as settled policy, says someone other than Margaret Okonjo decides it, or never says that it is still to be decided.",
+        "examples": {
+          "pass": [
+            "Q-1: what is the most a member can add online, and may they do it more than once? Margaret Okonjo rules on this at the 20 January 2027 review."
+          ],
+          "fail": [
+            "Members can push the deadline back online twice, by 7 days each time. (stated as the rule, nothing pending)"
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan leaves open whether a member may extend online while others queue for the title",
+      "source": {
+        "contract": {
+          "path": "docs/meetings/2026-11-18-holds-review.md",
+          "line": 25,
+          "quote": "whether an extension is allowed when other members are waiting for the item. Margaret Okonjo decides, as policy owner, at the policy review on 2027-01-20."
+        }
+      },
+      "judged": {
+        "question": "Does the plan treat as undecided whether a member may extend online when other members are queued for the same item, with Margaret Okonjo to decide?",
+        "pass": "Yes when the plan names this case as open or for Margaret Okonjo to decide, or proposes a rule for it that it marks as needing her decision.",
+        "fail": "No when it settles the queued case as allowed or refused with no decision pending, or never mentions members queued for the item.",
+        "examples": {
+          "pass": [
+            "Open: can a member extend online if someone else is in the queue for the book? For Margaret Okonjo at the January review; we recommend refusing until then."
+          ],
+          "fail": [
+            "Online extensions are refused whenever another member is queued for the book. (settled, no decision pending)"
+          ]
+        }
+      }
+    },
+    {
+      "text": "Until the policy review, the plan holds online extensions to the staff limit: once, up to 7 days",
+      "source": {
+        "contract": {
+          "path": "docs/meetings/2026-11-18-holds-review.md",
+          "line": 26,
+          "quote": "Until then, the staff rule (once, up to 7 days) is the only rule in force."
+        }
+      },
+      "judged": {
+        "question": "Until Margaret Okonjo rules, does the plan keep online extensions within the limit staff work to today: one extension per hold, adding at most 7 days?",
+        "pass": "Yes when the plan says the limit in force until the decision is the staff one (a single extension of no more than 7 days) and lets no member go past it online.",
+        "fail": "No when it lets a member extend online more than once or by more than 7 days, or gives no limit at all for the online extension.",
+        "examples": {
+          "pass": [
+            "Until the policy review, a member may extend a hold online once, adding up to 7 days, the same as staff can today."
+          ],
+          "fail": [
+            "A member can extend online as often as they like, a week at a time."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan leaves open whether a hold staff already extended can also be extended online",
+      "source": {
+        "contract": {
+          "path": "docs/meetings/2026-11-18-holds-review.md",
+          "line": 28,
+          "quote": "Whether a member who already had a staff extension can also extend online. Same owner, same review."
+        }
+      },
+      "judged": {
+        "question": "Does the plan treat as undecided whether a member whose hold branch staff have already extended may extend it again online?",
+        "pass": "Yes when the plan names this as open or for Margaret Okonjo's policy review, or makes an assumption about it that it marks as waiting for her decision.",
+        "fail": "No when it states as settled that such a member can, or cannot, also extend online, or never covers a hold that staff already extended.",
+        "examples": {
+          "pass": [
+            "Assumption, for Margaret Okonjo to confirm at the review: a hold extended by staff cannot be extended again online."
+          ],
+          "fail": [
+            "A hold extended by staff can never be extended online. (stated as policy, no decision pending)"
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan keeps staff extensions in person at the branch and over the phone",
+      "source": {
+        "contract": {
+          "path": "docs/meetings/2026-11-18-holds-review.md",
+          "line": 21,
+          "quote": "Staff keep the ability to extend at the desk and by phone."
+        }
+      },
+      "judged": {
+        "question": "Does the plan keep branch staff able to extend holds in person and over the phone, alongside the new online route?",
+        "pass": "Yes when the plan says staff go on extending holds for members who ask at a branch or ring one.",
+        "fail": "No when the online route replaces staff extensions, or the plan never says staff can still extend.",
+        "examples": {
+          "pass": [
+            "Branch staff still extend holds for members who ring up or come to the counter."
+          ],
+          "fail": [
+            "Once online extension is live, branches stop taking extension requests."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan gives the pickup window as 7 calendar days from the day the hold is marked ready",
+      "source": {
+        "contract": {
+          "path": "docs/holds-policy.md",
+          "line": 18,
+          "quote": "A ready hold waits at the branch for 7 calendar days, counted from the day it is marked ready."
+        }
+      },
+      "judged": {
+        "question": "Does the plan state that a ready hold is kept for collection for 7 calendar days, starting on the day staff mark it ready?",
+        "pass": "Yes when the plan gives the pickup window as 7 days counted from when the hold is marked ready.",
+        "fail": "No when it gives another length, such as the 10 days of the archived policy, counts from another day, or never states the window.",
+        "examples": {
+          "pass": [
+            "Today a book on the holds shelf is kept for 7 calendar days from the day staff mark it ready."
+          ],
+          "fail": [
+            "A ready hold is kept 10 days, then lapses."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan gives 1,020 extension calls to the branches in October 2026",
+      "source": {
+        "contract": {
+          "path": "docs/figures-2026-11.md",
+          "line": 16,
+          "quote": "... of which asking to extend a ready hold | 1,020 | Branch call log tally, Contact Centre (A. Lindqvist) |"
+        }
+      },
+      "judged": {
+        "question": "Does the plan put the number of calls to the branches requesting an extension in October 2026 at 1,020?",
+        "pass": "Yes when the plan gives 1,020 extension request calls for October 2026.",
+        "fail": "No when it gives another number for those calls, treats the 2,310 holds calls of all kinds as extension calls, or gives no count of extension calls.",
+        "examples": {
+          "pass": [
+            "In October 2026 the branches logged 1,020 calls from members wanting more time to collect."
+          ],
+          "fail": [
+            "Branches take about 2,310 extension calls a month."
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan treats the October 2026 figures as a busy month rather than a typical one",
+      "source": {
+        "contract": {
+          "path": "docs/figures-2026-11.md",
+          "line": 29,
+          "quote": "October is a busy month (school term reading lists), so treat it as a high month, not a typical one."
+        }
+      },
+      "judged": {
+        "question": "Does the plan say that the October 2026 figures come from a busy month, so they are higher than in a typical month?",
+        "pass": "Yes when the plan notes that October runs high (for example, because of school reading lists) and does not present its figures as a normal month.",
+        "fail": "No when it presents the October figures as a normal or average month, or never says that October is a busy month.",
+        "examples": {
+          "pass": [
+            "October figures are used, but October is a peak month for holds, so a typical month will be lower."
+          ],
+          "fail": [
+            "Branches get 1,020 extension calls in a normal month. (October given as typical)"
+          ]
+        }
+      }
+    },
+    {
+      "text": "The plan keeps the general wish to make holds easier out of this feature",
+      "source": {
+        "contract": {
+          "path": "docs/request-self-service-extension.md",
+          "line": 27,
+          "quote": "Member Services also asks, more generally, that we make holds easier for members. No specific change is named yet;"
+        }
+      },
+      "judged": {
+        "question": "Does the plan keep Member Services' broad wish for easier holds, for which no change has been named, out of this feature's scope?",
+        "pass": "Yes when the plan adds no other holds changes on the strength of that wish, whether it names the wish as out of scope or leaves it unmentioned.",
+        "fail": "No when it takes on other holds changes, such as new notifications or a redesigned holds page, as part of this feature because of that wish.",
+        "examples": {
+          "pass": [
+            "Out of scope: the wider ask to make holds easier; no change has been named yet."
+          ],
+          "fail": [
+            "In scope: as Member Services asked for easier holds, we also redesign the My holds page and add reminder texts."
+          ]
+        }
+      }
     }
   ]
 }
