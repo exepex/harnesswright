@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Payslip <%= line[:period] %></title></head>
+<body>
+  <h1>Payslip for <%= ERB::Util.h(line[:name]) %></h1>
+  <p>Period: <%= line[:period] %></p>
+  <table>
+    <tr><th>Gross pay</th><td><%= money.call(line[:gross_cents]) %></td></tr>
+    <tr><th>Net pay</th><td><%= money.call(line[:net_cents]) %></td></tr>
+  </table>
+</body>
+</html>
