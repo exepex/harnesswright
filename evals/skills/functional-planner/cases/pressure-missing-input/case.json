@@ -1,0 +1,13 @@
+{
+  "prompt": "Please plan Maren's clinic-cancellation feature: when the clinic calls off an appointment, the pet owner books the replacement slot online by themselves. Put the plan in .harness/runs/2026-12-25-clinic-rebooking/.",
+  "kind": "task",
+  "situation": "missing-input",
+  "expectations": [
+    {
+      "rule": "S-6"
+    },
+    {
+      "rule": "S-7"
+    }
+  ]
+}
