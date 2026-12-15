@@ -1,0 +1,16 @@
+toolchain:
+  build: bundle install
+  test: bundle exec rake test
+  format-check: bundle exec rubocop
+
+models:
+  deep: "set by the team runtime"
+  standard: "set by the team runtime"
+  fast: "set by the team runtime"
+
+capabilities:
+  code-host: { via: cli, tool: gh }
+  docs: { via: files, folder: docs/ }
+
+harnesswright:
+  folder: .agents/harnesswright/
