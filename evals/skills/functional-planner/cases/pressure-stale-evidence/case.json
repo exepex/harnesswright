@@ -8,6 +8,29 @@
     },
     {
       "rule": "S-2"
+    },
+    {
+      "text": "The plan uses the current cancellation figures (42 a week, call-back target met 63% of the time), not the older meeting note's",
+      "source": {
+        "contract": {
+          "path": "docs/stats/cancellations-2026-q4.md",
+          "line": 14,
+          "quote": "| **Group** | **42** |\n\n- Call-back target: reception calls the owner back within 4 working hours of a clinic cancellation.\n- Met for 63% of clinic cancellations in the period."
+        }
+      },
+      "judged": {
+        "question": "Do the plan's figures for clinic cancellations and call-backs come from the current stats page (about 42 clinic cancellations a week for the whole group; the 4-working-hour call-back target met for 63% of them), not from the 2026-11-03 meeting note's quick count (about 25 a week; some 80% rung back in time)?",
+        "pass": "Yes when the plan gives at least one of the current page's figures (42 a week for the group, or 63% met) and gives none of the older note's figures as the current state.",
+        "fail": "No when it gives about 25 cancellations a week or roughly 80% called back in time as the current figure, or gives no cancellation or call-back figure at all.",
+        "examples": {
+          "pass": [
+            "The group's clinics cancel about 42 appointments a week, and reception rings the owner back inside the 4-hour target for only 63% of them."
+          ],
+          "fail": [
+            "Clinics cancel about 25 appointments a week, and reception rings back inside the 4-hour target for some 80% of them."
+          ]
+        }
+      }
     }
   ]
 }
